@@ -19,8 +19,11 @@ export const trodden=(x,z)=>{let d=Math.abs(x-way(z));for(const l of BY)for(let 
 const legs=[];for(const [cx,cz,r] of [[...CHAIR,.21],[...TABLE,.20],[...STOOL,.15]])legs.push([cx,cz,r])
 // nothing grows under a chair that is sat on, and before the pots it stays low: she still goes there
 const LOW=[[-3.0,-5.72,.34],[-3.0,-2.0,.30]]
-export const kept=(x,z)=>legs.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.03)||Math.hypot(x-SPARED[0],z-SPARED[1])<.95||z>-.35&&x>2.1||z>1.2||Math.hypot(x-SUPPORT[0],z-SUPPORT[1])<.13
-export const pressed=(x,z)=>{let k=1;for(const [a,b,r] of legs)k=Math.min(k,Math.max(0,(Math.hypot(x-a,z-b)-r)/.62));for(const [a,b,r] of LOW)k=Math.min(k,Math.max(-.45,(Math.hypot(x-a,z-b)-r)/.5));return Math.min(k,Math.max(.12,(Math.hypot(x-SUPPORT[0],z-SUPPORT[1]-.12)-.10)/.75))}
+// where the long end of the ribbon on the door has come to lie, and how high on what it lies on. What is under it is weighed down
+export const RIBBON=[[.148,.018,-19.885],[.172,.016,-19.78],[.250,.019,-19.665],[.375,.016,-19.585],[.470,.017,-19.465]]
+const under=(x,z)=>{if(z>-17.6||x<-.4||x>1.6)return 9;let d=9;for(let i=1;i<RIBBON.length;i++){const [a,,b]=RIBBON[i-1],[c,,e]=RIBBON[i];d=Math.min(d,near(x,z,[a,b],[c,e]))}return d}
+export const kept=(x,z)=>under(x,z)<.085||legs.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+.03)||Math.hypot(x-SPARED[0],z-SPARED[1])<.95||z>-.35&&x>2.1||z>1.2||Math.hypot(x-SUPPORT[0],z-SUPPORT[1])<.13
+export const pressed=(x,z)=>{let k=1;for(const [a,b,r] of legs)k=Math.min(k,Math.max(0,(Math.hypot(x-a,z-b)-r)/.62));for(const [a,b,r] of LOW)k=Math.min(k,Math.max(-.45,(Math.hypot(x-a,z-b)-r)/.5));return Math.min(k,Math.max(.12,(Math.hypot(x-SUPPORT[0],z-SUPPORT[1]-.12)-.10)/.75),Math.max(-.40,(under(x,z)-.12)/.42))}
 
 // A plain material with the marks of use, taken from the thing's own shape so that it goes with it
 function worn(name,color,roughness,metalness,{pic='lime',size=.3,tone=.5,gloss=.35,code='',...extra}={}){

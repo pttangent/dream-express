@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {worn} from './bloomThings.js'
-import {TABLE} from './bloomThings.js'
+import {TABLE,RIBBON} from './bloomThings.js'
 import {keyGeometry,escutcheon,carried,ribbon,lay,against,bow} from './doorkey.js'
 // The key to the far door. It lies on her table before that door, on the sheet she wrote on, on a red ribbon as long as
 // an arm so that it is not lost in the grass: the ribbon hangs over the edge, on the side one comes from, and stirs a
@@ -17,6 +17,11 @@ export function doorKey(scene,doors,room,{say=()=>{}}={}){
   const ACROSS=new T.Vector3(.67,0,-.74),band=mesh(ribbon(A,WIDE),red,'ribbon');lay(band.geometry,A,WIDE,44,.35,ACROSS);band.frustumCulled=false;scene.add(band)
   // the same ribbon again, tied to the handle of the door the key is for
   const tied=mesh(bow(),red,'ribbon');tied.position.set(.108,1.0735,-19.990);doors[1].worldToLocal(tied.position);doors[1].add(tied)
+  // One of its ends is longer than anyone would need. It comes down to the floor and a little
+  // of it lies there, turned towards her table. It has nothing to do with the other one.
+  const B=[[.121,1.056,-19.970],[.137,.78,-19.957],[.126,.44,-19.950],[.138,.12,-19.934],...RIBBON].map(q=>new T.Vector3(...q)),TURN=new T.Vector3(1,0,-.45).normalize(),fall=[1,1,.95,.8,.6,.45,.3]
+  const tail=mesh(ribbon(B,.0175,150),red,'ribbon');lay(tail.geometry,B,.0175,150,.22,TURN);tail.frustumCulled=false;scene.add(tail)
+  const C=B.map(v=>v.clone()),knot=new T.Vector3(),tied0=tied.getWorldPosition(new T.Vector3())
   const front=against(doors[1],.052,.93,-18.5)??new T.Vector3(.052,.93,-19.98),E=escutcheon(),plate=mesh(E.plate,brass,'keyhole'),dark=mesh(E.dark,new T.MeshBasicMaterial({color:0x050403}),'keyhole');dark.castShadow=dark.receiveShadow=false
   for(const o of [plate,dark]){o.position.copy(front);doors[1].worldToLocal(o.position);doors[1].add(o)}
   const reach=new T.Mesh(new T.BoxGeometry(.15,.42,.17).translate(tx-.285,top-.15,tz+.055),new T.MeshBasicMaterial()),reach2=new T.Mesh(new T.BoxGeometry(.12,.05,.10).translate(tx-.155,top+.02,tz+.135),reach.material);for(const o of [reach,reach2]){o.visible=false;scene.add(o)}
@@ -31,6 +36,8 @@ export function doorKey(scene,doors,room,{say=()=>{}}={}){
     skip(){hand.skip();band.visible=false;shift.on=true;shift.k=1},
     tick(dt,cam){
       t+=dt
+      // the end that hangs stirs, and goes with the leaf it is tied to; what lies on the floor stays there
+      if(dt&&cam.position.distanceTo(B[0])<9){tied.getWorldPosition(knot).sub(tied0);for(let i=0;i<fall.length;i++){const k=i<5?Math.sin(Math.min(1,i/3)*1.57)*(i===4?.3:1):0;C[i].copy(B[i]).addScaledVector(knot,fall[i]);C[i].x+=k*(.007*Math.sin(t*1.1+i*.7)+.006*gust*Math.sin(t*4.3));C[i].z+=k*(.005+.005*Math.sin(t*.9+i))}lay(tail.geometry,C,.0175,150,.22,TURN)}
       // the sheet is moved aside when it is put back
       if(shift.on&&shift.k<1){shift.k=Math.min(1,shift.k+dt/.5);const k=T.MathUtils.smootherstep(shift.k,0,1);room.note.position.x=shift.x+.030*k;room.note.position.z=shift.z-.012*k;room.note.position.y=room.note.position.y;room.note.rotation.y=shift.y-.16*k}
       if(!band.visible||!dt)return
