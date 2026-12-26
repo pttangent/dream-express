@@ -109,7 +109,9 @@ export async function analog(renderer,{mobile}){
     {name:'glass',at:new T.Vector3(HOLE[0],HOLE[1],HINGE[2]),r:.27,reach:3.0,act(){shut=1-shut;return {tone:'knob'}}},
     {name:'hole',at:new T.Vector3(HOLE[0],HOLE[1],FRONT+.02),r:.13,reach:2.6,act:()=>({tone:'',sit:{watch:[HOLE[0],HOLE[1],FRONT+.004],at:[HOLE[0],HOLE[1],FRONT+.075],to:[HOLE[0]-.02,HOLE[1]+.01,FRONT-4],up:[HOLE[0]-.75,1.55,FRONT+.95]}})}]
   // The way out is shut as long as the sets are on. Who pushes at the door finds that out, and light goes over the handle of the switch
-  let shake=9,gap=0;const nudge=nudges(scene,{amp:.7}),lock={sound:null,show:true,get open(){return dead},tried(){nudge.urge();shake=0},
+  let shake=9,gap=0,known=false;const nudge=nudges(scene,{amp:.7}),lock={sound:null,show:true,get open(){return dead},tried(){nudge.urge();shake=0},
+    // whoever has been here finds it ajar
+    known(){known=true},
     skip(){if(dead)return;dead=true;cut=99;window_=0;gap=1;for(const q of list){q.want=q.life=0;q.wait=0;q.fresh=true}lever.rotation.z=1.95}}
   nudge.add(lever,{near:3.6,door:true,when:()=>!dead})
   // One pulls, and all of it goes: from the machine outwards, set after set, and last of all the one thing nobody had counted among them
@@ -152,7 +154,7 @@ export async function analog(renderer,{mobile}){
     if(dead&&!looked&&cut>END+1.8){looked=true;again=true}
     if(dead&&c.z<FRONT+.62&&Math.abs(c.x)<.6&&!transit)out=true      // when it is shut, main.js tries the door, and lets it be heard
     // it rattles; and when it gives it stands open by a finger
-    shake+=dt;gap=damp(gap,dead&&cut>END+.6?1:0,1.6,dt);if(!transit){const j=shake<.6?.0032*Math.sin(shake*72)*Math.exp(-shake*8):0;doors.forEach((d,i)=>d.position.x=(i?1:-1)*.012*gap+j)}
+    shake+=dt;gap=damp(gap,known||dead&&cut>END+.6?1:0,1.6,dt);if(!transit){const j=shake<.6?.0032*Math.sin(shake*72)*Math.exp(-shake*8):0;doors.forEach((d,i)=>d.position.x=(i?1:-1)*.012*gap+j)}
     nudge(t,cam,transit)
   }
   tick.see=(canvas,ms)=>{if(late.push(canvas,ms)){lateMap.needsUpdate=true;pictures.u.lateOn.value=1}}

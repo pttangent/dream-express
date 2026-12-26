@@ -90,7 +90,7 @@ const nudge=nudges(scene,{amp:.6}),ask=nudge.add(東西,{near:3.4,door:true})
 ```bash
 HOST=http://localhost:5214/ node tools/doors-walk.mjs      # 每扇門：先推推看，做完，走過去
 HOST=http://localhost:5214/ node tools/doors-walk.mjs 2 6  # 只看雲核（2）和傷核（6）
-node tools/saved-walk.mjs http://localhost:5214           # 瀏覽器記得什麼，哪兩節不能中途離開
+node tools/saved-walk.mjs http://localhost:5214           # 瀏覽器記得什麼，最後三節第一次不能中途離開、第二次可以
 ```
 
 ## 踩過的坑
