@@ -30,7 +30,7 @@ export function balcony(scene,goods,{still,mobile,set}){
   const thin=(m,k)=>{const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=function(s,r){f.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*vec3(1.,.97,.93)*${k.toFixed(2)}*(.35+.65*abs(dot(normal,normalize(vViewPosition))));\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>key+' thin '+k;return m}
   const show=(g,m,name)=>{const q=new T.Mesh(g,m);q.name=name;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;scene.add(q);return q}
   // A shirt on its hanger: the shoulders go with the wood, the rest after them. Jeans: held at the waist, each leg on its own
-  {const k=1.04,top=.783*k,z=-13.35,W=.74*k,H=.80*k,n=14,m=16,net=cloth({at:[LINE[0],LINE[1]+.017*k,z],w:W,h:H,n,m,held:(i,j)=>j<3||j===3&&Math.abs(i-n/2)<5,weight:.8,stiff:.30}),g=goods.geometry('shirt').clone()
+  {const k=1.04,top=.783*k,z=-13.35,W=.74*k,H=.80*k,n=14,m=16,net=cloth({at:[LINE[0],LINE[1]+.017*k,z],w:W,h:H,n,m,held:(i,j)=>j<3||j===3&&Math.abs(i-n/2)<5,weight:1.45,stiff:.55}),g=goods.geometry('shirt').clone()
     hung.push({net,lay:net.dress(g,q=>[q.x*k/W+.5,(.80*k-q.y*k)/H,q.z*k]),swing:.05});show(g,thin(goods.material('shirt'),.34),'曬的衣服')}
   {const k=.92,z=-10.05,W=1.06*k,H=1.0*k,n=15,m=16,net=cloth({at:[LINE[0],LINE[1]+.055*k,z],w:W,h:H,n,m,held:(i,j)=>j<2,weight:2.1,stiff:.8,cut:6}),g=goods.geometry('jeans').clone()
     hung.push({net,lay:net.dress(g,q=>[q.x*k/W+.5,(1-q.y)*k/H,q.z*k]),swing:.012});show(g,thin(goods.material('jeans'),.22),'曬的衣服')}
