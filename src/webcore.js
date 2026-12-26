@@ -27,7 +27,7 @@ import {arcade} from './webcoreArcade.js'
 import {garden} from './webcoreGarden.js'
 import {courtCard} from './webcoreCard.js'
 import {entry} from './webcoreEntry.js'
-import {openCute,turning,cute} from './webcoreCute.js'
+import {openViolets,turning,violets,hers} from './webcoreViolets.js'
 import {colour} from './webcoreTint.js'
 
 // 網核. Electronic things move in steps, only the chrome flows.
@@ -38,7 +38,7 @@ const NOT=new Set(['地面倒影','草','短草','computer','phone-base','phone-
 export async function webcore(scene,p,mobile,renderer){
   let rabbit=null,nap=null
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=random(41),atlas=await openAtlas(),[set,goods,film]=await Promise.all([things(scene,mobile),y2k(),live(renderer,p,{mobile,still,base:import.meta.env.BASE_URL})]),before=new Set(scene.children);blocks(null);page.atlas.value=film.texture;set.goods=goods;place(scene,goods)
-  await openDesk(import.meta.env.BASE_URL);await openCute(import.meta.env.BASE_URL);page.still.value=still?1:0;page.paper.value=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/paper.png').then(x=>Object.assign(x,{colorSpace:T.SRGBColorSpace,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,magFilter:T.NearestFilter,anisotropy:8,needsUpdate:true}));page.oakMap.value=set.make.pics.wood;page.oakNr.value=set.make.pics.wood_nr
+  await openDesk(import.meta.env.BASE_URL);await openViolets(import.meta.env.BASE_URL);page.still.value=still?1:0;page.paper.value=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/paper.png').then(x=>Object.assign(x,{colorSpace:T.SRGBColorSpace,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,magFilter:T.NearestFilter,anisotropy:8,needsUpdate:true}));page.oakMap.value=set.make.pics.wood;page.oakNr.value=set.make.pics.wood_nr
   scene.add(sheet(p));const below=reflection(scene,p,mobile);set.all.get('rabbit').traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)rabbit=o});if(rabbit)nap=plush(rabbit,mobile)
   // one game is on her computer, the other on the telephone everybody played it on
   await breath();const monitors=SCREENS,green=await garden(scene,p,mobile,still,set)
@@ -81,7 +81,7 @@ export async function webcore(scene,p,mobile,renderer){
     const g=games.pick(ray);if(g){if(hover)return {tone:'key'};const r=games.take(g);if(r)return r}
     if(games.on&&!hover){games.leave();return {tone:'key'}}
     return bell.hit(ray,hover)||toy.hit(ray,hover)||heap.hit(ray,hover)||read.hit(ray,hover)}}
-  step.door=door;step.gear.hall=hall;step.dispose=()=>{door.dispose();cute.map?.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
+  step.door=door;step.gear.hall=hall;step.dispose=()=>{door.dispose();violets.map?.dispose();hers.map?.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
   // the pictures go to the graphics card one by one, and not all at once with the first look
   {const seen=new Set();scene.traverse(o=>{for(const m of [o.material||[]].flat())for(const v of Object.values(m))if(v?.isTexture&&!v.isRenderTargetTexture&&!v.isDataTexture&&v.image)seen.add(v)});for(const v of seen){renderer.initTexture(v);await breath()}}
   return step

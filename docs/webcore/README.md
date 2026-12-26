@@ -22,6 +22,9 @@
 | `src/webcoreEntry.js` | 跨出她房間那一步：開門聲，和變色的時間 |
 | `src/webcoreTint.js` | 整間房間現在是紫還是藍，只有這裡決定 |
 | `src/webcoreDoor.js` | 出口前的五個視窗，和門鎖 |
+| `src/webcoreCloth.js` | 曬的衣服：點和線組成的布，有重量、有風；襯衫、牛仔褲、毛巾都貼在同一種布上 |
+| `src/webcorePlanter.js` | 陽臺上破掉的螢幕：外殼、按鈕、破玻璃、電線，花從前面和頂上長出來 |
+| `src/webcoreViolets.js`、`tools/webcore-hers.py`、`webcore-violets.py` | 紫色時才有的圖：左牆前的三張舊照片，和個人網頁上的紫羅蘭 |
 | `src/webcoreGames.js`、`webcorePixel.js` | 紙牌、彈珠台、踩地雷；放舊視窗的那張圖 |
 | `src/webcoreSky.js` | 天窗的彎框 |
 | `src/webcoreShell.js`、`webcoreGoods.js` | 看得穿的塑膠；電腦和房間的電子小物 |
@@ -138,7 +141,7 @@
 
 - **沒有做兩套房間。** 光只算過一次，是藍的。每一種材料在最後一步問同一個地方「藍色走到哪裡了」，還沒走到，就把藍換成一樣亮的紫。木頭、紙、皮膚本來就不藍，所以不會變。
 - **從腳下鋪開。** 藍色只留在 `NET_END < z < ROOM.z0`。離開時反向收回，轉身折返會接著上一格走。開啟減少動態效果後直接換色。
-- **紅心牌。** 接龍留在前面的電腦旁。賽博區末端的左牆掛一張 6 毫米厚的圓角牌，與遊戲視窗共用 `windowShadow` 羽化陰影，紫色時是 Q，藍色時是 K。換牌時印刷層短暫水平錯位、分色，牌邊和投影保持固定。減少動態效果時直接換牌。見 `webcoreCard.js`。接龍牌面是傳統英式花色（`public/webcore/deck.webp`，Adrian Kennard 重繪，CC0；`tools/webcore-deck.mjs`、`webcore-deck.py`）。
+- **紅心牌。** 接龍留在前面的電腦旁。賽博區末端的左牆掛著一個視窗，裡面只有一張牌，紫色時是 Q，藍色時是 K；影子和其他視窗共用 `windowShadow`。換牌時印刷層短暫水平錯位、分色，減少動態效果時直接換牌。見 `webcoreCard.js`。烘焙的光照圖在這塊牆上有一塊亮斑，`webcoreRuin.js` 改用旁邊的光；重新烘焙之後可以拿掉。接龍牌面是傳統英式花色（`public/webcore/deck.webp`，Adrian Kennard 重繪，CC0；`tools/webcore-deck.mjs`、`webcore-deck.py`）。
 - 量這間房間的環境反光時，要先把顏色設回藍色，不然天花板會永遠帶一點紫。
 
 ## 踩過的坑
@@ -191,6 +194,8 @@ Blender -b -P blender/webcore_things.py -- bake 40
 - 劇本的逐幕細節還要對一次原文。
 
 ## 素材
+
+- 左牆三張照片（`tools/webcore/portraits/`）改自芝加哥藝術博物館藏的公有領域照片：Alfred Stieglitz 拍的 Georgia O'Keeffe（[66472](https://www.artic.edu/artworks/66472)、[66427](https://www.artic.edu/artworks/66427)），和 Julia Margaret Cameron 拍的 Julia Jackson，1867 年（[29230](https://www.artic.edu/artworks/29230)）。重新上色、裁切，再縮成當年的低解析和少量顏色。
 
 - 牆上的紅心 Q 和 K（`public/webcore/queen.webp`、`king.webp`）以接龍的 CC0 紅心牌為參考，用 ImageGen 分別重繪。
 

@@ -17,7 +17,7 @@ export async function garden(scene,p,mobile,still,set){
   const ground=()=>0
   // how far in the grass has come: 0 at the hole. The floor's shader uses the same shape
   const reach=(x,z)=>Math.hypot(Math.max(Math.abs(x+3.4)-.6,0),Math.max(Math.abs(z+11.5)-2,0)*.8)
-  const clouds=wisps(scene,mobile,random(77)),{pots}=balcony(scene,set.goods)
+  const clouds=wisps(scene,mobile,random(77)),out=balcony(scene,set.goods,{still,mobile,set}),{pots,roots}=out
   const fr=v=>v-Math.floor(v),h1=(x,y)=>{x=fr(x*123.34);y=fr(y*456.21);const d=x*(x+45.32)+y*(y+45.32);return fr((x+d)*(y+d))}
   const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return (h1(i,j)*(1-u)+h1(i+1,j)*u)*(1-v)+(h1(i,j+1)*(1-u)+h1(i+1,j+1)*u)*v}
   const soil=(x,z)=>{const t=(reach(x,z)-.95*(vn(x*1.5,z*1.5)*.72+vn(x*7,z*7)*.28)-.62+.12)/.28;return 1-Math.max(0,Math.min(1,t))}
@@ -49,6 +49,7 @@ export async function garden(scene,p,mobile,still,set){
   for(let i=0,n=0;i<2e5&&n<230*half;i++){const x=span(BALCONY.x+.06,-HW-.25),z=span(BALCONY.z0+.06,BALCONY.z1-.06),d=(-HW-.25-x)/2;if(r()>vn(x*2.1+9,z*1.7)*Math.exp(-d*3.2)*1.6||Math.hypot(x+4.05,z+11.5)<.3)continue;tuft(x,z,7+Math.floor(r()*8),span(.05,.15),.045);n++}
   await breath()
   for(const [x,y,z] of pots)tuft(x,z,Math.round(60*half),.20,.10,y)
+  for(const [x,y,z,n,h,R] of roots)tuft(x,z,Math.round(n*half),h,R,y)
   sow(blade(mobile?3:4),list,'草',!mobile)
   await breath()
   // ---- violets, growing at last: whole plants, each turned its own way
@@ -72,7 +73,7 @@ export async function garden(scene,p,mobile,still,set){
   // a mouse, left in the grass; its cable has struck root
   mouse(scene)
   // from the other end of the carriage a third of the blades is as green as all of them
-  return (t,cam)=>{if(cam){const d=Math.max(0,cam.position.z+7),k=d<2?1:Math.max(.22,1-(d-2)/7);for(const [q,n] of sows)q.count=Math.round(n*k)}time.value=still?0:t;clouds(t,still)}
+  return (t,cam)=>{if(cam){const d=Math.max(0,cam.position.z+7),k=d<2?1:Math.max(.22,1-(d-2)/7);for(const [q,n] of sows)q.count=Math.round(n*k)}time.value=still?0:t;clouds(t,still);out.tick(t,cam)}
 }
 function mouse(scene){
   const g=[paint(new T.SphereGeometry(.052,14,8,0,6.3,0,1.6).scale(.8,.75,1.25),'#d9d3c2'),paint(new T.BoxGeometry(.004,.003,.05).translate(0,.0385,-.035),'#8a857a'),paint(new T.BoxGeometry(.075,.003,.003).translate(0,.0395,-.01),'#8a857a')]

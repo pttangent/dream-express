@@ -2,6 +2,8 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {WIDTH} from './webcorePlan.js'
 import {page} from './webcorePage.js'
+import {cloth,terry} from './webcoreCloth.js'
+import {planter} from './webcorePlanter.js'
 
 // Beyond the broken wall: a balcony that belongs to the carriage, above the clouds.
 // The train runs towards -z, so everything outside drifts towards +z.
@@ -22,20 +24,31 @@ export function wisps(scene,mobile,r){
   for(let i=0;i<7;i++){o.position.set(-11-i*1.5,3.4+(i%3)*.75-(i>4?.8:0),-16+i*2.1+(i%2));o.scale.setScalar(.62);o.updateMatrix();flock.setMatrixAt(i,o.matrix)}flock.name='跟著飛的鳥';flock.frustumCulled=false;scene.add(flock)
   return (time,still)=>{way.value=(time*SPEED*(still?.12:1))%(LOOP*20)}
 }
-export function balcony(scene,goods){
-  const cx=-3.75,cz=-9.05,LINE=[-4.56,2.13]
-  // Washing in the wind of the train. A shirt on a hanger, jeans by two pegs, and two towels with the weight of water in them.
-  // It turns about the line, and what hangs lower follows later.
-  const wind=(m,top)=>{const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=function(s,r){f.call(this,s,r);s.uniforms.t=page.t;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      {float k=max(0.,${top.toFixed(3)}-position.y),w=.20+.10*sin(t*1.15)+.06*sin(t*2.7+1.);transformed.z+=k*w*(.55+.45*k)+k*k*.05*sin(t*4.1-k*5.+position.x*4.);transformed.y+=k*k*w*w*.45;transformed.x+=k*.018*sin(t*2.3+position.y*3.);}`)
-      s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(.52,.50,.47);\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>key+' wind '+top}
-  for(const [n,z,top,k] of [['shirt',-13.35,.783,1.04],['jeans',-10.05,.945,.92]]){const q=goods.take(n);wind(goods.material(n),top);q.scale.setScalar(k);q.rotation.y=-Math.PI/2;q.position.set(LINE[0],LINE[1]-top*k,z);q.traverse(m=>{if(m.isMesh)m.frustumCulled=false});scene.add(q)}
-  const terry=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),d=g.createImageData(256,256);let k=9;for(let y=0;y<256;y++)for(let x=0;x<256;x++){k=(k*16807)%2147483647;const v=120+60*Math.sin(x*.785)*Math.sin(y*.785)+((k>>9)%50),i=(y*256+x)*4;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(7,9);t.anisotropy=8;return t})()
-  const towel=(z,w,h,col)=>{const g=new T.PlaneGeometry(w,h,44,30).translate(0,-h/2,0),a=g.attributes.position;for(let i=0;i<a.count;i++){const u=a.getX(i)/w,v=-a.getY(i)/h,sag=.028*(1-(Math.abs(u)*2.15)**2)*(1-v*.5);a.setZ(i,(.018*Math.sin(u*19+1)+.010*Math.sin(u*37+v*3))*(.25+v)+.012*Math.sin(u*6+v*5));a.setY(i,a.getY(i)-Math.max(0,sag));a.setX(i,a.getX(i)*(1-.07*v))}g.computeVertexNormals()
-    const m=new T.MeshStandardMaterial({color:col,roughness:.95,side:T.DoubleSide,bumpMap:terry,bumpScale:1.4});wind(m,0);const q=new T.Mesh(g,m);q.name='曬的衣服';q.position.set(LINE[0],LINE[1],z);q.rotation.y=-Math.PI/2;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;scene.add(q)
-    for(const s of [-1,1]){const p=new T.Mesh(new T.BoxGeometry(.012,.062,.013),new T.MeshStandardMaterial({color:'#b98a56',roughness:.8}));p.position.set(LINE[0],LINE[1]+.012,z+s*w*.46);p.rotation.z=.06*s;p.name='曬衣夾';p.castShadow=true;scene.add(p)}return m}
-  towel(-12.35,.62,.82,'#f2f1ec');towel(-9.15,.46,.66,'#8aa6cc')
-  return {pots:[[-4.45,.21,-12.75],[-4.4,.17,-13.15],[-4.5,.19,-10.35],[-3.15,.23,-14.15],[-4.4,.26,-8.6],[cx,.60,cz]]}
+export function balcony(scene,goods,{still,mobile,set}){
+  const LINE=[-4.56,2.13],hung=[]
+  // Seen against the sky, some of the light comes through: more where it is one layer, none where it turns away
+  const thin=(m,k)=>{const f=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=function(s,r){f.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*vec3(1.,.97,.93)*${k.toFixed(2)}*(.35+.65*abs(dot(normal,normalize(vViewPosition))));\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>key+' thin '+k;return m}
+  const show=(g,m,name)=>{const q=new T.Mesh(g,m);q.name=name;q.castShadow=q.receiveShadow=true;q.frustumCulled=false;scene.add(q);return q}
+  // A shirt on its hanger: the shoulders go with the wood, the rest after them. Jeans: held at the waist, each leg on its own
+  {const k=1.04,top=.783*k,z=-13.35,W=.74*k,H=.80*k,n=14,m=16,net=cloth({at:[LINE[0],LINE[1]+.017*k,z],w:W,h:H,n,m,held:(i,j)=>j<3||j===3&&Math.abs(i-n/2)<5,weight:.8,stiff:.30}),g=goods.geometry('shirt').clone()
+    hung.push({net,lay:net.dress(g,q=>[q.x*k/W+.5,(.80*k-q.y*k)/H,q.z*k]),swing:.05});show(g,thin(goods.material('shirt'),.34),'曬的衣服')}
+  {const k=.92,z=-10.05,W=1.06*k,H=1.0*k,n=15,m=16,net=cloth({at:[LINE[0],LINE[1]+.055*k,z],w:W,h:H,n,m,held:(i,j)=>j<2,weight:2.1,stiff:.8,cut:6}),g=goods.geometry('jeans').clone()
+    hung.push({net,lay:net.dress(g,q=>[q.x*k/W+.5,(1-q.y)*k/H,q.z*k]),swing:.012});show(g,thin(goods.material('jeans'),.22),'曬的衣服')}
+  const pegs=[],peg=(z,tilt)=>{for(const s of [-1,1]){const g=new T.BoxGeometry(.0062,.072,.0105,1,6,1),a=g.attributes.position;for(let i=0;i<a.count;i++){const y=a.getY(i);a.setX(i,a.getX(i)*(y<-.02?.72:1)+s*(.0046+.0050*Math.max(0,(y-.004)/.03)+(Math.abs(y+.012)<.007?.0012:0)))}pegs.push(paint(g.rotateX(tilt).translate(LINE[0],LINE[1]+.004,z),s>0?'#c49a66':'#b58a57'))}
+    pegs.push(paint(new T.TorusGeometry(.0052,.0011,6,14).scale(1,1,2.6).rotateX(tilt).translate(LINE[0],LINE[1]+.008,z),'#a9adb0'),paint(new T.CylinderGeometry(.0009,.0009,.016,5).rotateZ(Math.PI/2).translate(LINE[0],LINE[1]+.0165,z+.004),'#a9adb0'))}
+  const towel=(z,w,h,ground,band,seed)=>{const n=mobile?12:18,m=mobile?16:24,e=Math.round(n*.06),net=cloth({at:[LINE[0],LINE[1]+.004,z],w,h,n,m,held:(i,j)=>!j&&(i===e||i===n-e),weight:1.5,stiff:.45,slack:1.0}),g=new T.PlaneGeometry(w,h,n*2,m*2),{map,bump}=terry(ground,band,seed)
+    hung.push({net,lay:net.dress(g,q=>[q.x/w+.5,.5-q.y/h,0]),swing:0});show(g,thin(new T.MeshStandardMaterial({map,bumpMap:bump,bumpScale:2.6,roughness:1,side:T.DoubleSide}),.30),'曬的衣服');for(const s of [-1,1])peg(z+s*w*(.5-e/n),.05*s)}
+  towel(-12.35,.62,.82,'#e9e6dc','#7f8fb8',3);towel(-9.15,.46,.66,'#8ea4c4','#eeeae0',8)
+  show(mergeGeometries(pegs),new T.MeshStandardMaterial({vertexColors:true,roughness:.72}),'曬衣夾')
+  // it has been hanging for a while before anybody comes
+  const rounds=mobile?5:9;for(const q of hung){for(let i=0;i<(still?150:70);i++)q.net.step(i/60,rounds,still?.5:1);q.lay()}
+  let last=null,owed=0
+  const {roots}=planter(scene,goods,set)
+  return {pots:[[-4.45,.21,-12.75],[-4.4,.17,-13.15],[-4.5,.19,-10.35],[-3.15,.23,-14.15],[-4.4,.26,-8.6]],roots,
+    tick(time,cam){if(still||!cam)return;if(cam.position.z>-4.5){last=null;return}
+      owed=last===null?0:Math.min(.05,owed+Math.max(0,time-last));last=time;let moved=false
+      while(owed>=1/60){owed-=1/60;moved=true;for(const q of hung){if(q.swing)q.net.swing(q.swing*(.6*Math.sin(time*1.9)+.4*Math.sin(time*3.1+1)),q.swing*(1+.8*Math.sin(time*.9)));q.net.step(time,rounds)}}
+      if(moved)for(const q of hung)q.lay()}}
 }
 // out of doors there are no probes: the open sky, roughly
 export function lit(m){m.onBeforeCompile=s=>{s.vertexShader='varying float vX;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
