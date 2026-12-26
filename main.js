@@ -9,8 +9,9 @@ import {pulse} from './src/haptics.js'
 import {audioEngine} from './src/audio.js'
 import {optics} from './optics.js'
 import {TEMPLATE} from './src/template.js'
+import {storage} from './src/maintenance.js'
 import route from './route.json'
-import {isOpen,nextOpen,place,FOYER,WAKE,STOPS} from './src/curation.js'
+import {STORAGE,isOpen,nextOpen,place,FOYER,WAKE,STOPS} from './src/curation.js'
 import {journey} from './src/journey.js'
 import {traffic} from './src/download.js'
 import {tape} from './src/tape.js'
@@ -159,7 +160,7 @@ function refuse(){
 function go(way){
   if(way>0&&!trip&&shut())return
   if(way<0&&!trip&&!free&&journey.back(at)==null)return
-  const n=nextOpen(at,way)
+  const n=way>0&&world.p.next||nextOpen(at,way)
   if(n!=null||trip)jump(n??at)
   // the end of the line: one gets off, and wakes up where it all began
   else if(at===WAKE&&way>0)jump(0)
@@ -169,7 +170,7 @@ function go(way){
 function jump(n,map=false){
   // asked twice: they would rather not wait for the train
   if(trip?.phase==='out')return void(trip.hurry??=trip.s??(performance.now()-trip.start)/1000)
-  if(!world||trip||n<0||n===at||!isOpen(n))return
+  if(!world||trip||n<0||n===at||!isOpen(n)&&n!==world.p.next)return
   rest=null;ui.panel.close();ui.quiet(true);enable(false)
   // The platform and the waiting car have their own ways of being left; see station.js and foyer.js
   const rear=place(n)<place(at)&&at!==WAKE&&!!world.back,leave=map?null:world.gear?.leave,leaves=map||leave?[]:rear?world.back:world.doors
@@ -537,8 +538,9 @@ const first=Number(query.get('room'))
 let previous=performance.now()
 async function start(){
   // an address leads into a carriage only for whoever has got there on this ride
-  const known=first===TEMPLATE&&query.has('study')||Number.isInteger(first)&&isOpen(first)&&(free||query.has('study')||query.has('capture')||journey.been(first))
+  const known=[TEMPLATE,STORAGE].includes(first)&&query.has('study')||Number.isInteger(first)&&isOpen(first)&&(free||query.has('study')||query.has('capture')||journey.been(first))
   let destination=known?first:0
+  destination=storage(query)??destination
   if(query.has('refresh')){
     try{
       const resume=JSON.parse(sessionStorage.getItem('dreamResume'))

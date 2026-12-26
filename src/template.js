@@ -19,7 +19,7 @@ export function templatePlan(){
   })
   p.material('wall',0xb9b7a6,'plaster',.82);p.material('white',0xdedbd0,'paint',.5)
   p.material('floor',0x9a7f5e,'wood',.62);p.material('door',0x8f9688,'paint',.48);p.material('light',0xffffff,'plain',.5,0,[5,5.4,6])
-  p.floor('floor');p.ceiling('wall');p.rear('wall');p.end('wall','door','white',{light:'light'})
+  p.floor('floor');p.ceiling('wall');p.block('wall',-2.9,2.9,3.11,3.45,-9.5,4.5,{detail:true,trace:false});p.rear('wall');p.end('wall','door','white',{light:'light'})
   p.side('wall',-1,-2.5,13,0,3.3)
   // the wall with the windows: under them, over them, and what is left between
   const holes=[[-6.4,-4.6],[-1.4,.4]],lo=.95,hi=2.35;p.side('wall',1,-2.5,13,0,lo);p.side('wall',1,-2.5,13,hi,3.3)

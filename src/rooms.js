@@ -8,6 +8,8 @@ import {pool} from './pool.js'
 import {liminal} from './liminal.js'
 import {stationPlan} from './stationPlan.js'
 import {foyerPlan} from './foyerPlan.js'
+import {STORAGE} from './curation.js'
+import {lostPropertyPlan} from './lostProperty.js'
 import {TEMPLATE,templatePlan} from './template.js'
 export function planFor(id){
   if(id===0)return stationPlan()
@@ -20,6 +22,7 @@ export function planFor(id){
   if(id===9)return weirdRoom()
   if(id===10)return liminal()
   if(id===11)return foyerPlan()
+  if(id===STORAGE)return lostPropertyPlan(id)
   if(id===TEMPLATE)return templatePlan()
   return null
 }

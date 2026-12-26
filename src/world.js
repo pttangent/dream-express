@@ -1,4 +1,5 @@
 import {trauma} from './trauma.js'
+import {belongs} from './leftBehind.js'
 import {TEMPLATE,template} from './template.js'
 import {ballpit} from './ballpit.js'
 import {chute} from './chute.js'
@@ -20,7 +21,7 @@ import {sky} from '../sky.js'
 import {station,lampLayer} from './station.js'
 import {belongings} from './things.js'
 import {foyer} from './foyer.js'
-import {FOYER,WAKE,nextOpen} from './curation.js'
+import {FOYER,WAKE,STORAGE,nextOpen} from './curation.js'
 import {piece} from './download.js'
 import {fieldSlowly} from './patina.js'
 import {prepareInTurns,uploadInTurns} from './prepare.js'
@@ -60,7 +61,7 @@ function reflectionProbe(scene,p,renderer,at){
 }
 export async function buildWorld(id,bounce,mobile,renderer,samples=0){
   if(id===WAKE){const {last}=await piece(()=>import('./last.js')),room=await last(renderer,{mobile,station:()=>buildWorld(0,bounce,mobile,renderer,samples)});await room.ready();return room}
-  if(id===8){const {analog}=await piece(()=>import('./analog.js')),room=await analog(renderer,{mobile});await room.ready();return room}
+  if(id===8){const {analog}=await piece(()=>import('./analog.js')),room=await analog(renderer,{mobile});belongs(room.scene,8);await room.ready();return room}
   let p=id===9?await weirdRoomSlowly():planFor(id)
   const [gi]=p?await Promise.all([illumination(p,bounce),fieldSlowly()]):[null]
   const scene=new T.Scene()
@@ -68,7 +69,7 @@ export async function buildWorld(id,bounce,mobile,renderer,samples=0){
   let doors,back,pit,gear,live,platform
   if(id===0){
     const [lamp,things]=await Promise.all([lampLayer(p),belongings(),developed(p)])
-    platform=station(scene,p,gi,lamp,{mobile,things});doors=platform.doors;gear=platform.gear;steps.push(platform)
+    platform=station(scene,p,gi,lamp,{mobile,things});doors=platform.doors;gear=platform.gear;steps.push(platform);belongs(scene,0)
   }else if(id===FOYER){
     platform=await foyer(scene,p,gi,{mobile,onward:nextOpen(id,1)});doors=platform.doors;back=platform.back;gear=platform.gear;steps.push(platform)
   }else if(!p){
@@ -111,6 +112,7 @@ export async function buildWorld(id,bounce,mobile,renderer,samples=0){
       const room=await webcore(scene,p,mobile,renderer)
       gear=room.gear;steps.push(room)
     }
+    if(id===STORAGE){const {lostProperty}=await piece(()=>import('./lostProperty.js')),room=lostProperty(scene,p);gear=room.gear;live=room.state;steps.push(room)}
     if(id===TEMPLATE){const room=template(scene,p);gear=room.gear;steps.push(room)}
     if(id===8)steps.push(controlRoom(scene,p))
     if(id===1){
@@ -135,6 +137,7 @@ export async function buildWorld(id,bounce,mobile,renderer,samples=0){
       else pulls(doors,id===7?{x:.125,y:1.12,z:p.front+.0175,long:.42,r:.0115,off:.054,color:0xc9d2e4,rough:.26,metal:.7}:id===10?{x:.135,y:1.07,z:-20.9825,long:.35}:id===6?{x:.100,y:1.12,z:-12.483,long:.24,r:.0105,off:.050,bare:'steel',color:0xd6c3c6,rough:.32,metal:.35}:{x:.125,y:1.30,z:-25.9825,long:.56,r:.0125,off:.058,color:0xbfc8c6,rough:.34,metal:.35})
     }
     back??=gate(scene,p,doors)
+    belongs(scene,id)
     scene.traverse(o=>{if(o.isMesh&&o.material)for(const m of [o.material].flat())decorate(m,gi)})
     if(id===5&&renderer)for(const step of steps)await step.attach?.(renderer,mobile)
     if(id===10){const {outside}=await piece(()=>import('./outside.js')),eyes=outside(p);if(eyes)steps.push(eyes)}

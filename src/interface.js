@@ -3,8 +3,9 @@ import {formatVisits} from './visits.js'
 import {t,localize,choose,language,languages} from './language.js'
 import stories from './stories.json'
 import route from '../route.json'
-import {isOpen,nextOpen,FOYER,WAKE,STOPS,stop as at} from './curation.js'
+import {STORAGE,isOpen,nextOpen,FOYER,WAKE,STOPS,stop as at} from './curation.js'
 import {notices} from './notices.js'
+import {TEMPLATE} from './template.js'
 import {hands,keep} from './input.js'
 const $=selector=>document.querySelector(selector)
 const num=n=>String(n).padStart(2,'0')
@@ -140,8 +141,8 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
     })
     map()
     $('#home').disabled=true
-    $('h1').textContent=stop?stop[1]:id===FOYER?'等待室':id===WAKE?'夢醒':'夢遊列車'
-    $('#number').textContent=stop?num(at(id))+'　/　'+stop[0]:id===FOYER?'Waiting car　/　00':id===WAKE?'End of the line':'Platform　/　00'
+    $('h1').textContent=stop?stop[1]:id===FOYER?'等待室':id===WAKE?'夢醒':id===STORAGE?'失物招領處':id===TEMPLATE?'還沒布置的房間':'夢遊列車'
+    $('#number').textContent=stop?num(at(id))+'　/　'+stop[0]:id===FOYER?'Waiting car　/　00':id===WAKE?'End of the line':id===STORAGE?'Lost property':id===TEMPLATE?'Unfurnished':'Platform　/　00'
     $('#count span').textContent=num(visited.size)+' / '+num(total)
     $('#go span').textContent=id===0?'上車':id===WAKE?'下車':nextOpen(id,1)==null?'策展中':'下一節'
     document.body.dataset.room=id
@@ -170,10 +171,10 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
   const told=lines=>'<div class="told">'+lines.map(s=>'<p>'+s+'</p>').join('')+'</div>'
   const since=()=>{try{return localStorage.dreamLast==='1'}catch{return false}}
   function describe(){
-    const room=route[id-1],story=stories[id]||{name:'範例車廂',text:['有人把椅子拉出來坐過。']}
+    const room=route[id-1],story=stories[id]||(id===STORAGE?{name:'失物招領處',text:['有些東西，過了很久，才有人回來拿。']}:{name:'還沒布置的房間',text:['有人把椅子拉出來坐過。']})
     const name=room?room[1]:story.name,{text,note}=story
     const number=room?num(at(id)):id===WAKE?'END':'00'
-    const sub=room?room[0]:id===FOYER?'Waiting car':id===WAKE?'Waking up':'Platform'
+    const sub=room?room[0]:id===FOYER?'Waiting car':id===WAKE?'Waking up':id===STORAGE?'Lost property':id===TEMPLATE?'Unfurnished':'Platform'
     let html='<small>'+number+(language==='en'?'':'　/　'+sub)+'</small><h2>'+name+'</h2>'+told(text)
     // written underneath once there is nothing left to look at, and it stays
     if(story.after&&since())html+=told([story.after])

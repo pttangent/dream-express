@@ -1,6 +1,10 @@
 // Keep each note and sign in the same order as its original in notices.js.
 export const translations={
   en:{
+    '失物招領處':'Lost and Found',
+    '有些東西，過了很久，才有人回來拿。':'Some things wait a long time for someone to come back for them.',
+    '還沒布置的房間':'The Unfurnished Room',
+    '有人把椅子拉出來坐過。':'Someone pulled out the chair and sat here.',
     '夢遊列車':'Dream Express',
     '花核':'Bloomcore',
     '雲核':'Cloudcore',
@@ -155,6 +159,10 @@ export const translations={
     '上下相反':'Invert vertical look',
   },
   ja:{
+    '失物招領處':'遺失物取扱所',
+    '有些東西，過了很久，才有人回來拿。':'ずいぶん経ってから、取りに来る人がいるものもある。',
+    '還沒布置的房間':'まだ何も置いていない部屋',
+    '有人把椅子拉出來坐過。':'だれかが椅子を引いて、座っていた。',
     '夢遊列車':'夢遊列車',
     '花核':'ブルームコア',
     '雲核':'クラウドコア',
