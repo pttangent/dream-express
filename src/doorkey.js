@@ -49,9 +49,19 @@ export function against(what,x,y,z,dir=[0,0,-1],far=3){RAY.set(new T.Vector3(x,y
 // A narrow ribbon hanging from a over an edge: a strip that bends, and stirs when there is a draught
 export function ribbon(points,w=.0085,n=44){const g=new T.PlaneGeometry(1,1,2,n);lay(g,points,w,n);return g}
 const at=new T.Vector3(),tan=new T.Vector3(),side=new T.Vector3()
-export function lay(g,points,w=.0085,n=44,twist=.5){
+// across: which way its breadth lies, where that is not simply to and fro
+export function lay(g,points,w=.0085,n=44,twist=.5,across=null){
   const c=new T.CatmullRomCurve3(points.map(q=>q.isVector3?q:new T.Vector3(...q)),false,'centripetal'),P=g.attributes.position
-  for(let i=0;i<=n;i++){const t=i/n;c.getPoint(t,at);c.getTangent(t,tan);side.set(0,0,1).addScaledVector(tan,-tan.z).normalize().applyAxisAngle(tan,twist*Math.sin(t*5.3)*t)
+  for(let i=0;i<=n;i++){const t=i/n;c.getPoint(t,at);c.getTangent(t,tan);(across?side.copy(across).addScaledVector(tan,-tan.dot(across)):side.set(0,0,1).addScaledVector(tan,-tan.z)).normalize().applyAxisAngle(tan,twist*Math.sin(t*5.3)*t)
     for(let j=0;j<3;j++){const k=(j-1)*w/2;P.setXYZ(i*3+j,at.x+side.x*k,at.y+side.y*k,at.z+side.z*k)}}
   P.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();g.computeBoundingBox()
+}
+// A bow tied round the lever of a door (handles.js): two loops, two ends of unlike length, the turns and the knot. x runs
+// along the lever, z out of the door.
+export function bow(w=.0155){
+  const V=(...q)=>new T.Vector3(...q),one=(pts,across,twist=0,width=w,n=40)=>{const g=ribbon(pts,width,n);lay(g,pts,width,n,twist,across);return g},along=V(1,0,0)
+  const loop=(s,drop,size)=>one([[0,.001,.015],[s*.020*size,.013,.022],[s*.046*size,.014-drop,.026],[s*.064*size,-.004-drop*1.6,.021],[s*.052*size,-.019-drop*1.5,.014],[s*.024*size,-.012-drop*.6,.012],[0,-.002,.013]],V(-s*.12,.90,.42).normalize())
+  const end=(s,long)=>one([[0,-.002,.015],[s*.007,-.018,.020],[s*.014,-.055,.016],[s*.011,-long*.62,.011],[s*.019,-long,.014]],along,s*.8)
+  const round=x=>one([[x,.011,0],[x,.007,.010],[x,-.004,.012],[x,-.012,.002],[x,-.007,-.010],[x,.006,-.010],[x,.011,0]],along,0,.012,24)
+  return merged([loop(-1,.004,.92),loop(1,.009,1.05),end(-1,.150),end(1,.205),round(.002),round(-.003),one([[.001,.012,.011],[.001,.009,.0225],[0,0,.0255],[-.001,-.009,.0225],[-.001,-.012,.011]],along,0,.0125,16)])
 }

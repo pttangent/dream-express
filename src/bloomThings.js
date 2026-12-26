@@ -12,7 +12,7 @@ import {SHEET} from './notices.js'
 // Where she walks: from door to door, never straight, and off to whatever she looks after.
 export const way=z=>.55*Math.sin(z*.31+.6)+.22*Math.sin(z*.83)
 export const SPARED=[.24,.30],STOOL=[-2.36,-13.25],CHAIR=[1.52,-16.55],TABLE=[1.70,-17.22],SUPPORT=[1.34,-19.28]
-const BY=[[[way(-1.6),-1.6],[-2.75,-2]],[[way(-5.6),-5.6],[-2.75,-6]],[[way(-12.7),-12.7],[STOOL[0]+.4,STOOL[1]+.1],[-2.7,-14.1]],[[way(-15.9),-15.9],[CHAIR[0]-.45,CHAIR[1]+.25]]]
+const BY=[[[way(-1.6),-1.6],[-2.75,-2]],[[way(-5.6),-5.6],[-2.75,-6]],[[way(-12.7),-12.7],[STOOL[0]+.4,STOOL[1]+.1],[-2.7,-14.1]],[[way(-15.9),-15.9],[CHAIR[0]-.45,CHAIR[1]+.25]],[[way(-18.4),-18.4],[TABLE[0]-.62,TABLE[1]-.22]]]
 const near=(x,z,[a,b],[c,d])=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));return Math.hypot(x-a-u*t,z-b-v*t)}
 // how far the nearest place is where feet have been
 export const trodden=(x,z)=>{let d=Math.abs(x-way(z));for(const l of BY)for(let i=1;i<l.length;i++)d=Math.min(d,near(x,z,l[i-1],l[i])+.06);return d}

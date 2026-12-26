@@ -152,7 +152,7 @@ export async function bloomcore(scene,p,gi,doors,renderer,mobile){
   await raise(scene,p,gi,LOOKS,{doors,shade:earth(water.wet,broom.uniforms)});levers(doors)
   let eye=null,was=null,x=0,z=0
   // the way out, and what asks to be noticed
-  const lock={sound:null,get open(){return key.hand.open},skip(){key.skip()},tried(){if(key.hand.mode!=='lying'){key.hand.use();return true}nudge.urge()}},key=doorKey(scene,doors,room,{say:n=>lock.sound?.(n)})
+  const lock={sound:null,get open(){return key.hand.open},skip(){key.skip()},tried(){if(key.hand.mode!=='lying'){key.hand.use();return true}key.stir();nudge.urge()}},key=doorKey(scene,doors,room,{say:n=>lock.sound?.(n)})
   const nudge=nudges(scene,{amp:.55}),asks={can:nudge.add(room.can,{near:4}),broom:nudge.add(room.broom,{near:3,soft:.4}),note:nudge.add(room.note,{near:2.8,soft:.26}),chair:nudge.add(room.chair,{near:3,soft:.4}),key:nudge.add(key.key,{near:3.6,door:true,soft:1.6}),band:nudge.add(key.band,{near:4.4,door:true,soft:1.1})}
   gear.lock=lock
   // The can is taken by a touch, tips by the next one, and is put down by touching the can itself.

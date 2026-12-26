@@ -23,6 +23,8 @@ export function waiting(mobile){
         const tall=z<-3&&r()<.42,kind=tall?2:r()<.5?0:1,size=.98+.42*r()
         const p=place(kinds[kind][Math.floor(r()*2)],x,0,z,size,{turn:r()*6.3,tip:[.12*(r()-.5),.12*(r()-.5)],paint:tall?pinks[Math.floor(r()*4)]:[1,1,1],canopy:.3});list.push({p,x,z,size,wet:0,open:0,age:1});k++
       }
+      // these begin anew: where they wait must not depend on what stands at the other end of the room
+      s=mobile?996963326:162690143
       // the joints of the boards run slantwise
       const m=mobile?80:170
       for(let i=0,k=0;k<m&&i<6000;i++){
