@@ -1,5 +1,7 @@
 # 夢遊列車　Dream Express
 
+**繁體中文**　|　[English](README.en.md)
+
 一列可以步行參觀的夢核（Dreamcore）展覽列車。從月臺上車，每一節車廂是一種網路美學「核」的沉浸式場景，以 three.js 在瀏覽器即時渲染，搭配預先烘焙的間接光。
 
 **線上 Demo：** https://drmexp.aifree.win/
