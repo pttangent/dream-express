@@ -1,0 +1,59 @@
+{
+  "cotton_jersey": {
+    "credit": "https://polyhaven.com/a/cotton_jersey",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cotton_jersey/cotton_jersey_rough_1k.jpg"
+    }
+  },
+  "rough_linen": {
+    "credit": "https://polyhaven.com/a/rough_linen",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_ao_1k.jpg"
+    }
+  },
+  "wool_boucle": {
+    "credit": "https://polyhaven.com/a/wool_boucle",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_rough_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_ao_1k.jpg"
+    }
+  },
+  "poly_wool_herringbone": {
+    "credit": "https://polyhaven.com/a/poly_wool_herringbone",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/poly_wool_herringbone/poly_wool_herringbone_rough_1k.jpg"
+    }
+  },
+  "terry_cloth": {
+    "credit": "https://polyhaven.com/a/terry_cloth",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terry_cloth/terry_cloth_nor_gl_1k.jpg",
+      "AO": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terry_cloth/terry_cloth_ao_1k.jpg"
+    }
+  },
+  "brown_leather": {
+    "credit": "https://polyhaven.com/a/brown_leather",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_nor_gl_1k.jpg",
+      "Rough": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_rough_1k.jpg"
+    }
+  },
+  "white_plaster_02": {
+    "credit": "https://polyhaven.com/a/white_plaster_02",
+    "license": "CC0",
+    "maps": {
+      "nor_gl": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg"
+    }
+  }
+}

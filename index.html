@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10191e">
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <title>夢遊列車　Dream Express</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+  <symbol id="train" viewBox="0 0 32 36"><path d="M5 30V13a11 11 0 0 1 22 0v17M2 34l8-9h12l8 9M6 30h20M10 21h.2M22 21h.2M9 16v-3a7 7 0 0 1 14 0v3H9Z"/><path d="M10 21h.1m11.9 0h.1" stroke-width="2.8"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4V5Zm13 1v2m0 3v2m0 3v2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+  <symbol id="infoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v6m-1 0h3m-2-10v.3"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<div id="loader" role="status"><svg><use href="#train"/></svg><span>夢 遊 列 車</span><small>Dream Express</small></div>
+<div id="hud">
+<header>
+  <button id="home" aria-label="夢遊列車"><svg><use href="#train"/></svg><b>夢遊列車</b><span id="visits" hidden title="累計到訪人次"></span></button>
+  <nav aria-label="車廂路線圖"></nav>
+  <div class="tools">
+    <button id="sound" aria-keyshortcuts="E" aria-label="空間音效" aria-pressed="false" title="空間音效">
+      <svg viewBox="0 0 32 24" aria-hidden="true">
+        <path d="M8 16v-4a8 8 0 0 1 16 0v4M8 13h3v7H9a1 1 0 0 1-1-1zm16 0h-3v7h2a1 1 0 0 0 1-1z"/>
+        <path class="waves" d="M5 9q-2 4 0 8M27 9q2 4 0 8M2.5 6q-4 7 0 14M29.5 6q4 7 0 14"/>
+      </svg>
+      <kbd class="by-mouse" aria-hidden="true">E</kbd><kbd class="by-pad" aria-hidden="true">X</kbd>
+    </button>
+    <button id="count" aria-keyshortcuts="Escape" title="集章票根" aria-label="集章票根"><svg><use href="#ticket"/></svg><span></span><kbd class="by-mouse" aria-hidden="true">Esc</kbd><kbd class="by-pad" aria-hidden="true">Start</kbd></button>
+    <button id="gyro" class="touch" aria-label="轉動手機環視" aria-pressed="false" title="轉動手機環視"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="1.6"/><path d="M4.5 8.5a9 9 0 0 0 0 7M19.5 8.5a9 9 0 0 1 0 7"/></svg><span>陀螺儀</span></button>
+    <button id="fullscreen" aria-keyshortcuts="F" aria-label="全螢幕" title="全螢幕"><svg><use href="#expand"/></svg><kbd class="by-mouse" aria-hidden="true">F</kbd><kbd class="by-pad" aria-hidden="true">RB</kbd></button>
+  </div>
+</header>
+<footer>
+  <div id="caption">
+    <small id="number"></small>
+    <div class="heading"><h1></h1><button id="info" aria-label="解說牌" title="解說牌"><svg><use href="#infoIcon"/></svg></button></div>
+  </div>
+  <div id="hint">
+    <span class="by-mouse"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<b class="un"><kbd>左鍵</kbd> 開始環視　</b><b class="lo"><kbd>左鍵</kbd> 互動　<kbd>右鍵</kbd> 放下　</b><kbd>Q</kbd> 提示　<kbd>Esc</kbd> 票根</span>
+    <span class="by-pad"><kbd class="stick" aria-label="左搖桿">L</kbd> 移動　<kbd class="stick" aria-label="右搖桿">R</kbd> 環視　<kbd>A</kbd> 互動　<kbd>B</kbd> 放下　<kbd>Y</kbd> 提示　<svg aria-label="十字鍵" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7Z"/></svg> 路線</span>
+    <span class="by-touch">左下移動　拖曳環視　點按互動<span id="gyroHint">　右上開啟陀螺儀</span></span>
+  </div>
+  <div class="actions"><button id="previous" hidden aria-label="上一節" title="上一節"><svg><use href="#arrow"/></svg></button><button id="go" hidden><span>上車</span><svg><use href="#arrow"/></svg></button></div>
+</footer>
+<div id="aim" aria-hidden="true"></div>
+<button id="drop" hidden><span class="by-mouse"><kbd>右鍵</kbd></span><span class="by-pad"><kbd>B</kbd></span><span>放下</span></button>
+<button id="glow" class="touch" aria-label="亮起可以碰的東西" title="亮起可以碰的東西"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></button>
+<div id="joystick"><div></div></div>
+</div>
+<dialog id="panel"><div id="scrollRail" aria-hidden="true"><div id="scrollTrack"><i></i></div></div><div id="languages"><button data-language="zh-Hant">繁中</button><button data-language="en">EN</button><button data-language="ja">日本語</button></div><button id="close" aria-label="關閉"><svg><use href="#cross"/></svg></button><section></section></dialog>
+<div id="transfer" hidden role="status"><span></span><div role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/panelScroll.js"></script>
+<script type="module" src="/main.js"></script>
+</body></html>

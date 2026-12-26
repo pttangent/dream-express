@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>資產目錄</title>
+<style>
+:root{color-scheme:light;--ink:#2a2a28;--soft:#77766f;--line:#dddbd3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:#f4f3ee}
+header{position:sticky;top:0;z-index:1;background:#f4f3eef2;border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:18px;margin:0 12px 0 0}input,select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;min-width:0}input{flex:1 1 220px}output{color:var(--soft)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:20px}
+button.card{font:inherit;color:inherit;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0;overflow:hidden;cursor:pointer}button.card:hover,button.card:focus-visible{border-color:#8d8b80}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#d8d7d2}.card span{display:block;padding:8px 10px 10px}.card small{color:var(--soft);display:block}
+dialog{border:0;border-radius:10px;padding:0;width:min(720px,94vw);color:inherit}dialog::backdrop{background:#0006}dialog>div{display:grid;grid-template-columns:240px 1fr;gap:18px;padding:18px}@media(max-width:600px){dialog>div{grid-template-columns:1fr}}
+dialog img{width:100%;border-radius:6px}h2{margin:0;font-size:19px}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}code{font:13px ui-monospace,Consolas,monospace;background:#efeee8;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+<header><h1>資產目錄</h1><input id="q" type="search" placeholder="找名稱、代號、檔案、材質…" aria-label="搜尋"><select id="room" aria-label="車廂"></select><select id="kind" aria-label="種類"></select><output id="n"></output></header>
+<main id="m"></main><dialog id="d"></dialog>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e}
+const name=Object.fromEntries(D.rooms.map(r=>[r.id,r.name])),all=[...D.objects.map(o=>({...o,where:name[o.room]})),...D.materials.map(m=>({...m,kind:'材質',where:m.seen})),...D.sounds.map(s=>({...s,kind:'聲音',where:s.seen}))]
+$('room').append(new Option('全部車廂',''),...D.rooms.map(r=>new Option(r.name,r.id)));$('kind').append(new Option('全部種類',''),...[...D.kinds,'材質','聲音'].map(k=>new Option(k,k)))
+const cm=s=>s.every(v=>v<1.2)?s.map(v=>+(v*100).toFixed(v<.1?1:0)).join(' × ')+' cm':s.map(v=>+v.toFixed(2)).join(' × ')+' m'
+for(const o of all)o.text=JSON.stringify([o.name,o.id,o.kind,o.where,o.code,o.data,o.materials,o.parts]).toLowerCase()
+function show(){const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),r=$('room').value,k=$('kind').value,l=all.filter(o=>(r===''||String(o.room)===r)&&(!k||o.kind===k)&&q.every(w=>o.text.includes(w)))
+  $('n').value=l.length+' 件';$('m').replaceChildren(...l.map(o=>el('button',{className:'card',onclick:()=>open_(o)},...(o.thumb?[el('img',{src:o.thumb,alt:'',loading:'lazy'})]:[]),el('span',{},o.name,el('small',{textContent:o.size?cm(o.size):o.kind}),el('small',{textContent:o.where})))))}
+function open_(o){const row=(t,v,code)=>v?[el('dt',{textContent:t}),el('dd',{},code?el('code',{textContent:v}):v)]:[]
+  $('d').replaceChildren(el('div',{},o.thumb?el('img',{src:o.thumb,alt:o.name}):el('span'),el('div',{},el('h2',{textContent:o.name}),el('code',{textContent:o.id}),el('dl',{},...row('車廂',o.where),...row('種類',o.kind),...row('大小',o.size&&cm(o.size)+'（長 × 高 × 深）'),...row('三角形',o.triangles?.toLocaleString()),...row('在哪裡',o.code.file+':'+o.code.line+(o.code.name?'  '+o.code.name:'')+(o.code.exported===false?'（沒有匯出）':''),1),...row('資料',o.data),...row('需要',o.needs),...row('光',o.light),...row('有哪些',o.parts),...row('材質',o.materials?.join('、')),...row('用法',o.use,1),...row('匯出',o.glb,1),...row('授權',o.licence)))));$('d').showModal()}
+$('d').onclick=e=>{if(e.target===$('d'))$('d').close()};for(const i of ['q','room','kind'])$(i).oninput=show;show()
+</script></html>

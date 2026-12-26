@@ -1,0 +1,10 @@
+Planet maps by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+These are smaller, recompressed derivatives of 2k_earth_daymap.jpg,
+2k_earth_clouds.jpg, 2k_jupiter.jpg, 2k_mars.jpg, 2k_saturn.jpg, 2k_sun.jpg
+and 2k_moon.jpg from https://www.solarsystemscope.com/textures/download/.
+They are tinted, blended and printed on miniature models in the room.
+The other colours, rings, stickers and relief are original graphics.

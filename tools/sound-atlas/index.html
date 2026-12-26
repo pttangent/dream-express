@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10191b">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>夢遊列車 · 聲音圖鑑</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<symbol id="train" viewBox="0 0 32 36"><path d="M5 30V13a11 11 0 0 1 22 0v17M2 34l8-9h12l8 9M6 30h20M10 21h.2M22 21h.2M9 16v-3a7 7 0 0 1 14 0v3Z"/><path d="M10 21h.1m11.9 0h.1" stroke-width="2.8"/></symbol>
+<symbol id="headphones" viewBox="0 0 32 24"><path d="M8 16v-4a8 8 0 0 1 16 0v4M8 13h3v7H9a1 1 0 0 1-1-1zm16 0h-3v7h2a1 1 0 0 0 1-1zM5 9q-2 4 0 8M27 9q2 4 0 8M2.5 6q-4 7 0 14M29.5 6q4 7 0 14"/></symbol>
+<symbol id="phones" viewBox="0 0 32 24"><path d="M8 16v-4a8 8 0 0 1 16 0v4M8 13h3v7H9a1 1 0 0 1-1-1zm16 0h-3v7h2a1 1 0 0 0 1-1z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5 20 12 7 19.5Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path fill="currentColor" d="m5 6 10 6-10 6z"/><path stroke-width="2.5" d="M18 6v12"/></symbol>
+<symbol id="loop" viewBox="0 0 24 24"><path d="M4 11V9a4 4 0 0 1 4-4h11l-3-3m3 3-3 3M20 13v2a4 4 0 0 1-4 4H5l3 3m-3-3 3-3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9ZM16 9q2 3 0 6m3-9q4 6 0 12"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v6m-1 0h3m-2-10v.3"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 8v8M21 10v4"/></symbol>
+</defs>
+</svg>
+<div class="shell">
+<header>
+ <div class="brand"><svg><use href="#train"/></svg><div><b>夢遊列車</b><small>DREAM EXPRESS</small></div></div>
+ <div class="identity"><h1>聲音圖鑑</h1><small> SOUND ATLAS</small></div>
+ <button id="guide"><svg><use href="#headphones"/></svg><span>戴上耳機試聽</span><svg><use href="#info"/></svg></button>
+</header>
+<main>
+<aside>
+ <div class="section"><h2>沿途場景</h2><small>13</small></div>
+ <div id="route" aria-label="依場景瀏覽"></div>
+</aside>
+<section id="deck">
+ <div class="section now"><span id="room"></span><small id="number"></small></div>
+ <figure>
+  <img id="frame" alt="">
+  <button id="view" aria-label="放大畫面" title="放大畫面"><svg><use href="#expand"/></svg></button>
+  <button id="source"></button>
+  <button id="center" aria-label="播放或暫停"><svg><use href="#play"/></svg></button>
+  <div class="caption"><div id="type"></div><h2 id="title"></h2></div>
+ </figure>
+ <div id="console">
+  <div id="ab" role="group" aria-label="切換聆聽模式">
+    <button id="a" aria-pressed="false"><kbd>A</kbd>一般立體聲<svg><use href="#phones"/></svg></button>
+    <button id="b" aria-pressed="true"><kbd>B</kbd>空間音效<svg><use href="#headphones"/></svg></button>
+  </div>
+  <div class="timeline">
+   <div id="wave"><canvas></canvas><input type="range" aria-label="播放位置" min="0" max="1000" value="0"></div>
+   <div class="time"><span id="elapsed">0:00.0</span><span id="status" role="status"></span><span id="duration"></span></div>
+  </div>
+  <div class="transport">
+    <div class="left"><button id="replay" aria-label="從頭播放" title="從頭播放"><svg><use href="#reset"/></svg></button><button id="repeat" aria-label="單曲循環" aria-pressed="false" title="單曲循環"><svg><use href="#loop"/></svg></button><button id="compare" title="從頭依序播放 A 和 B" aria-pressed="false">A → B</button></div>
+    <div class="primary">
+    <button id="prev" aria-label="上一項" title="上一項"><svg><use href="#next"/></svg></button>
+    <button id="toggle" aria-label="播放" title="播放 / 暫停"><svg><use href="#play"/></svg></button>
+    <button id="forward" aria-label="下一項" title="下一項"><svg><use href="#next"/></svg></button>
+    </div>
+    <label class="volume"><svg><use href="#volume"/></svg><input type="range" id="loud" min="0" max="100" value="74" aria-label="試聽音量"></label>
+  </div>
+ </div>
+ <div id="tip"><svg><use href="#bars"/></svg><p id="listen"></p></div>
+ <div class="keys"><span><kbd>空白鍵</kbd> 播放</span><span><kbd>E</kbd> / 手把 <kbd>X</kbd> 切換</span><span><kbd>←</kbd> <kbd>→</kbd> 選曲</span></div>
+</section>
+<section id="library">
+ <div class="section"><h2 id="listTitle">音效清單</h2><small id="count"></small></div>
+ <label class="find"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="搜尋全部 200 項音效" autocomplete="off" aria-label="搜尋所有場景與音效"></label>
+ <div id="categories"></div>
+ <div id="list" aria-label="音效清單"></div>
+ <div class="credit">© 2026 Poh Thong Tan (PT) · CC BY-NC 4.0</div>
+</section>
+</main>
+</div>
+<dialog id="about">
+ <form method="dialog"><button class="close" aria-label="關閉說明">×</button></form>
+ <small>DREAM EXPRESS　/　SOUND ATLAS</small>
+ <h2>如何聽出差別</h2>
+ <p>先聽池核的水聲，再聽雲核身後的腳步。戴上耳機，按 <b>E</b> 或手把 <b>X</b> 原地切換。短音效可以按 <b>A → B</b> 從頭各聽一次，也可以開啟循環。</p>
+ <p><b>A 一般立體聲</b> 保留左右聲像和距離。<b>B 空間音效</b> 加入雙耳定位，擴展環境底噪並加強房間反射。正中央的乾聲差別較小，斷電後的靜場刻意保留相同聲音。</p>
+ <h3>畫面與聲音來源</h3>
+ <p>原片的 130 個時間點可切回原片定格。部分原片只示範音效，近景取自遊戲補拍。另收錄 70 項聲音及材質變化。部分聲音使用對應物件或位置示意。含故事後段、教室與電視雪花畫面。</p>
+ <p>聲音由遊戲引擎離線重演，包含獨立音效和場景混音。為了比較方位，試聽採用固定聆聽位置或指定的轉頭動作。每對共用同一組動作、隨機變化與試聽增益。不同項目之間的音量經過調整。</p>
+ <p class="license">遊戲畫面節錄自《夢遊列車》，© 2026 Poh Thong Tan (PT)。<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+</dialog>
+<dialog id="zoom"><form method="dialog"><button class="close" aria-label="關閉放大畫面">×</button></form><img alt=""><p></p></dialog>
+<script>/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

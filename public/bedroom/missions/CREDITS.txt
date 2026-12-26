@@ -1,0 +1,25 @@
+Reference measurements, layouts and markings
+
+These are hand-built miniature interpretations in Three.js. The published NASA
+Science models were measured during blockout and compared in Blender. The
+big models do not load the reference meshes; the small Saturn V by the window
+(../apollo.glb) is NASA's own mesh, repainted. The handmade objects, surface
+finishes, decals, supports, gantry, lunar figures and dioramas are built locally.
+They are approximate display models, not engineering reconstructions.
+
+Apollo Lunar Module   https://science.nasa.gov/3d-resources/apollo-lunar-module/
+Viking Lander         https://science.nasa.gov/3d-resources/viking-lander/
+Saturn V              https://science.nasa.gov/3d-resources/saturn-v/
+Space Shuttle (A)     https://science.nasa.gov/3d-resources/space-shuttle-a/
+Viking test article   https://www.si.edu/object/lander-mars-viking-proof-test-article%3Anasm_A19790215000
+Viking configuration  https://science.nasa.gov/mission/viking/spacecraft-and-science/
+Apollo 11 rollout     https://www.nasa.gov/history/50-years-ago-apollo-11-rolls-out-to-the-launch-pad/
+STS-78 flight         https://www.nasa.gov/mission/sts-78/
+Shuttle dimensions    https://ntrs.nasa.gov/citations/19940023701
+OV-102 markings       https://axmpaperspacescalemodels.com/wp-content/uploads/2018/04/Space-Shuttle-External-Markings.pdf
+Apollo 11 photography https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/images11.html
+
+The Earth, lunar and planetary maps are credited in ../planets/CREDITS.txt.
+This exhibition is independent. NASA does not endorse it.
+
+Assembly photograph Fig. 1               https://www-robotics.jpl.nasa.gov/what-we-do/flight-projects/pathfinder/

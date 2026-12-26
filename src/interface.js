@@ -1,0 +1,334 @@
+import {hintFor} from './interactionText.js'
+import {formatVisits} from './visits.js'
+import {t,localize,choose,language,languages} from './language.js'
+import stories from './stories.json'
+import route from '../route.json'
+import {isOpen,nextOpen,FOYER,WAKE,STOPS,stop as at} from './curation.js'
+import {notices} from './notices.js'
+import {hands,keep} from './input.js'
+const $=selector=>document.querySelector(selector)
+const num=n=>String(n).padStart(2,'0')
+const total=route.length
+const visited=new Set()
+try{
+  for(const n of JSON.parse(localStorage.dreamStations||localStorage.dream9||'[]'))
+    if(Number.isInteger(n)&&n>0&&n<=total)visited.add(n)
+}catch{}
+export function save(url,name){
+  const a=document.createElement('a');a.href=url;a.download=name;a.click()
+}
+function ticketDownload(){
+  const canvas=document.createElement('canvas')
+  canvas.width=1420;canvas.height=730
+  const g=canvas.getContext('2d')
+  g.fillStyle='#f4efdf';g.fillRect(0,0,1420,730)
+  const ink='#1c3544',seal='#b44335'
+  g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(22,22,1376,686)
+  function text(str,x,y,size,face='monospace',col=ink){
+    g.font=size+'px '+face;g.fillStyle=col;g.fillText(str,x,y)
+  }
+  function line(x,y,x2,y2){
+    g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()
+  }
+  text(language==='en'?t('夢遊列車'):'夢 遊 列 車',76,148,language==='en'?60:72,'"Songti TC",serif')
+  if(language!=='en')text('D R E A M   E X P R E S S',82,207,22)
+  text(t('月臺')+' → '+t('夢醒'),587,152,language==='en'?36:51,'"Songti TC",serif')
+  text('ONE WAY   /   '+num(total)+' STOPS',595,207,20)
+  line(75,254,1072,254)
+  for(let i=0;i<total;i++){
+    const name=t(route[STOPS[i]-1][1]),x=154+i%5*209,y=374+Math.floor(i/5)*171
+    g.save();g.translate(x,y);g.rotate(Math.sin(i*6.982)*.28-.12)
+    g.strokeStyle=seal;g.lineWidth=3.5;g.textAlign='center'
+    for(const rad of [66,58]){g.beginPath();g.arc(0,0,rad,0,2*Math.PI);g.stroke()}
+    text(num(i+1),0,-6,24,'monospace',seal)
+    text(name,0,26,Math.min(25,Math.floor(98/(name.length*(language==='en'?.57:1)))),'"Songti TC",serif',seal)
+    g.restore()
+  }
+  text(t('窗外有雲，車內無人。'),82,668,22,'"Songti TC",serif')
+  text(new Date().toLocaleDateString('sv-SE'),905,668,21)
+  g.setLineDash([9,8]);g.strokeStyle=ink;line(1121,22,1121,707)
+  g.save();g.translate(1210,85);g.rotate(Math.PI/2)
+  text('INTERIOR  /  DREAM LINE',0,0,23)
+  text(t('全 線 集 章'),0,-58,36,'"Songti TC",serif')
+  for(let i=0;i<112;i++){
+    g.fillStyle=ink
+    g.fillRect(5*i,-126,1+((i*19+37)%4),35+(i%3)*8)
+  }
+  g.restore()
+  save(canvas.toDataURL('image/png'),t('夢遊列車')+'・'+t('夢醒票根')+'.png')
+}
+export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
+  const panel=$('#panel'),inside=$('#panel section')
+  let id=0,toastTimer,refresh,currentToast
+  const languageBar=$('#languages')
+  function translate(){
+    localize($('#hud'))
+    $('#gyroHint').textContent='　'+t(hands.gyro?'轉動手機環視':'右上開啟陀螺儀')
+    if(currentToast)renderToast()
+    languageBar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(language===languages[i])))
+    document.title=(id?$('h1').textContent+' · ':'')+t('夢遊列車')
+    nav.forEach((b,j)=>b.setAttribute('aria-label',num(j+1)+' '+t(route[STOPS[j]-1][1])))
+    const visits=$('#visits')
+    if(visits.dataset.total)formatVisits(visits,+visits.dataset.total)
+    syncSwitches()
+  }
+  document.addEventListener('dreamlanguage',()=>{
+    translate()
+    if(panel.open)refresh?.()
+  })
+  languageBar.onclick=e=>{
+    if(!e.target.dataset.language)return
+    choose(e.target.dataset.language)
+    e.target.focus()
+  }
+  const nav=STOPS.map((n,j)=>{
+    const [en,name]=route[n-1]
+    const b=document.createElement('button')
+    b.setAttribute('aria-label',num(j+1)+' '+name+' '+en)
+    b.innerHTML='<i></i><span>'+num(j+1)+'</span><b>'+name+'</b>'
+    b.onclick=()=>{if(may(n))visit(n)}
+    if(!isOpen(n)){b.classList.add('locked');b.title='策展中'}
+    $('nav').appendChild(b);return b
+  })
+  function renderToast(){
+    const mode=document.body.dataset.input,pad=mode==='pad',label=$('#toast')
+    const message=typeof currentToast==='function'?currentToast():t(hintFor(currentToast,mode))
+    label.replaceChildren()
+    const tokens=pad?/\b([ABXY]|RB|Start)\b/:/\b([0-9](?= 前往| again| で移動)|Esc|Space)\b/
+    String(message).split(tokens).forEach((part,i)=>{
+      if(i%2===0){label.append(part);return}
+      const key=document.createElement('kbd')
+      key.textContent=part
+      if(pad&&part.length===1)key.className='face'
+      label.append(key)
+    })
+    label.classList.add('show')
+  }
+  const toast=(message,stay=2000)=>{
+    clearTimeout(toastTimer)
+    currentToast=message
+    renderToast()
+    toastTimer=setTimeout(hush,stay)
+  }
+  // the map shows the whole line, and leads to where one has been
+  function map(){nav.forEach((b,k)=>{const there=may(STOPS[k]);b.classList.toggle('ahead',!there);b.setAttribute('aria-disabled',String(!there))})}
+  let hintTimer
+  function controls(temporary=false){
+    clearTimeout(hintTimer)
+    hintTimer=null
+    const hint=$('#hint')
+    hint.style.transitionDuration=temporary?'0.1s':''
+    hint.style.opacity=1
+    if(temporary)hintTimer=setTimeout(()=>quiet(true),2000)
+  }
+  function quiet(force=false){
+    if(hintTimer&&!force)return
+    clearTimeout(hintTimer)
+    hintTimer=null
+    $('#hint').style.opacity=0
+  }
+  function arrive(n){
+    id=n
+    const stop=route[id-1]
+    if(stop){
+      visited.add(id)
+      try{localStorage.dreamStations=JSON.stringify([...visited])}catch{}
+    }
+    nav.forEach((b,k)=>{
+      b.classList.toggle('visited',visited.has(STOPS[k]));b.classList.toggle('current',STOPS[k]===id)
+      if(id===STOPS[k])b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')
+    })
+    map()
+    $('#home').disabled=true
+    $('h1').textContent=stop?stop[1]:id===FOYER?'等待室':id===WAKE?'夢醒':'夢遊列車'
+    $('#number').textContent=stop?num(at(id))+'　/　'+stop[0]:id===FOYER?'Waiting car　/　00':id===WAKE?'End of the line':'Platform　/　00'
+    $('#count span').textContent=num(visited.size)+' / '+num(total)
+    $('#go span').textContent=id===0?'上車':id===WAKE?'下車':nextOpen(id,1)==null?'策展中':'下一節'
+    document.body.dataset.room=id
+    if(id===5||id===FOYER)controls()
+    translate()
+    document.body.classList.add('ready')
+  }
+  function content(html){
+    inside.innerHTML=html
+    localize(inside)
+    $('#close').setAttribute('aria-label',t('關閉'))
+    if(!panel.open)panel.showModal()
+    document.body.classList.add('reading')
+    panel.scrollTop=0
+  }
+  // how to get about, for what one has in hand, and what of it can be set
+  const table=l=>'<dl>'+l.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>'
+  function guide(){
+    const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
+    const pad=table([['左搖桿','走路，按下走快一點'],['右搖桿','環視'],['A','點、拿起'],['B','放下、返回'],['Y','亮起可以碰的東西'],['X','空間音效'],['View','開關聲音'],['LB','解說牌'],['RB','全螢幕'],['十字鍵','選車廂，A 前往，B 返回'],['Start','沿途印章']])
+    const touch=table([['左下搖桿','走路'],['拖曳','環視，也可以點右上角改用轉動手機'],['點一下','點、拿起'],['右側光點','亮起可以碰的東西'],['耳機圖示','空間音效'],['票根','開關聲音']])
+    return (by==='pad'?pad:by==='touch'?touch:mouse)+'<div class="set">'+(by==='mouse'?'<label for="setLock">滑鼠鎖定在畫面中</label><input id="setLock" type="checkbox"'+(hands.lock?' checked':'')+'>':'')+'<label for="setSpeed">環視快慢</label><input id="setSpeed" type="range" min=".4" max="2.2" step=".1" value="'+hands.speed+'">'+(by==='touch'?'':'<label for="setUp">上下相反</label><input id="setUp" type="checkbox"'+(hands.upside?' checked':'')+'>')+'</div>'
+  }
+  function settings(){const l=$('#setLock'),v=$('#setSpeed'),u=$('#setUp');if(l)l.onchange=()=>{hands.lock=l.checked;keep()};if(v)v.oninput=()=>{hands.speed=+v.value;keep()};if(u)u.onchange=()=>{hands.upside=u.checked;keep()}}
+  function info(){refresh=info;describe();settings()}
+  const told=lines=>'<div class="told">'+lines.map(s=>'<p>'+s+'</p>').join('')+'</div>'
+  const since=()=>{try{return localStorage.dreamLast==='1'}catch{return false}}
+  function describe(){
+    const room=route[id-1],story=stories[id]||{name:'範例車廂',text:['有人把椅子拉出來坐過。']}
+    const name=room?room[1]:story.name,{text,note}=story
+    const number=room?num(at(id)):id===WAKE?'END':'00'
+    const sub=room?room[0]:id===FOYER?'Waiting car':id===WAKE?'Waking up':'Platform'
+    let html='<small>'+number+(language==='en'?'':'　/　'+sub)+'</small><h2>'+name+'</h2>'+told(text)
+    // written underneath once there is nothing left to look at, and it stays
+    if(story.after&&since())html+=told([story.after])
+    if(note)html+='<p class="note">'+note+'</p>'
+    if(id===2)html+='<p class="note">打開環境音，留心身後的腳步。</p>'
+    if(id===5)html+='<p class="note">想返航時，按駕駛艙裡發亮的小房子門鈴。</p>'
+    if(id===6||nextOpen(id,1)===6)html+='<hr><p>傷核涉及校園霸凌，可以跳過。</p>'+(id===6?'<p>臺灣反霸凌專線 1953（24 小時）</p>':'')+'<button id="pass">跳過傷核　→</button>'
+    if(room)html+='<div class="motifs">'+room[3]+'</div><div class="swatches">'+room[4].map(col=>'<div><i style="background:'+col+'"></i>'+col.toUpperCase()+'</div>').join('')+'</div>'
+    if(!id||id===FOYER)html+=['about','core','walk','stamps','notice','credits'].map(k=>'<hr>'+block(notices[k],'h3')).join('')
+    if(id!==WAKE)html+='<hr><h3>操作與設定</h3>'+guide()
+    if(room&&!held())html+='<hr><button id="again">從月臺重新出發</button>'
+    content(html)
+    const anew=$('#again');if(anew)anew.onclick=()=>{panel.close();again()}
+    const pass=$('#pass');if(pass)pass.onclick=()=>{panel.close();skip(6)}
+  }
+  const block=(n,tag)=>'<'+tag+'>'+n.title+'</'+tag+'>'+(n.lead?'<p class="lead">'+n.lead+'</p>':'')+(n.verse?'<p class="verse">'+n.verse.join('<br>')+'</p>':'')+(n.steps?'<dl>'+n.steps.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>':n.text.map(s=>'<p>'+s+'</p>').join(''))
+  // Something printed in the waiting car, held up to be read
+  function notice(key){
+    if(key==='line')return ticket()
+    refresh=()=>notice(key)
+    const n=notices[key]
+    content('<small>'+n.en+'</small>'+block(n,'h2')+(n.id?told(stories[n.id].text):''))
+  }
+  let draft
+  function report(){
+    if(!draft||draft.room!==id)draft={room:id,controls:document.body.dataset.input||'mouse',message:'',status:''}
+    const d=draft
+    refresh=report
+    content('<small id="reportRoom"></small><h2>報告問題</h2><form id="bugForm">'+
+      '<label for="bugText">發生了什麼？請寫下當時的操作。</label>'+
+      '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
+      '<p class="note" id="reportPrivacy">回報會附上目前關卡、語言與操作方式。請勿填寫個人資料。</p>'+
+      '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">返回票根</button>'+
+      '<button type="submit" id="reportSend">送出回報</button></div></form>')
+    $('#reportRoom').textContent=$('h1').textContent
+    const form=$('#bugForm'),field=$('#bugText'),send=$('#reportSend'),back=$('#reportBack')
+    field.value=d.message;field.disabled=d.pending||d.sent
+    send.hidden=!!d.sent
+    send.disabled=d.pending||!d.message.trim()
+    form.querySelector('output').textContent=t(d.status)
+    back.onclick=()=>{if(d.sent)draft=null;ticket();$('#report').focus()}
+    field.oninput=()=>{d.message=field.value;d.request=null;send.disabled=!d.message.trim()}
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      if(d.pending||d.sent||!d.message.trim())return
+      d.pending=true;d.status='正在送出…';report()
+      try{
+        d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim()}
+        const res=await fetch('https://drmcotrain.aifree.win/report',{method:'POST',credentials:'omit',
+          headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(d.request),signal:AbortSignal.timeout(15000)})
+        if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
+        d.sent=true;d.message='';d.request=null;d.status='已收到你的回報，謝謝。'
+      }catch{d.status='暫時無法送出，請稍後重試。'}
+      finally{
+        d.pending=false
+        if(draft===d&&panel.open&&refresh===report)report()
+      }
+    }
+    if(d.sent||d.pending)back.focus({preventScroll:true})
+    else field.focus({preventScroll:true})
+  }
+  function ticket(){
+    refresh=ticket
+    const complete=visited.size===total
+    const check=(id,label,key,pad)=>`<label>
+      <input type="checkbox" id="${id}" aria-keyshortcuts="${key}">
+      <kbd class="by-mouse" aria-hidden="true">${key}</kbd><kbd class="by-pad" aria-hidden="true">${pad}</kbd>
+      <span>${label}</span></label>`
+    const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','View')+
+      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><button id="report">報告問題</button>'+
+      '<div class="ticket-help"><span class="by-pad">左搖桿／十字鍵 選擇　<kbd>A</kbd> 確定　<kbd>B</kbd> 返回</span><output id="switchResult" aria-live="polite"></output></div>'
+    content('<small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':language==='en'?(total-visited.size)+' / '+total+' stops remaining':language==='ja'?'残り '+(total-visited.size)+' 駅':'還有 '+(total-visited.size)+' 節未抵達。')+'</p>'+switches+'<div id="ledger">'+STOPS.map((n,j)=>'<button class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<hr>'+told(stories.at(-1).text)+'<button id="save">下載票根　↓</button>':''))
+    if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
+    $('#report').onclick=()=>{if(draft?.sent)draft=null;report()}
+    $('#soundEnabled').onchange=noise
+    $('#spatial').onchange=spatial
+    $('#screen').onchange=full
+    $('#screen').disabled=!document.fullscreenEnabled
+    syncSwitches()
+    const end=$('#end');if(end)end.onclick=()=>{if(!may(WAKE))return;panel.close();visit(WAKE)}
+    inside.querySelectorAll('#ledger button:not(#end)').forEach((b,j)=>b.onclick=()=>{if(!may(STOPS[j])){$('#switchResult').textContent=t('尚未抵達這節車廂');return}panel.close();visit(STOPS[j])})
+    if(complete)$('#save').onclick=ticketDownload
+  }
+  $('#info').onclick=info;$('#count').onclick=ticket
+  $('#previous').onclick=()=>go(-1)
+  $('#go').onclick=()=>go(1)
+  $('#close').onclick=()=>panel.close()
+  panel.onclick=e=>{if(e.target===panel)panel.close()}
+  panel.addEventListener('close',()=>document.body.classList.remove('reading'))
+  // the line plan, one stop at a time: number keys and the cross of a controller
+  const pick=j=>nav.forEach((b,k)=>b.classList.toggle('picked',k===j))
+  const ask=(j,how,stay)=>{
+    const n=STOPS[j],key=!isOpen(n)?'策展中':n===id?'就在這裡':may(n)?how:'還沒有到過'
+    toast(()=>num(j+1)+' '+t(route[n-1][1])+'　'+t(key).replace('{key}',(j+1)%10),stay)
+  }
+  const hush=()=>{clearTimeout(toastTimer);currentToast=null;$('#toast').classList.remove('show')}
+  const travel=j=>{const n=STOPS[j];if(n!==id&&isOpen(n)&&may(n))visit(n)}
+  function syncSwitches(){
+    const expanded=!!document.fullscreenElement
+    $('#sound').setAttribute('aria-pressed',String(!!sound.spatial))
+    if($('#soundEnabled')){
+      $('#soundEnabled').checked=sound.on
+      $('#spatial').checked=sound.spatial
+      $('#screen').checked=expanded
+    }
+    $('#fullscreen').setAttribute('aria-pressed',String(expanded))
+    $('#fullscreen').setAttribute('aria-label',t(expanded?'退出全螢幕':'全螢幕'))
+  }
+  document.addEventListener('fullscreenchange',syncSwitches)
+  function feedback(id,message){
+    const button=panel.open&&$('#'+id)
+    if(!button){toast(message);return}
+    $('#switchResult').textContent=t(message)
+  }
+  function spatial(){
+    sound.spatial=!sound.spatial
+    try{localStorage.dreamSpatial=sound.spatial?'1':'0'}catch{}
+    syncSwitches()
+    if(!sound.on)return feedback('spatial',sound.spatial?'空間音效（目前靜音）':'一般立體聲（目前靜音）')
+    feedback('spatial',sound.spatial?'空間音效已開啟，建議戴上耳機':'已切換成立體聲')
+  }
+  let change=0
+  async function noise(){
+    const request=++change
+    const pending=setTimeout(()=>{
+      if(request===change)feedback('soundEnabled','請點一下畫面以播放聲音')
+    },900)
+    try{
+      const ready=sound.toggle()
+      syncSwitches()
+      try{localStorage.dreamMuted=sound.on?'0':'1'}catch{}
+      await ready
+      if(request===change)feedback('soundEnabled',sound.on?'聲音已開啟':'已靜音')
+    }catch{
+      syncSwitches()
+      if(request===change)feedback('soundEnabled','無法開啟聲音，請檢查瀏覽器權限')
+    }finally{clearTimeout(pending)}
+  }
+  syncSwitches()
+  $('#sound').onclick=spatial
+  if(!document.fullscreenEnabled)$('#fullscreen').hidden=true
+  // Esc is for the stamps, also when the picture fills the screen
+  async function full(){
+    try{
+      if(document.fullscreenElement){navigator.keyboard?.unlock?.();await document.exitFullscreen()}
+      else{
+        await document.documentElement.requestFullscreen()
+        navigator.keyboard?.lock?.(['Escape']).catch(()=>{})
+      }
+      syncSwitches()
+      feedback('screen',document.fullscreenElement?'已進入全螢幕':'已退出全螢幕')
+    }catch{syncSwitches();feedback('screen','瀏覽器需要點一下全螢幕按鈕或按 F')}
+  }
+  $('#fullscreen').onclick=full
+  // which of the two buttons lead anywhere just now
+  const ways=(back,on)=>{$('#previous').hidden=!back;$('#go').hidden=!on}
+  return{arrive,map,ways,ticket,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
+}

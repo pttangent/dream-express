@@ -1,0 +1,21 @@
+{
+  "name": "dream-express",
+  "version": "1.0.0",
+  "description": "夢遊列車：一列可以步行參觀的夢核展覽列車",
+  "main": "index.js",
+  "scripts": {
+    "test": "node check.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "bake": "bash tools/bake.sh"
+  },
+  "keywords": [],
+  "author": "pttangent",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.66.1",
+    "three": "^0.187.0",
+    "vite": "^8.4.4"
+  },
+  "type": "module"
+}

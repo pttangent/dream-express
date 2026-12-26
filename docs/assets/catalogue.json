@@ -1,0 +1,6815 @@
+{
+ "note": "由 tools/catalogue.mjs 產生，不要手改。清單在 tools/catalogue/objects.mjs。size 是公尺：長、高、深。",
+ "rooms": [
+  {
+   "id": 0,
+   "name": "月臺與候車亭"
+  },
+  {
+   "id": 11,
+   "name": "等待室"
+  },
+  {
+   "id": 1,
+   "name": "花核 Bloomcore"
+  },
+  {
+   "id": 3,
+   "name": "池核 Poolcore"
+  },
+  {
+   "id": 2,
+   "name": "雲核 Cloudcore"
+  },
+  {
+   "id": 4,
+   "name": "童核 Kidcore"
+  },
+  {
+   "id": 5,
+   "name": "懷舊核 Nostalgiacore"
+  },
+  {
+   "id": 6,
+   "name": "傷核 Traumacore"
+  },
+  {
+   "id": 7,
+   "name": "網核 Webcore"
+  },
+  {
+   "id": 9,
+   "name": "怪核 Weirdcore"
+  },
+  {
+   "id": 8,
+   "name": "類比核 Analogcore"
+  },
+  {
+   "id": 10,
+   "name": "閾限核 Liminalcore"
+  },
+  {
+   "id": 12,
+   "name": "夢醒（最後一節）"
+  }
+ ],
+ "kinds": [
+  "家具",
+  "燈具",
+  "電器",
+  "日用品",
+  "食器",
+  "衣物布料",
+  "紙品",
+  "玩具",
+  "遊具",
+  "太空模型",
+  "植物",
+  "門窗",
+  "建築構件",
+  "泳池用品",
+  "車與戶外",
+  "器材"
+ ],
+ "objects": [
+  {
+   "id": "stove",
+   "name": "鑄鐵火爐",
+   "kind": "電器",
+   "room": 0,
+   "thumb": "thumbs/stove.webp",
+   "size": [
+    0.534,
+    0.92,
+    0.495
+   ],
+   "triangles": 12000,
+   "materials": [
+    "stove"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 10
+   },
+   "data": "public/platform/stove.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "const {geometry,maps}=await one('platform/stove.glb')   // src/things.js",
+   "glb": "node tools/catalogue.mjs --glb stove",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "kettle",
+   "name": "搪瓷水壺",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/kettle.webp",
+   "size": [
+    0.246,
+    0.3,
+    0.223
+   ],
+   "triangles": 7000,
+   "materials": [
+    "kettle"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 149
+   },
+   "data": "public/platform/kettle.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "const {geometry,maps}=await one('platform/kettle.glb')",
+   "glb": "node tools/catalogue.mjs --glb kettle",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "stove-tray",
+   "name": "爐盤與撥火棒",
+   "kind": "日用品",
+   "room": 0,
+   "thumb": "thumbs/stove-tray.webp",
+   "size": [
+    0.84,
+    0.494,
+    0.84
+   ],
+   "triangles": 3372,
+   "materials": [
+    "stove tray",
+    "poker"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 140
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb stove-tray",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "coal",
+   "name": "煤桶",
+   "kind": "日用品",
+   "room": 0,
+   "thumb": "thumbs/coal.webp",
+   "size": [
+    0.264,
+    0.292,
+    0.263
+   ],
+   "triangles": 4199,
+   "materials": [
+    "coal"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 145
+   },
+   "data": "public/platform/coal.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb coal",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "platform-seat",
+   "name": "塑膠候車椅（藍、橘）",
+   "kind": "家具",
+   "room": 0,
+   "thumb": "thumbs/platform-seat.webp",
+   "size": [
+    0.486,
+    0.401,
+    0.44
+   ],
+   "triangles": 2600,
+   "materials": [
+    "seats blue"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 111
+   },
+   "data": "public/platform/seat.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb platform-seat",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "platform-bench",
+   "name": "一排候車椅",
+   "kind": "家具",
+   "room": 0,
+   "thumb": "thumbs/platform-bench.webp",
+   "size": [
+    2.44,
+    0.788,
+    0.486
+   ],
+   "triangles": 16444,
+   "materials": [
+    "seat frame",
+    "seats blue",
+    "seats orange"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 104
+   },
+   "data": "public/platform/seat.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb platform-bench",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "bento",
+   "name": "木片便當",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/bento.webp",
+   "size": [
+    0.153,
+    0.064,
+    0.133
+   ],
+   "triangles": 8000,
+   "materials": [
+    "bento"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 126
+   },
+   "data": "public/platform/bento.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb bento",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "onigiri",
+   "name": "三角飯糰",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/onigiri.webp",
+   "size": [
+    0.06,
+    0.044,
+    0.04
+   ],
+   "triangles": 4708,
+   "materials": [
+    "rice"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 130
+   },
+   "data": "public/platform/onigiri.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb onigiri",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "lunch-box",
+   "name": "木便當盒和飯糰",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/lunch-box.webp",
+   "size": [
+    0.06,
+    0.044,
+    0.04
+   ],
+   "triangles": 4708,
+   "materials": [
+    "rice"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 41,
+    "name": "lunchBox",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb lunch-box",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "gingham",
+   "name": "格紋包巾",
+   "kind": "衣物布料",
+   "room": 0,
+   "thumb": "thumbs/gingham.webp",
+   "size": [
+    0.362,
+    0.066,
+    0.36
+   ],
+   "triangles": 2888,
+   "materials": [
+    "cloth"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 26,
+    "name": "gingham",
+    "exported": false
+   },
+   "needs": "src/things.js 的 drape",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb gingham",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "flask",
+   "name": "保溫瓶",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/flask.webp",
+   "size": [
+    0.066,
+    0.248,
+    0.066
+   ],
+   "triangles": 1800,
+   "materials": [
+    "flask"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 134
+   },
+   "data": "public/platform/flask.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb flask",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "enamel-mug",
+   "name": "琺瑯茶杯",
+   "kind": "食器",
+   "room": 0,
+   "thumb": "thumbs/enamel-mug.webp",
+   "size": [
+    0.079,
+    0.07,
+    0.074
+   ],
+   "triangles": 1500,
+   "materials": [
+    "cup"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 134
+   },
+   "data": "public/platform/cup.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb enamel-mug",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "station-clock",
+   "name": "車站掛鐘",
+   "kind": "電器",
+   "room": 0,
+   "thumb": "thumbs/station-clock.webp",
+   "size": [
+    0.313,
+    0.315,
+    0.033
+   ],
+   "triangles": 3266,
+   "materials": [
+    "clock",
+    "second hand"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 153
+   },
+   "data": "public/platform/clock.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb station-clock",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "straw-broom",
+   "name": "掃帚",
+   "kind": "日用品",
+   "room": 0,
+   "thumb": "thumbs/straw-broom.webp",
+   "size": [
+    0.4,
+    1.175,
+    0.206
+   ],
+   "triangles": 2998,
+   "materials": [
+    "broom"
+   ],
+   "code": {
+    "file": "src/waiting.js",
+    "line": 156
+   },
+   "data": "public/platform/broom.glb",
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb straw-broom",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "enamel-lamp",
+   "name": "乳白玻璃吊燈（有拉繩）",
+   "kind": "燈具",
+   "room": 0,
+   "thumb": "thumbs/enamel-lamp.webp",
+   "size": [
+    0.369,
+    0.795,
+    0.369
+   ],
+   "triangles": 8376,
+   "materials": [
+    "milk glass",
+    "bulb",
+    "lamp fitting",
+    "flex",
+    "cord",
+    "timber"
+   ],
+   "code": {
+    "file": "src/station.js",
+    "line": 221
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb enamel-lamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "shelter",
+   "name": "木造候車亭",
+   "kind": "建築構件",
+   "room": 0,
+   "thumb": "thumbs/shelter.webp",
+   "size": [
+    5.104,
+    3.778,
+    4.459
+   ],
+   "triangles": 28046,
+   "materials": [
+    "boards",
+    "inner",
+    "timber",
+    "window bars",
+    "frosted, inside",
+    "frosted, outside",
+    "screed",
+    "sheet",
+    "stove pipe"
+   ],
+   "code": {
+    "file": "src/shelter.js",
+    "line": 32,
+    "name": "shelter",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb shelter",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "paper-notice",
+   "name": "手寫告示（會翹的紙）",
+   "kind": "紙品",
+   "room": 0,
+   "thumb": "thumbs/paper-notice.webp",
+   "size": [
+    0.544,
+    0.768,
+    0.083
+   ],
+   "triangles": 5918,
+   "materials": [
+    "paper",
+    "drawing pin"
+   ],
+   "code": {
+    "file": "src/shelter.js",
+    "line": 99
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb paper-notice",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "station-sign",
+   "name": "木站牌",
+   "kind": "紙品",
+   "room": 0,
+   "thumb": "thumbs/station-sign.webp",
+   "size": [
+    1.16,
+    0.26,
+    0.041
+   ],
+   "triangles": 1068,
+   "materials": [
+    "timber",
+    "paper",
+    "stove pipe"
+   ],
+   "code": {
+    "file": "src/shelter.js",
+    "line": 115
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb station-sign",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "railcar-cab",
+   "name": "地方線車廂（駕駛頭）",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/railcar-cab.webp",
+   "size": [
+    20.236,
+    3.792,
+    3.038
+   ],
+   "triangles": 267883,
+   "materials": [
+    "green",
+    "orange",
+    "roof",
+    "seams",
+    "Glass · front",
+    "rubber",
+    "window frames",
+    "tail lens",
+    "black iron",
+    "Glass · sky only",
+    "gutter",
+    "running gear",
+    "roof gear"
+   ],
+   "code": {
+    "file": "src/railcar.js",
+    "line": 228,
+    "name": "railcar",
+    "exported": true
+   },
+   "needs": "src/station.js 的 lampLayer（漆和玻璃）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "railcar({cab:true,open:true,motor:false})   // 每種漆一個幾何",
+   "glb": "node tools/catalogue.mjs --glb railcar-cab",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "railcar",
+   "name": "地方線車廂（有集電弓）",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/railcar.webp",
+   "size": [
+    20.012,
+    4.781,
+    2.944
+   ],
+   "triangles": 205454,
+   "materials": [
+    "green",
+    "orange",
+    "roof",
+    "rubber",
+    "black iron",
+    "window frames",
+    "seams",
+    "Glass · sky only",
+    "gutter",
+    "running gear",
+    "roof gear",
+    "roof insulators",
+    "pantograph"
+   ],
+   "code": {
+    "file": "src/railcar.js",
+    "line": 228,
+    "name": "railcar",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "railcar({motor:true})",
+   "glb": "node tools/catalogue.mjs --glb railcar",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "wheelset",
+   "name": "車輪",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/wheelset.webp",
+   "size": [
+    0.79,
+    0.79,
+    0.054
+   ],
+   "triangles": 400,
+   "materials": [
+    "wheels"
+   ],
+   "code": {
+    "file": "src/railcar.js",
+    "line": 112,
+    "name": "disc",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb wheelset",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "car-door",
+   "name": "車門（對開的一扇）",
+   "kind": "門窗",
+   "room": 0,
+   "thumb": "thumbs/car-door.webp",
+   "size": [
+    0.68,
+    1.974,
+    0.05
+   ],
+   "triangles": 3669,
+   "materials": [
+    "steel",
+    "green",
+    "orange",
+    "rubber",
+    "bright steel",
+    "Glass · sky only",
+    "Glass · from inside"
+   ],
+   "code": {
+    "file": "src/railcar.js",
+    "line": 237,
+    "name": "leaf",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb car-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "concrete-fence",
+   "name": "水泥柱欄杆",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/concrete-fence.webp",
+   "size": [
+    4.6,
+    1.217,
+    0.133
+   ],
+   "triangles": 1312,
+   "materials": [
+    "concrete",
+    "pipe"
+   ],
+   "code": {
+    "file": "src/station.js",
+    "line": 134
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb concrete-fence",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "catenary-pole",
+   "name": "水泥電桿與橫臂",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/catenary-pole.webp",
+   "size": [
+    21.9,
+    9,
+    4.22
+   ],
+   "triangles": 4504,
+   "materials": [
+    "concrete",
+    "pole arms",
+    "insulators"
+   ],
+   "code": {
+    "file": "src/station.js",
+    "line": 152
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb catenary-pole",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "track",
+   "name": "鐵軌與枕木",
+   "kind": "車與戶外",
+   "room": 0,
+   "thumb": "thumbs/track.webp",
+   "size": [
+    4,
+    0.32,
+    2.5
+   ],
+   "triangles": 198,
+   "materials": [
+    "timber",
+    "rails"
+   ],
+   "code": {
+    "file": "src/station.js",
+    "line": 121
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb track",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "long-seat",
+   "name": "靠窗的長椅",
+   "kind": "家具",
+   "room": 11,
+   "thumb": "thumbs/long-seat.webp",
+   "size": [
+    1.85,
+    1.165,
+    0.948
+   ],
+   "triangles": 31537,
+   "materials": [
+    "seat",
+    "piping",
+    "heater cover",
+    "seat frame",
+    "armrest",
+    "board"
+   ],
+   "code": {
+    "file": "src/interior.js",
+    "line": 21,
+    "name": "cushion",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb long-seat",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "strap-hanger",
+   "name": "吊環",
+   "kind": "器材",
+   "room": 11,
+   "thumb": "thumbs/strap-hanger.webp",
+   "size": [
+    0.121,
+    0.284,
+    0.025
+   ],
+   "triangles": 1692,
+   "materials": [
+    "strap band",
+    "strap ring"
+   ],
+   "code": {
+    "file": "src/interior.js",
+    "line": 248,
+    "name": "strap",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb strap-hanger",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "luggage-rack",
+   "name": "行李架",
+   "kind": "器材",
+   "room": 11,
+   "thumb": "thumbs/luggage-rack.webp",
+   "size": [
+    1.7,
+    0.286,
+    0.447
+   ],
+   "triangles": 2106,
+   "materials": [
+    "aluminium",
+    "chrome",
+    "net"
+   ],
+   "code": {
+    "file": "src/interior.js",
+    "line": 7
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb luggage-rack",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "roller-window",
+   "name": "上拉窗與捲簾",
+   "kind": "門窗",
+   "room": 11,
+   "thumb": "thumbs/roller-window.webp",
+   "size": [
+    0.858,
+    0.834,
+    0.131
+   ],
+   "triangles": 3570,
+   "materials": [
+    "aluminium",
+    "Window glass",
+    "chrome"
+   ],
+   "code": {
+    "file": "src/railcar.js",
+    "line": 136,
+    "name": "window",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb roller-window",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "gangway-door",
+   "name": "車廂連通門",
+   "kind": "門窗",
+   "room": 11,
+   "thumb": "thumbs/gangway-door.webp",
+   "size": [
+    0.77,
+    1.846,
+    0.076
+   ],
+   "triangles": 4390,
+   "materials": [
+    "leaf",
+    "rubber",
+    "Window glass",
+    "chrome",
+    "aluminium"
+   ],
+   "code": {
+    "file": "src/interior.js",
+    "line": 242,
+    "name": "exitDoor",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb gangway-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ceiling-lamp-car",
+   "name": "車廂日光燈座",
+   "kind": "燈具",
+   "room": 11,
+   "thumb": "thumbs/ceiling-lamp-car.webp",
+   "size": [
+    1.44,
+    0.087,
+    0.11
+   ],
+   "triangles": 2996,
+   "materials": [
+    "white parts",
+    "tubes, off"
+   ],
+   "code": {
+    "file": "src/interior.js",
+    "line": 104
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb ceiling-lamp-car",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "hanging-notice",
+   "name": "車廂吊掛海報",
+   "kind": "紙品",
+   "room": 11,
+   "thumb": "thumbs/hanging-notice.webp",
+   "size": [
+    1.03,
+    0.364,
+    0.051
+   ],
+   "triangles": 2816,
+   "materials": [
+    "paper"
+   ],
+   "code": {
+    "file": "src/foyer.js",
+    "line": 244,
+    "name": "hanging",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb hanging-notice",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "framed-notice",
+   "name": "鋁框告示",
+   "kind": "紙品",
+   "room": 11,
+   "thumb": "thumbs/framed-notice.webp",
+   "size": [
+    0.364,
+    0.515,
+    0
+   ],
+   "triangles": 2,
+   "materials": [
+    "paper"
+   ],
+   "code": {
+    "file": "src/foyer.js",
+    "line": 16
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb framed-notice",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "bellows-passage",
+   "name": "車廂之間的蛇腹通道",
+   "kind": "建築構件",
+   "room": 11,
+   "thumb": "thumbs/bellows-passage.webp",
+   "size": [
+    6.2,
+    2.382,
+    1.244
+   ],
+   "triangles": 21638,
+   "materials": [
+    "Bellows",
+    "Tread plate",
+    "Next door frame"
+   ],
+   "code": {
+    "file": "src/passage.js",
+    "line": 56,
+    "name": "passage",
+    "exported": true
+   },
+   "light": "不用烤的光（門口那道光在著色器裡自己算）",
+   "use": "passage(scene,p)   // 尺寸在 WAY",
+   "glb": "node tools/catalogue.mjs --glb bellows-passage",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "stamp-desk",
+   "name": "紀念章台",
+   "kind": "日用品",
+   "room": 11,
+   "thumb": "thumbs/stamp-desk.webp",
+   "size": [
+    0.31,
+    0.21,
+    0.15
+   ],
+   "triangles": 6992,
+   "materials": [
+    "stamp shelf",
+    "ink tin",
+    "ink pad",
+    "stamp papers",
+    "stamp paper",
+    "stamp handle",
+    "stamp collar",
+    "stamp rubber"
+   ],
+   "code": {
+    "file": "src/stampDesk.js",
+    "line": 23,
+    "name": "stampDesk",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb stamp-desk",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "rubber-stamp",
+   "name": "木柄印章",
+   "kind": "日用品",
+   "room": 11,
+   "thumb": "thumbs/rubber-stamp.webp",
+   "size": [
+    0.035,
+    0.089,
+    0.035
+   ],
+   "triangles": 1520,
+   "materials": [
+    "stamp handle",
+    "stamp collar",
+    "stamp rubber"
+   ],
+   "code": {
+    "file": "src/stampDesk.js",
+    "line": 25
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb rubber-stamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ink-pad",
+   "name": "鐵盒印台",
+   "kind": "日用品",
+   "room": 11,
+   "thumb": "thumbs/ink-pad.webp",
+   "size": [
+    0.107,
+    0.079,
+    0.074
+   ],
+   "triangles": 3028,
+   "materials": [
+    "ink tin",
+    "ink pad"
+   ],
+   "code": {
+    "file": "src/stampDesk.js",
+    "line": 7
+   },
+   "needs": "src/surface.js 的 decorate、src/patina.js 的 aged",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb ink-pad",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "watering-can",
+   "name": "白鐵澆水壺",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/watering-can.webp",
+   "size": [
+    0.413,
+    0.313,
+    0.182
+   ],
+   "triangles": 7000,
+   "materials": [
+    "can"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 98,
+    "name": "household",
+    "exported": true
+   },
+   "data": "public/bloom/can.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb watering-can",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "milk-stool",
+   "name": "木頭小凳",
+   "kind": "家具",
+   "room": 1,
+   "thumb": "thumbs/milk-stool.webp",
+   "size": [
+    0.316,
+    0.413,
+    0.316
+   ],
+   "triangles": 656,
+   "materials": [
+    "stool"
+   ],
+   "code": {
+    "file": "src/bloomRoom.js",
+    "line": 25
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb milk-stool",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cane-chair",
+   "name": "庭園椅",
+   "kind": "家具",
+   "room": 1,
+   "thumb": "thumbs/cane-chair.webp",
+   "size": [
+    0.488,
+    0.92,
+    0.443
+   ],
+   "triangles": 6000,
+   "materials": [
+    "chair"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 19
+   },
+   "data": "public/bloom/chair.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb cane-chair",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "side-table",
+   "name": "圓邊小桌",
+   "kind": "家具",
+   "room": 1,
+   "thumb": "thumbs/side-table.webp",
+   "size": [
+    0.599,
+    0.698,
+    0.599
+   ],
+   "triangles": 2400,
+   "materials": [
+    "table"
+   ],
+   "code": {
+    "file": "src/bloomRoom.js",
+    "line": 25
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb side-table",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "teacup",
+   "name": "白瓷茶杯",
+   "kind": "食器",
+   "room": 1,
+   "thumb": "thumbs/teacup.webp",
+   "size": [
+    0.152,
+    0.073,
+    0.152
+   ],
+   "triangles": 4500,
+   "materials": [
+    "teacup"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 99
+   },
+   "data": "public/bloom/teacup.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb teacup",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "open-book",
+   "name": "攤開的書",
+   "kind": "紙品",
+   "room": 1,
+   "thumb": "thumbs/open-book.webp",
+   "size": [
+    0.266,
+    0.021,
+    0.201
+   ],
+   "triangles": 1408,
+   "materials": [
+    "page",
+    "edges",
+    "cover"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 69,
+    "name": "book",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb open-book",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "spectacles",
+   "name": "金屬框眼鏡",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/spectacles.webp",
+   "size": [
+    0.117,
+    0.144,
+    0.037
+   ],
+   "triangles": 3056,
+   "materials": [
+    "frame",
+    "lens"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 81,
+    "name": "glasses",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb spectacles",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "biscuits",
+   "name": "餅乾和盤子",
+   "kind": "食器",
+   "room": 1,
+   "thumb": "thumbs/biscuits.webp",
+   "size": [
+    0.129,
+    0.013,
+    0.129
+   ],
+   "triangles": 4324,
+   "materials": [
+    "plate",
+    "biscuit"
+   ],
+   "code": {
+    "file": "src/bloomRoom.js",
+    "line": 51
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb biscuits",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "flower-pot",
+   "name": "素燒花盆",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/flower-pot.webp",
+   "size": [
+    0.205,
+    0.189,
+    0.204
+   ],
+   "triangles": 2692,
+   "materials": [
+    "pot"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 15
+   },
+   "data": "public/bloom/pot.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb flower-pot",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "burst-pot",
+   "name": "裂開的花盆",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/burst-pot.webp",
+   "size": [
+    0.268,
+    0.196,
+    0.261
+   ],
+   "triangles": 11000,
+   "materials": [
+    "burst"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 99
+   },
+   "data": "public/bloom/burst.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb burst-pot",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "dustpan",
+   "name": "畚箕",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/dustpan.webp",
+   "size": [
+    0.36,
+    0.061,
+    0.219
+   ],
+   "triangles": 2600,
+   "materials": [
+    "dustpan"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 99
+   },
+   "data": "public/bloom/dustpan.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb dustpan",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "garden-gloves",
+   "name": "園藝手套",
+   "kind": "衣物布料",
+   "room": 1,
+   "thumb": "thumbs/garden-gloves.webp",
+   "size": [
+    0.3,
+    0.125,
+    0.251
+   ],
+   "triangles": 6000,
+   "materials": [
+    "gloves"
+   ],
+   "code": {
+    "file": "src/bloomThings.js",
+    "line": 99
+   },
+   "data": "public/bloom/gloves.glb",
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb garden-gloves",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "door-key",
+   "name": "老式門鑰匙",
+   "kind": "日用品",
+   "room": 1,
+   "thumb": "thumbs/door-key.webp",
+   "size": [
+    0.081,
+    0.01,
+    0.032
+   ],
+   "triangles": 2628,
+   "materials": [
+    "door key"
+   ],
+   "code": {
+    "file": "src/doorkey.js",
+    "line": 6,
+    "name": "keyGeometry",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "new Mesh(keyGeometry(),brass)",
+   "glb": "node tools/catalogue.mjs --glb door-key",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ribbon",
+   "name": "紅緞帶",
+   "kind": "衣物布料",
+   "room": 1,
+   "thumb": "thumbs/ribbon.webp",
+   "size": [
+    0.137,
+    0.272,
+    0.015
+   ],
+   "triangles": 176,
+   "materials": [
+    "ribbon"
+   ],
+   "code": {
+    "file": "src/doorkey.js",
+    "line": 50,
+    "name": "ribbon",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "new Mesh(ribbon(points,.0085),satin)",
+   "glb": "node tools/catalogue.mjs --glb ribbon",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "panelled-door-white",
+   "name": "白漆線板對開門",
+   "kind": "門窗",
+   "room": 1,
+   "thumb": "thumbs/panelled-door-white.webp",
+   "size": [
+    1.436,
+    2.494,
+    0.108
+   ],
+   "triangles": 23034,
+   "materials": [
+    "leafL",
+    "door handle",
+    "leafR",
+    "door key"
+   ],
+   "code": {
+    "file": "src/joinery.js",
+    "line": 5,
+    "name": "doorPair",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "每個角各自烤好的光（public/gi/1-stone.bin）",
+   "use": "doorPair(p,{z,width,height,rails,hex,bronze,wall})",
+   "glb": "node tools/catalogue.mjs --glb panelled-door-white",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "door-lever",
+   "name": "黃銅門把（橢圓底板）",
+   "kind": "門窗",
+   "room": 1,
+   "thumb": "thumbs/door-lever.webp",
+   "size": [
+    0.133,
+    0.18,
+    0.06
+   ],
+   "triangles": 7528,
+   "materials": [
+    "door handle"
+   ],
+   "code": {
+    "file": "src/handles.js",
+    "line": 28,
+    "name": "lever",
+    "exported": true
+   },
+   "needs": "src/patina.js 的 aged、src/interior.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "new Mesh(lever(1),brass)   // 1 朝右、-1 朝左；levers(doors) 掛上一對",
+   "glb": "node tools/catalogue.mjs --glb door-lever",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "round-window",
+   "name": "拱形大窗",
+   "kind": "門窗",
+   "room": 1,
+   "thumb": "thumbs/round-window.webp",
+   "size": [
+    2.12,
+    3.63,
+    0.12
+   ],
+   "triangles": 1840,
+   "materials": [
+    "sash"
+   ],
+   "code": {
+    "file": "src/bloom.js",
+    "line": 28
+   },
+   "needs": "src/surface.js 的 decorate（家裡的東西）或 src/mason.js 的 lay（牆上的線板）",
+   "light": "每個角各自烤好的光（public/gi/1-stone.bin）",
+   "glb": "node tools/catalogue.mjs --glb round-window",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "daisy",
+   "name": "雛菊",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/daisy.webp",
+   "size": [
+    0.162,
+    0.453,
+    0.155
+   ],
+   "triangles": 9512,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 29,
+    "name": "daisy",
+    "exported": true
+   },
+   "data": "public/flora/skin.webp、form.webp、thin.webp",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "flora(scene,{field,seed})   // 一片；單株：daisy(seed,stage).cut(0)",
+   "glb": "node tools/catalogue.mjs --glb daisy",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cosmos",
+   "name": "波斯菊",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/cosmos.webp",
+   "size": [
+    0.279,
+    0.938,
+    0.251
+   ],
+   "triangles": 9764,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 82,
+    "name": "cosmos",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb cosmos",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "poppy",
+   "name": "罌粟",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/poppy.webp",
+   "size": [
+    0.273,
+    0.514,
+    0.254
+   ],
+   "triangles": 9862,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 111,
+    "name": "poppy",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb poppy",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cornflower",
+   "name": "矢車菊",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/cornflower.webp",
+   "size": [
+    0.28,
+    0.817,
+    0.138
+   ],
+   "triangles": 10972,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 144,
+    "name": "cornflower",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb cornflower",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "buttercup",
+   "name": "毛茛",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/buttercup.webp",
+   "size": [
+    0.253,
+    0.606,
+    0.168
+   ],
+   "triangles": 11140,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 175,
+    "name": "buttercup",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb buttercup",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "queen-annes-lace",
+   "name": "野胡蘿蔔花",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/queen-annes-lace.webp",
+   "size": [
+    0.28,
+    0.988,
+    0.259
+   ],
+   "triangles": 4704,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 202,
+    "name": "lace",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb queen-annes-lace",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "delphinium",
+   "name": "飛燕草",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/delphinium.webp",
+   "size": [
+    0.267,
+    1.114,
+    0.235
+   ],
+   "triangles": 13568,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 235,
+    "name": "delphinium",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb delphinium",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "grass-tuft",
+   "name": "草叢",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/grass-tuft.webp",
+   "size": [
+    0.388,
+    0.355,
+    0.287
+   ],
+   "triangles": 576,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 257,
+    "name": "grass",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb grass-tuft",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "clover",
+   "name": "三葉草",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/clover.webp",
+   "size": [
+    0.152,
+    0.195,
+    0.151
+   ],
+   "triangles": 1848,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 277,
+    "name": "clover",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js、src/floraShade.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb clover",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "rose",
+   "name": "蔓性玫瑰（一枝）",
+   "kind": "植物",
+   "room": 1,
+   "thumb": "thumbs/rose.webp",
+   "size": [
+    0.174,
+    0.184,
+    0.143
+   ],
+   "triangles": 8268,
+   "materials": [
+    "flora"
+   ],
+   "code": {
+    "file": "src/floraPlants.js",
+    "line": 310,
+    "name": "shoot",
+    "exported": true
+   },
+   "data": "public/flora/",
+   "needs": "src/flora.js 的 climb（爬牆的一整片）",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "climb(scene,[{points,normal}],{seed})",
+   "glb": "node tools/catalogue.mjs --glb rose",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "rubber-duck",
+   "name": "橡皮小鴨",
+   "kind": "玩具",
+   "room": 3,
+   "thumb": "thumbs/rubber-duck.webp",
+   "size": [
+    0.546,
+    0.455,
+    0.4
+   ],
+   "triangles": 25720,
+   "materials": [],
+   "code": {
+    "file": "src/poolThings.js",
+    "line": 84,
+    "name": "duck",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "duck(age)   // DUCK 是它的形狀函式",
+   "glb": "node tools/catalogue.mjs --glb rubber-duck",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "swim-ring",
+   "name": "透明泳圈",
+   "kind": "泳池用品",
+   "room": 3,
+   "thumb": "thumbs/swim-ring.webp",
+   "size": [
+    1.096,
+    0.278,
+    1.096
+   ],
+   "triangles": 13872,
+   "materials": [],
+   "code": {
+    "file": "src/poolThings.js",
+    "line": 105,
+    "name": "ring",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "ring()",
+   "glb": "node tools/catalogue.mjs --glb swim-ring",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "air-bed",
+   "name": "充氣浮床",
+   "kind": "泳池用品",
+   "room": 3,
+   "thumb": "thumbs/air-bed.webp",
+   "size": [
+    1.786,
+    0.194,
+    0.714
+   ],
+   "triangles": 26628,
+   "materials": [],
+   "code": {
+    "file": "src/poolThings.js",
+    "line": 121,
+    "name": "lilo",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "lilo()",
+   "glb": "node tools/catalogue.mjs --glb air-bed",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "pool-slippers",
+   "name": "藍白拖",
+   "kind": "衣物布料",
+   "room": 3,
+   "thumb": "thumbs/pool-slippers.webp",
+   "size": [
+    0.288,
+    0.059,
+    0.253
+   ],
+   "triangles": 2472,
+   "materials": [],
+   "code": {
+    "file": "src/poolThings.js",
+    "line": 140,
+    "name": "slippers",
+    "exported": false
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb pool-slippers",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "pool-rail",
+   "name": "池邊扶手",
+   "kind": "泳池用品",
+   "room": 3,
+   "thumb": "thumbs/pool-rail.webp",
+   "size": [
+    1.6,
+    0.071,
+    0.102
+   ],
+   "triangles": 1012,
+   "materials": [],
+   "code": {
+    "file": "src/poolThings.js",
+    "line": 159,
+    "name": "furnish",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb pool-rail",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "rattan-chair",
+   "name": "藤編扶手椅",
+   "kind": "家具",
+   "room": 3,
+   "thumb": "thumbs/rattan-chair.webp",
+   "size": [
+    0.657,
+    0.805,
+    0.596
+   ],
+   "triangles": 95424,
+   "materials": [],
+   "code": {
+    "file": "src/poolRattan.js",
+    "line": 11,
+    "name": "rattan",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "rattan(mobile)   // 回傳 LOD",
+   "glb": "node tools/catalogue.mjs --glb rattan-chair",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "folded-clothes",
+   "name": "疊好的衣服",
+   "kind": "衣物布料",
+   "room": 3,
+   "thumb": "thumbs/folded-clothes.webp",
+   "size": [
+    0.484,
+    0.394,
+    0.322
+   ],
+   "triangles": 62532,
+   "materials": [],
+   "code": {
+    "file": "src/poolClothes.js",
+    "line": 119,
+    "name": "piles",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "piles(seat)",
+   "glb": "node tools/catalogue.mjs --glb folded-clothes",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "door-pull",
+   "name": "長拉門把",
+   "kind": "門窗",
+   "room": 3,
+   "thumb": "thumbs/door-pull.webp",
+   "size": [
+    0.07,
+    0.626,
+    0.046
+   ],
+   "triangles": 912,
+   "materials": [
+    "door pull"
+   ],
+   "code": {
+    "file": "src/handles.js",
+    "line": 37,
+    "name": "pull",
+    "exported": true
+   },
+   "needs": "src/patina.js 的 aged、src/interior.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "new Mesh(pull(.56,.0125,.058),steel)   // 長度、半徑、離門多遠",
+   "glb": "node tools/catalogue.mjs --glb door-pull",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "pool-door",
+   "name": "波浪板對開門",
+   "kind": "門窗",
+   "room": 3,
+   "thumb": "thumbs/pool-door.webp",
+   "size": [
+    1.46,
+    2.47,
+    0.22
+   ],
+   "triangles": 1920,
+   "materials": [
+    "leaf",
+    "steel",
+    "door pull"
+   ],
+   "code": {
+    "file": "src/pool.js",
+    "line": 50
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb pool-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "windflower",
+   "name": "白頭翁（一朵）",
+   "kind": "植物",
+   "room": 2,
+   "thumb": "thumbs/windflower.webp",
+   "size": [
+    0.312,
+    0.117,
+    0.108
+   ],
+   "triangles": 9014,
+   "materials": [
+    "petals",
+    "anthers",
+    "stem"
+   ],
+   "code": {
+    "file": "src/cloudFlower.js",
+    "line": 13,
+    "name": "anemone",
+    "exported": false
+   },
+   "needs": "src/mason.js、src/stone.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "windflower(scene,p,{mobile,say,step})",
+   "glb": "node tools/catalogue.mjs --glb windflower",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "porcelain-vase",
+   "name": "白瓷細頸瓶",
+   "kind": "食器",
+   "room": 2,
+   "thumb": "thumbs/porcelain-vase.webp",
+   "size": [
+    0.068,
+    0.256,
+    0.068
+   ],
+   "triangles": 29184,
+   "materials": [
+    "porcelain"
+   ],
+   "code": {
+    "file": "src/cloudcore.js",
+    "line": 14
+   },
+   "needs": "src/mason.js、src/stone.js",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb porcelain-vase",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "bronze-door",
+   "name": "方格線板對開門",
+   "kind": "門窗",
+   "room": 2,
+   "thumb": "thumbs/bronze-door.webp",
+   "size": [
+    1.436,
+    2.434,
+    0.108
+   ],
+   "triangles": 20856,
+   "materials": [
+    "leafL",
+    "door handle",
+    "leafR"
+   ],
+   "code": {
+    "file": "src/joinery.js",
+    "line": 5,
+    "name": "doorPair",
+    "exported": true
+   },
+   "needs": "src/mason.js、src/stone.js",
+   "light": "每個角各自烤好的光（public/gi/2-stone.bin）；花和花瓶讀光場",
+   "glb": "node tools/catalogue.mjs --glb bronze-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "limestone-pier",
+   "name": "石灰岩方柱與柱頭",
+   "kind": "建築構件",
+   "room": 2,
+   "thumb": "thumbs/limestone-pier.webp",
+   "size": [
+    0.702,
+    3.3,
+    0.672
+   ],
+   "triangles": 6908,
+   "materials": [
+    "stone"
+   ],
+   "code": {
+    "file": "src/cloud.js",
+    "line": 13,
+    "name": "cloud",
+    "exported": true
+   },
+   "needs": "src/mason.js、src/stone.js",
+   "light": "每個角各自烤好的光（public/gi/2-stone.bin）；花和花瓶讀光場",
+   "glb": "node tools/catalogue.mjs --glb limestone-pier",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "vault-bay",
+   "name": "交叉拱頂（一間）",
+   "kind": "建築構件",
+   "room": 2,
+   "thumb": "thumbs/vault-bay.webp",
+   "size": [
+    6.3,
+    3.11,
+    5.2
+   ],
+   "triangles": 6722,
+   "materials": [
+    "stone",
+    "vault"
+   ],
+   "code": {
+    "file": "src/cloud.js",
+    "line": 24
+   },
+   "needs": "src/mason.js、src/stone.js",
+   "light": "每個角各自烤好的光（public/gi/2-stone.bin）；花和花瓶讀光場",
+   "glb": "node tools/catalogue.mjs --glb vault-bay",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "spiral-slide",
+   "name": "螺旋滑梯",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/spiral-slide.webp",
+   "size": [
+    3.518,
+    2.734,
+    1.635
+   ],
+   "triangles": 24192,
+   "materials": [],
+   "code": {
+    "file": "src/chute.js",
+    "line": 53,
+    "name": "chute",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "chute(scene)   // 形狀函式 tubeLaunch(w)、rings()",
+   "glb": "node tools/catalogue.mjs --glb spiral-slide",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "play-tube",
+   "name": "空中透明隧道",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/play-tube.webp",
+   "size": [
+    4.848,
+    0.863,
+    0.789
+   ],
+   "triangles": 23808,
+   "materials": [],
+   "code": {
+    "file": "src/kidProps.js",
+    "line": 166,
+    "name": "addOverheadTube",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb play-tube",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "climbing-net",
+   "name": "爬網平台",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/climbing-net.webp",
+   "size": [
+    1.115,
+    1.817,
+    0.797
+   ],
+   "triangles": 17108,
+   "materials": [],
+   "code": {
+    "file": "src/kidProps.js",
+    "line": 310,
+    "name": "addSafetyNet",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb climbing-net",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "castle",
+   "name": "軟墊小城堡",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/castle.webp",
+   "size": [
+    1.21,
+    2.351,
+    1.018
+   ],
+   "triangles": 19532,
+   "materials": [],
+   "code": {
+    "file": "src/kidProps.js",
+    "line": 374,
+    "name": "addCastle",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb castle",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "climbing-spiral",
+   "name": "螺旋攀爬桿",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/climbing-spiral.webp",
+   "size": [
+    0.447,
+    1.916,
+    0.439
+   ],
+   "triangles": 4416,
+   "materials": [],
+   "code": {
+    "file": "src/kidProps.js",
+    "line": 339,
+    "name": "addClimbingSpiral",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb climbing-spiral",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "merry-go-round",
+   "name": "小旋轉木馬",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/merry-go-round.webp",
+   "size": [
+    1.302,
+    1.686,
+    1.302
+   ],
+   "triangles": 44696,
+   "materials": [],
+   "code": {
+    "file": "src/merry.js",
+    "line": 27,
+    "name": "merry",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "merry(root,batch)",
+   "glb": "node tools/catalogue.mjs --glb merry-go-round",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "moulded-cloud",
+   "name": "吊掛的雲",
+   "kind": "玩具",
+   "room": 4,
+   "thumb": "thumbs/moulded-cloud.webp",
+   "size": [
+    1.291,
+    0.607,
+    0.462
+   ],
+   "triangles": 13620,
+   "materials": [],
+   "code": {
+    "file": "src/mouldedClouds.js",
+    "line": 42,
+    "name": "puff",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "hangClouds(bodies,hardware)",
+   "glb": "node tools/catalogue.mjs --glb moulded-cloud",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ball-sorter",
+   "name": "三個洞的分球牆板",
+   "kind": "玩具",
+   "room": 4,
+   "thumb": "thumbs/ball-sorter.webp",
+   "size": [
+    0.441,
+    0.839,
+    0.068
+   ],
+   "triangles": 23800,
+   "materials": [
+    "sorter board",
+    "sorter welt",
+    "sorter caps",
+    "sorter dish red",
+    "sorter lip red",
+    "sorter dish yellow",
+    "sorter lip yellow",
+    "sorter dish blue",
+    "sorter lip blue"
+   ],
+   "code": {
+    "file": "src/kidSorter.js",
+    "line": 10,
+    "name": "sorter",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb ball-sorter",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "kids-shoes",
+   "name": "小孩的紅鞋",
+   "kind": "衣物布料",
+   "room": 4,
+   "thumb": "thumbs/kids-shoes.webp",
+   "size": [
+    0.207,
+    0.075,
+    0.157
+   ],
+   "triangles": 6896,
+   "materials": [],
+   "code": {
+    "file": "src/shoes.js",
+    "line": 35,
+    "name": "shoe",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "use": "shoes(root)",
+   "glb": "node tools/catalogue.mjs --glb kids-shoes",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "shoe-shelf",
+   "name": "鞋架",
+   "kind": "家具",
+   "room": 4,
+   "thumb": "thumbs/shoe-shelf.webp",
+   "size": [
+    1.37,
+    0.17,
+    0.286
+   ],
+   "triangles": 2772,
+   "materials": [],
+   "code": {
+    "file": "src/shoes.js",
+    "line": 9,
+    "name": "rack",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb shoe-shelf",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "eva-mat",
+   "name": "EVA 拼接墊",
+   "kind": "遊具",
+   "room": 4,
+   "thumb": "thumbs/eva-mat.webp",
+   "size": [
+    1.22,
+    0.022,
+    1.194
+   ],
+   "triangles": 5824,
+   "materials": [],
+   "code": {
+    "file": "src/foam.js",
+    "line": 136
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb eva-mat",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "window-cushion",
+   "name": "靠窗軟墊",
+   "kind": "家具",
+   "room": 4,
+   "thumb": "thumbs/window-cushion.webp",
+   "size": [
+    1.781,
+    0.514,
+    1.16
+   ],
+   "triangles": 972,
+   "materials": [],
+   "code": {
+    "file": "src/paddedWalls.js",
+    "line": 3,
+    "name": "upholstered",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb window-cushion",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "porthole-window",
+   "name": "圓角大窗",
+   "kind": "門窗",
+   "room": 4,
+   "thumb": "thumbs/porthole-window.webp",
+   "size": [
+    1.162,
+    1.178,
+    0.323
+   ],
+   "triangles": 4934,
+   "materials": [],
+   "code": {
+    "file": "src/mallWindows.js",
+    "line": 114,
+    "name": "mallWindows",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb porthole-window",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "kids-door",
+   "name": "彩色對開門",
+   "kind": "門窗",
+   "room": 4,
+   "thumb": "thumbs/kids-door.webp",
+   "size": [
+    1.45,
+    2.55,
+    0.227
+   ],
+   "triangles": 6292,
+   "materials": [
+    "exit",
+    "candy0",
+    "port",
+    "lip"
+   ],
+   "code": {
+    "file": "src/mallWindows.js",
+    "line": 181
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb kids-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "mall-ceiling",
+   "name": "商場天花板的管線與燈",
+   "kind": "建築構件",
+   "room": 4,
+   "thumb": "thumbs/mall-ceiling.webp",
+   "size": [
+    4.5,
+    0.523,
+    3
+   ],
+   "triangles": 12962,
+   "materials": [
+    "recess",
+    "ceiling",
+    "iron",
+    "cream",
+    "lamp"
+   ],
+   "code": {
+    "file": "src/mallCeiling.js",
+    "line": 51,
+    "name": "mallCeiling",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/surface.js 的 decorate",
+   "light": "讀房間的光場（換地方要換 illumination）",
+   "glb": "node tools/catalogue.mjs --glb mall-ceiling",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "floor-fan",
+   "name": "立扇（會擺頭）",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/floor-fan.webp",
+   "size": [
+    0.67,
+    1.298,
+    0.458
+   ],
+   "triangles": 66178,
+   "materials": [
+    "Polished chrome",
+    "Hard rubber",
+    "Varnished paper",
+    "Stove enamel",
+    "Aged brass",
+    "Nickel plate",
+    "Paper strip",
+    "abs",
+    "Key legend",
+    "Vulcanised rubber",
+    "Injection moulded ABS"
+   ],
+   "code": {
+    "file": "src/bedroomFan.js",
+    "line": 61,
+    "name": "roomFan",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "roomFan(scene)",
+   "glb": "node tools/catalogue.mjs --glb floor-fan",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "big-tv",
+   "name": "大型落地電視",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/big-tv.webp",
+   "size": [
+    1.028,
+    0.746,
+    0.791
+   ],
+   "triangles": 38974,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Painted grille",
+    "Varnished paper",
+    "CRT · tinted faceplate / Stereo"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "(await hardware(...)).add('Stereo',pos,yaw)",
+   "glb": "node tools/catalogue.mjs --glb big-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "red-tv",
+   "name": "紅色手提電視",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/red-tv.webp",
+   "size": [
+    0.455,
+    0.651,
+    0.395
+   ],
+   "triangles": 18822,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper",
+    "CRT · tinted faceplate / Portable"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb red-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "wood-tv",
+   "name": "木殼小電視",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/wood-tv.webp",
+   "size": [
+    0.512,
+    0.378,
+    0.435
+   ],
+   "triangles": 22906,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Satin walnut",
+    "Varnished paper",
+    "CRT · tinted faceplate / Loft"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb wood-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "boombox",
+   "name": "雙卡手提音響",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/boombox.webp",
+   "size": [
+    0.623,
+    0.391,
+    0.235
+   ],
+   "triangles": 12634,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper",
+    "Painted grille"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb boombox",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "home-pc",
+   "name": "486 電腦主機和螢幕",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/home-pc.webp",
+   "size": [
+    0.507,
+    0.531,
+    0.437
+   ],
+   "triangles": 27834,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper",
+    "CRT · tinted faceplate / Desktop"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb home-pc",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "pc-keyboard",
+   "name": "101 鍵鍵盤",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/pc-keyboard.webp",
+   "size": [
+    0.453,
+    0.048,
+    0.197
+   ],
+   "triangles": 20232,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Vulcanised rubber"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 87,
+    "name": "printKeys",
+    "exported": false
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb pc-keyboard",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "pc-speaker",
+   "name": "桌上喇叭",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/pc-speaker.webp",
+   "size": [
+    0.179,
+    0.18,
+    0.107
+   ],
+   "triangles": 2694,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Painted grille"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb pc-speaker",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "video-recorder",
+   "name": "錄影機",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/video-recorder.webp",
+   "size": [
+    0.44,
+    0.117,
+    0.377
+   ],
+   "triangles": 8352,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Stove enamel",
+    "Vulcanised rubber",
+    "Varnished paper"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb video-recorder",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "game-console",
+   "name": "卡帶遊戲機",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/game-console.webp",
+   "size": [
+    0.291,
+    0.146,
+    0.27
+   ],
+   "triangles": 6820,
+   "materials": [
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb game-console",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "game-pad",
+   "name": "遊戲手把",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/game-pad.webp",
+   "size": [
+    0.141,
+    0.026,
+    0.067
+   ],
+   "triangles": 2990,
+   "materials": [
+    "Injection moulded ABS",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb game-pad",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "handheld-game",
+   "name": "掌上型遊戲機",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/handheld-game.webp",
+   "size": [
+    0.151,
+    0.032,
+    0.094
+   ],
+   "triangles": 2148,
+   "materials": [
+    "Injection moulded ABS",
+    "Phenolic resin",
+    "Vulcanised rubber",
+    "Varnished paper"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb handheld-game",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "game-cartridge",
+   "name": "遊戲卡帶",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/game-cartridge.webp",
+   "size": [
+    0.132,
+    0.02,
+    0.076
+   ],
+   "triangles": 710,
+   "materials": [
+    "Injection moulded ABS",
+    "Varnished paper"
+   ],
+   "code": {
+    "file": "src/periodGear.js",
+    "line": 111,
+    "name": "hardware",
+    "exported": true
+   },
+   "data": "public/bedroom/hardware.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb game-cartridge",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "star-quilt-bed",
+   "name": "木床與星星拼布被",
+   "kind": "家具",
+   "room": 5,
+   "thumb": "thumbs/star-quilt-bed.webp",
+   "size": [
+    2.298,
+    1.208,
+    1.549
+   ],
+   "triangles": 101512,
+   "materials": [
+    "Satin walnut",
+    "Natural cotton ticking",
+    "Grandma’s star quilt · cotton squares",
+    "Bias-cut piping",
+    "Pillow sham · washed cotton",
+    "Brushed autumn flannel"
+   ],
+   "code": {
+    "file": "src/bedQuilt.js",
+    "line": 183,
+    "name": "bedQuilt",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "bedQuilt(scene,p,…)",
+   "glb": "node tools/catalogue.mjs --glb star-quilt-bed",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "star-quilt",
+   "name": "星星拼布被",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/star-quilt.webp",
+   "size": [
+    1.984,
+    0.556,
+    1.544
+   ],
+   "triangles": 45000,
+   "materials": [
+    "Grandma’s star quilt · cotton squares"
+   ],
+   "code": {
+    "file": "src/bedroomTextiles.js",
+    "line": 38,
+    "name": "quiltPrint",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb star-quilt",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "pillow",
+   "name": "拼布枕頭",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/pillow.webp",
+   "size": [
+    0.554,
+    0.217,
+    0.412
+   ],
+   "triangles": 11520,
+   "materials": [
+    "Pillow sham · washed cotton",
+    "Bias-cut piping"
+   ],
+   "code": {
+    "file": "src/bedQuilt.js",
+    "line": 127,
+    "name": "pillow",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb pillow",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "flannel-shirt",
+   "name": "掛著的格紋襯衫",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/flannel-shirt.webp",
+   "size": [
+    0.394,
+    0.609,
+    0.394
+   ],
+   "triangles": 9072,
+   "materials": [
+    "Brushed autumn flannel"
+   ],
+   "code": {
+    "file": "src/bedQuilt.js",
+    "line": 155,
+    "name": "flannel",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb flannel-shirt",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "jointed-bear",
+   "name": "關節泰迪熊",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/jointed-bear.webp",
+   "size": [
+    0.398,
+    0.463,
+    0.376
+   ],
+   "triangles": 53019,
+   "materials": [
+    "Gloss moulded plastic",
+    "Washed cotton",
+    "Worn mohair · looped cotton backing",
+    "Short gold guard fibres"
+   ],
+   "code": {
+    "file": "src/bedroomPlush.js",
+    "line": 9,
+    "name": "seatedBear",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "seatedBear(…)",
+   "glb": "node tools/catalogue.mjs --glb jointed-bear",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "toy-biplane",
+   "name": "吊掛雙翼機",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/toy-biplane.webp",
+   "size": [
+    1.001,
+    1.023,
+    0.91
+   ],
+   "triangles": 12520,
+   "materials": [
+    "Satin walnut",
+    "Satin painted ABS",
+    "Aged steel"
+   ],
+   "code": {
+    "file": "src/childToys.js",
+    "line": 90,
+    "name": "addBiplane",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb toy-biplane",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "toy-train",
+   "name": "木頭小火車",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/toy-train.webp",
+   "size": [
+    0.462,
+    0.127,
+    0.161
+   ],
+   "triangles": 68608,
+   "materials": [
+    "Gloss moulded plastic",
+    "Aged steel",
+    "Aged brass",
+    "Hard rubber",
+    "Satin walnut"
+   ],
+   "code": {
+    "file": "src/childToys.js",
+    "line": 287,
+    "name": "addTrain",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb toy-train",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "toy-railway",
+   "name": "圓形軌道",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/toy-railway.webp",
+   "size": [
+    1.237,
+    0.049,
+    1
+   ],
+   "triangles": 12784,
+   "materials": [
+    "Satin walnut",
+    "Satin painted ABS",
+    "Aged steel"
+   ],
+   "code": {
+    "file": "src/childToys.js",
+    "line": 222,
+    "name": "addTrack",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb toy-railway",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "tin-robot",
+   "name": "鐵皮機器人",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/tin-robot.webp",
+   "size": [
+    0.205,
+    0.265,
+    0.114
+   ],
+   "triangles": 22432,
+   "materials": [
+    "Aged steel",
+    "Gloss moulded plastic",
+    "Vulcanised rubber",
+    "Aged brass",
+    "Hard rubber"
+   ],
+   "code": {
+    "file": "src/toys.js",
+    "line": 151,
+    "name": "tinRobot",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "tinRobot(batch)",
+   "glb": "node tools/catalogue.mjs --glb tin-robot",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "school-bus",
+   "name": "玩具校車",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/school-bus.webp",
+   "size": [
+    0.19,
+    0.075,
+    0.068
+   ],
+   "triangles": 31780,
+   "materials": [
+    "Die-cast enamel"
+   ],
+   "code": {
+    "file": "src/apollo.js",
+    "line": 28
+   },
+   "data": "public/bedroom/toys/bus.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb school-bus",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "comic-book",
+   "name": "漫畫書",
+   "kind": "紙品",
+   "room": 5,
+   "thumb": "thumbs/comic-book.webp",
+   "size": [
+    0.51,
+    0.012,
+    0.33
+   ],
+   "triangles": 96,
+   "materials": [
+    "Printed pulp stock"
+   ],
+   "code": {
+    "file": "src/childToys.js",
+    "line": 340,
+    "name": "addComic",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb comic-book",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "globe",
+   "name": "地球儀",
+   "kind": "日用品",
+   "room": 5,
+   "thumb": "thumbs/globe.webp",
+   "size": [
+    0.242,
+    0.303,
+    0.242
+   ],
+   "triangles": 4288,
+   "materials": [
+    "Varnished paper",
+    "Satin walnut",
+    "Aged steel",
+    "Satin painted ABS"
+   ],
+   "code": {
+    "file": "src/bedroomCollections.js",
+    "line": 9,
+    "name": "globe",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb globe",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "shelf-rocket",
+   "name": "木頭火箭",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/shelf-rocket.webp",
+   "size": [
+    0.118,
+    0.3,
+    0.116
+   ],
+   "triangles": 1092,
+   "materials": [
+    "Aged steel",
+    "Satin painted ABS",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/bedroomCollections.js",
+    "line": 47,
+    "name": "rocket",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb shelf-rocket",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "toy-car",
+   "name": "合金小汽車",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/toy-car.webp",
+   "size": [
+    0.127,
+    0.056,
+    0.053
+   ],
+   "triangles": 13300,
+   "materials": [
+    "Satin painted ABS",
+    "Gloss moulded plastic",
+    "Hard rubber",
+    "Polished chrome",
+    "Vulcanised rubber"
+   ],
+   "code": {
+    "file": "src/toys.js",
+    "line": 30,
+    "name": "dieCast",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "dieCast(batch,pos,color,scale,angle,kind)   // kind 0–2",
+   "glb": "node tools/catalogue.mjs --glb toy-car",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "puzzle-cube",
+   "name": "魔術方塊",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/puzzle-cube.webp",
+   "size": [
+    0.089,
+    0.089,
+    0.089
+   ],
+   "triangles": 732,
+   "materials": [
+    "Satin painted ABS",
+    "PVC"
+   ],
+   "code": {
+    "file": "src/bedroomCollections.js",
+    "line": 70,
+    "name": "cube",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb puzzle-cube",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "radio-clock",
+   "name": "電子鬧鐘",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/radio-clock.webp",
+   "size": [
+    0.257,
+    0.124,
+    0.149
+   ],
+   "triangles": 900,
+   "materials": [
+    "Satin walnut",
+    "Aged steel",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/bedroomCollections.js",
+    "line": 90,
+    "name": "radioClock",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb radio-clock",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "keepsake-box",
+   "name": "收藏紙盒",
+   "kind": "日用品",
+   "room": 5,
+   "thumb": "thumbs/keepsake-box.webp",
+   "size": [
+    0.271,
+    0.229,
+    0.231
+   ],
+   "triangles": 252,
+   "materials": [
+    "Satin painted ABS",
+    "Washed cotton"
+   ],
+   "code": {
+    "file": "src/bedroomCollections.js",
+    "line": 82,
+    "name": "carton",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb keepsake-box",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "book-row",
+   "name": "一排舊書",
+   "kind": "紙品",
+   "room": 5,
+   "thumb": "thumbs/book-row.webp",
+   "size": [
+    1.456,
+    0.337,
+    0.285
+   ],
+   "triangles": 1800,
+   "materials": [
+    "Printed pulp stock",
+    "Satin painted ABS",
+    "Offset ink and linen covers"
+   ],
+   "code": {
+    "file": "src/bedroomLibrary.js",
+    "line": 52,
+    "name": "library",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "library(scene,…)   // arrangeBooks 排書",
+   "glb": "node tools/catalogue.mjs --glb book-row",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "oak-desk",
+   "name": "書桌（有抽屜）",
+   "kind": "家具",
+   "room": 5,
+   "thumb": "thumbs/oak-desk.webp",
+   "size": [
+    1.952,
+    0.743,
+    1.083
+   ],
+   "triangles": 6600,
+   "materials": [
+    "Bookmatched veneer · lacquer over walnut"
+   ],
+   "code": {
+    "file": "src/bedroomPlan.js",
+    "line": 1
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb oak-desk",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "school-chair-steel",
+   "name": "鋼管椅",
+   "kind": "家具",
+   "room": 5,
+   "thumb": "thumbs/school-chair-steel.webp",
+   "size": [
+    0.494,
+    0.846,
+    0.449
+   ],
+   "triangles": 7944,
+   "materials": [
+    "Polished chrome",
+    "PVC",
+    "Aged steel",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/bedroomDesk.js",
+    "line": 13,
+    "name": "chair",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb school-chair-steel",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "bookcase",
+   "name": "靠牆大書櫃",
+   "kind": "家具",
+   "room": 5,
+   "thumb": "thumbs/bookcase.webp",
+   "size": [
+    3.611,
+    2.77,
+    0.945
+   ],
+   "triangles": 10800,
+   "materials": [
+    "Bookmatched veneer · lacquer over walnut"
+   ],
+   "code": {
+    "file": "src/bedroomPlan.js",
+    "line": 1
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb bookcase",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "tv-cabinet",
+   "name": "電視矮櫃",
+   "kind": "家具",
+   "room": 5,
+   "thumb": "thumbs/tv-cabinet.webp",
+   "size": [
+    1.608,
+    0.616,
+    0.696
+   ],
+   "triangles": 4800,
+   "materials": [
+    "Bookmatched veneer · lacquer over walnut"
+   ],
+   "code": {
+    "file": "src/bedroomPlan.js",
+    "line": 1
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb tv-cabinet",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "pleated-lamp",
+   "name": "百褶罩檯燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/pleated-lamp.webp",
+   "size": [
+    0.525,
+    0.854,
+    0.523
+   ],
+   "triangles": 3424,
+   "materials": [
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomLight.js",
+    "line": 14,
+    "name": "tableLamp",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb pleated-lamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ceiling-bowl",
+   "name": "碗形吸頂燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/ceiling-bowl.webp",
+   "size": [
+    0.393,
+    0.255,
+    0.393
+   ],
+   "triangles": 4328,
+   "materials": [
+    "Alabaster shade · off",
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomLight.js",
+    "line": 45,
+    "name": "roomLight",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb ceiling-bowl",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "work-lamp-nickel",
+   "name": "鍍鎳平衡臂檯燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/work-lamp-nickel.webp",
+   "size": [
+    0.373,
+    0.351,
+    0.15
+   ],
+   "triangles": 26512,
+   "materials": [
+    "Pearl tungsten bulb",
+    "Vulcanised rubber",
+    "Nickel plate",
+    "Aged steel",
+    "Tin plate",
+    "Hard rubber",
+    "Stove enamel"
+   ],
+   "code": {
+    "file": "src/bedroomTaskLamp.js",
+    "line": 9,
+    "name": "nickelLamp",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb work-lamp-nickel",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "banker-lamp",
+   "name": "綠罩銀行燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/banker-lamp.webp",
+   "size": [
+    0.463,
+    0.386,
+    0.311
+   ],
+   "triangles": 12984,
+   "materials": [
+    "Emerald over white glass",
+    "Aged brass",
+    "Vulcanised rubber",
+    "Nickel plate"
+   ],
+   "code": {
+    "file": "src/bedroomLamps.js",
+    "line": 44,
+    "name": "banker",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb banker-lamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "mushroom-lamp",
+   "name": "蘑菇燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/mushroom-lamp.webp",
+   "size": [
+    0.302,
+    0.328,
+    0.302
+   ],
+   "triangles": 4184,
+   "materials": [
+    "Opal acrylic mushroom",
+    "Stove enamel",
+    "Nickel plate"
+   ],
+   "code": {
+    "file": "src/bedroomLamps.js",
+    "line": 68,
+    "name": "mushroom",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb mushroom-lamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "tulip-sconce",
+   "name": "鬱金香壁燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/tulip-sconce.webp",
+   "size": [
+    0.318,
+    0.262,
+    0.204
+   ],
+   "triangles": 2616,
+   "materials": [
+    "Frosted bell · etched milk glass",
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomLamps.js",
+    "line": 105,
+    "name": "tulip",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb tulip-sconce",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "carriage-sconce",
+   "name": "馬車燈壁燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/carriage-sconce.webp",
+   "size": [
+    0.243,
+    0.289,
+    0.152
+   ],
+   "triangles": 3144,
+   "materials": [
+    "Ribbed carriage glass",
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomLamps.js",
+    "line": 113,
+    "name": "coach",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb carriage-sconce",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "oval-sconce",
+   "name": "綠色斜罩壁燈",
+   "kind": "燈具",
+   "room": 5,
+   "thumb": "thumbs/oval-sconce.webp",
+   "size": [
+    0.348,
+    0.265,
+    0.172
+   ],
+   "triangles": 2544,
+   "materials": [
+    "Hard rubber",
+    "Stove enamel",
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomLamps.js",
+    "line": 83,
+    "name": "ovalShade",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb oval-sconce",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "venetian-blind",
+   "name": "木百葉窗與薄紗簾",
+   "kind": "門窗",
+   "room": 5,
+   "thumb": "thumbs/venetian-blind.webp",
+   "size": [
+    2.634,
+    2.716,
+    0.576
+   ],
+   "triangles": 39122,
+   "materials": [
+    "frame",
+    "blind",
+    "Window · gathered flax voile",
+    "Sash · wavering soda lime glass",
+    "Satin walnut",
+    "Aged brass",
+    "Washed cotton"
+   ],
+   "code": {
+    "file": "src/bedroomDrapes.js",
+    "line": 188,
+    "name": "curtains",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb venetian-blind",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "backpack",
+   "name": "帆布書包",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/backpack.webp",
+   "size": [
+    0.334,
+    0.466,
+    0.239
+   ],
+   "triangles": 88564,
+   "materials": [
+    "Herringbone canvas",
+    "Aged brass",
+    "Washed cotton",
+    "PVC",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/toys.js",
+    "line": 127,
+    "name": "schoolBag",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "schoolBag(batch,{main,trim,web})",
+   "glb": "node tools/catalogue.mjs --glb backpack",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "duffel-bag",
+   "name": "舊背包",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/duffel-bag.webp",
+   "size": [
+    0.415,
+    0.46,
+    0.258
+   ],
+   "triangles": 4000,
+   "materials": [
+    "Herringbone canvas",
+    "Aged steel",
+    "Satin painted ABS"
+   ],
+   "code": {
+    "file": "src/bedroomBelongings.js",
+    "line": 70,
+    "name": "addBackpack",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb duffel-bag",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "canvas-shoes",
+   "name": "帆布鞋",
+   "kind": "衣物布料",
+   "room": 5,
+   "thumb": "thumbs/canvas-shoes.webp",
+   "size": [
+    0.222,
+    0.09,
+    0.212
+   ],
+   "triangles": 43040,
+   "materials": [
+    "Herringbone canvas",
+    "Washed cotton",
+    "PVC",
+    "Vulcanised rubber",
+    "Aged steel"
+   ],
+   "code": {
+    "file": "src/toys.js",
+    "line": 93,
+    "name": "sneaker",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "sneaker(batch,{side,canvas,sole,lace,loose})",
+   "glb": "node tools/catalogue.mjs --glb canvas-shoes",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cassette",
+   "name": "錄音帶",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/cassette.webp",
+   "size": [
+    0.1,
+    0.01,
+    0.064
+   ],
+   "triangles": 436,
+   "materials": [
+    "Gloss moulded plastic",
+    "Washed cotton",
+    "PVC"
+   ],
+   "code": {
+    "file": "src/boyThings.js",
+    "line": 26
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb cassette",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "tape-recorder",
+   "name": "卡式錄音機",
+   "kind": "電器",
+   "room": 5,
+   "thumb": "thumbs/tape-recorder.webp",
+   "size": [
+    0.304,
+    0.089,
+    0.27
+   ],
+   "triangles": 3484,
+   "materials": [
+    "PVC",
+    "Aged steel",
+    "Gloss moulded plastic",
+    "Washed cotton"
+   ],
+   "code": {
+    "file": "src/boyThings.js",
+    "line": 67,
+    "name": "control",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb tape-recorder",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "card-spaceship",
+   "name": "紙箱太空船",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/card-spaceship.webp",
+   "size": [
+    2.41,
+    1.329,
+    1.818
+   ],
+   "triangles": 58506,
+   "materials": [
+    "Clear bottle",
+    "Corrugated card",
+    "Corrugated card · cut",
+    "Kitchen foil",
+    "Parcel tape",
+    "Masking tape",
+    "Washed cotton",
+    "Satin painted ABS",
+    "PVC",
+    "Satin walnut",
+    "Ship print",
+    "Ship crayon",
+    "Ship crayon nose",
+    "Ship stars",
+    "Ship dials",
+    "Ship plate marks",
+    "Aged steel",
+    "Ship crayon house",
+    "Aged brass",
+    "Bell button",
+    "Writing pad",
+    "Ship crayon bear",
+    "Injection moulded ABS",
+    "Brushed aluminium",
+    "Vulcanised rubber",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/ship.js",
+    "line": 43,
+    "name": "buildShip",
+    "exported": true
+   },
+   "needs": "src/craft.js（瓦楞紙、膠帶、鋁箔）",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "buildShip(scene,mats,part)",
+   "glb": "node tools/catalogue.mjs --glb card-spaceship",
+   "licence": "自己建模；織紋來自 Poly Haven（CC0）"
+  },
+  {
+   "id": "foil-helmet",
+   "name": "鋁箔頭盔",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/foil-helmet.webp",
+   "size": [
+    0.293,
+    0.249,
+    0.261
+   ],
+   "triangles": 4352,
+   "materials": [
+    "Kitchen foil",
+    "Masking tape",
+    "Gloss moulded plastic",
+    "Washed cotton",
+    "PVC",
+    "Clear visor"
+   ],
+   "code": {
+    "file": "src/carried.js",
+    "line": 17,
+    "name": "helmet",
+    "exported": true
+   },
+   "needs": "src/craft.js",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb foil-helmet",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "helmet-inside",
+   "name": "鋁箔頭盔的內側（戴上時看到的框）",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/helmet-inside.webp",
+   "size": [
+    1.239,
+    0.757,
+    0.119
+   ],
+   "triangles": 1344,
+   "materials": [
+    "Helmet foam",
+    "Helmet foil, turned in"
+   ],
+   "code": {
+    "file": "src/visor.js",
+    "line": 8,
+    "name": "visor",
+    "exported": true
+   },
+   "needs": "src/objects.js、鋁箔材質",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "const v=visor(scene,foil);v.tick(cam,down,dt,light)   // down 0–1",
+   "glb": "node tools/catalogue.mjs --glb helmet-inside",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "card-wing",
+   "name": "紙板機翼",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/card-wing.webp",
+   "size": [
+    0.901,
+    0.504,
+    0.174
+   ],
+   "triangles": 306,
+   "materials": [
+    "Corrugated card",
+    "Corrugated card · cut",
+    "Parcel tape",
+    "Masking tape",
+    "Wing crayon"
+   ],
+   "code": {
+    "file": "src/carried.js",
+    "line": 9,
+    "name": "wing",
+    "exported": true
+   },
+   "needs": "src/craft.js",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb card-wing",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "pocket-torch",
+   "name": "手電筒",
+   "kind": "日用品",
+   "room": 5,
+   "thumb": "thumbs/pocket-torch.webp",
+   "size": [
+    0.196,
+    0.069,
+    0.068
+   ],
+   "triangles": 3384,
+   "materials": [
+    "Gloss moulded plastic",
+    "Aged steel",
+    "PVC"
+   ],
+   "code": {
+    "file": "src/carried.js",
+    "line": 28,
+    "name": "torch",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb pocket-torch",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "toy-box",
+   "name": "貼了清單的紙箱",
+   "kind": "日用品",
+   "room": 5,
+   "thumb": "thumbs/toy-box.webp",
+   "size": [
+    0.998,
+    0.462,
+    0.953
+   ],
+   "triangles": 7280,
+   "materials": [
+    "Corrugated card",
+    "Corrugated card · cut",
+    "Box print",
+    "PVC",
+    "Satin walnut",
+    "Gloss moulded plastic",
+    "Parcel tape",
+    "First chart",
+    "Writing pad",
+    "Washed cotton",
+    "Satin painted ABS",
+    "Printed pulp stock"
+   ],
+   "code": {
+    "file": "src/packing.js",
+    "line": 12,
+    "name": "toyBox",
+    "exported": true
+   },
+   "needs": "src/craft.js",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "toyBox(own,mats,p)",
+   "glb": "node tools/catalogue.mjs --glb toy-box",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "laundry-basket",
+   "name": "洗衣籃",
+   "kind": "日用品",
+   "room": 5,
+   "thumb": "thumbs/laundry-basket.webp",
+   "size": [
+    0.878,
+    0.386,
+    0.547
+   ],
+   "triangles": 12984,
+   "materials": [
+    "PVC",
+    "Washed cotton"
+   ],
+   "code": {
+    "file": "src/boyThings.js",
+    "line": 34,
+    "name": "workshop",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb laundry-basket",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "saturn-v",
+   "name": "農神五號與發射台",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/saturn-v.webp",
+   "size": [
+    0.186,
+    1.544,
+    0.186
+   ],
+   "triangles": 68316,
+   "materials": [
+    "Satin painted ABS",
+    "Aged steel",
+    "Vulcanised rubber",
+    "Brushed aluminium",
+    "Aluminium enamel",
+    "Smoked glazing",
+    "Polished chrome",
+    "Water slide · SaturnV"
+   ],
+   "code": {
+    "file": "src/bedroomSaturn.js",
+    "line": 168,
+    "name": "saturn",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb saturn-v",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "small-saturn-v",
+   "name": "小號農神五號",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/small-saturn-v.webp",
+   "size": [
+    0.184,
+    0.716,
+    0.184
+   ],
+   "triangles": 35996,
+   "materials": [
+    "Kit paint",
+    "Satin walnut",
+    "Aged steel",
+    "Kit plate"
+   ],
+   "code": {
+    "file": "src/moonShip.js",
+    "line": 4
+   },
+   "data": "public/bedroom/apollo.glb",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb small-saturn-v",
+   "licence": "NASA 3D Resources 的 Saturn V（公有領域），重新上色"
+  },
+  {
+   "id": "space-shuttle",
+   "name": "哥倫比亞號太空梭",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/space-shuttle.webp",
+   "size": [
+    0.212,
+    0.625,
+    0.188
+   ],
+   "triangles": 27016,
+   "materials": [
+    "Aluminium enamel",
+    "Satin painted ABS",
+    "Polished chrome",
+    "Aged steel",
+    "Vulcanised rubber",
+    "Brushed aluminium",
+    "Water slide · Columbia"
+   ],
+   "code": {
+    "file": "src/bedroomOrbiter.js",
+    "line": 220,
+    "name": "columbia",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "columbia(…)",
+   "glb": "node tools/catalogue.mjs --glb space-shuttle",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "little-orbiter",
+   "name": "小太空梭",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/little-orbiter.webp",
+   "size": [
+    0.141,
+    0.119,
+    0.091
+   ],
+   "triangles": 11288,
+   "materials": [
+    "Gloss moulded plastic",
+    "Polished chrome",
+    "Aluminium enamel",
+    "Satin painted ABS",
+    "Aged steel",
+    "Vulcanised rubber",
+    "Water slide · Orbiter"
+   ],
+   "code": {
+    "file": "src/bedroomOrbiter.js",
+    "line": 219,
+    "name": "orbiterAlone",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb little-orbiter",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "lunar-module",
+   "name": "登月艇鷹號",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/lunar-module.webp",
+   "size": [
+    0.332,
+    0.327,
+    0.33
+   ],
+   "triangles": 40702,
+   "materials": [
+    "Aluminium enamel",
+    "Aged steel",
+    "Hard rubber",
+    "Pleated aluminised film",
+    "Brushed aluminium",
+    "Vulcanised rubber",
+    "Aged brass",
+    "Smoked glazing",
+    "Satin painted ABS",
+    "Water slide · Eagle"
+   ],
+   "code": {
+    "file": "src/bedroomEagle.js",
+    "line": 190,
+    "name": "eagle",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "eagle(…)",
+   "glb": "node tools/catalogue.mjs --glb lunar-module",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "moon-diorama",
+   "name": "月面沙盤",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/moon-diorama.webp",
+   "size": [
+    1.02,
+    0.389,
+    0.537
+   ],
+   "triangles": 160456,
+   "materials": [
+    "Plaster and pumice · Moon",
+    "Sewn flag patch",
+    "Cotton flag",
+    "Aluminium enamel",
+    "Aged steel",
+    "Hard rubber",
+    "Pleated aluminised film",
+    "Brushed aluminium",
+    "Vulcanised rubber",
+    "Aged brass",
+    "Smoked glazing",
+    "Satin painted ABS",
+    "Water slide · Eagle",
+    "Satin walnut",
+    "Printed pulp stock",
+    "Washed cotton",
+    "Stove enamel",
+    "Polished chrome",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/bedroomDiorama.js",
+    "line": 30,
+    "name": "landscape",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb moon-diorama",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "moon-crew",
+   "name": "太空人與科學儀器",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/moon-crew.webp",
+   "size": [
+    0.159,
+    0.156,
+    0.052
+   ],
+   "triangles": 27922,
+   "materials": [
+    "Sewn flag patch",
+    "Cotton flag",
+    "Vulcanised rubber",
+    "Washed cotton",
+    "Satin painted ABS",
+    "Aged steel",
+    "Stove enamel",
+    "Hard rubber",
+    "Brushed aluminium",
+    "Polished chrome",
+    "Aged brass"
+   ],
+   "code": {
+    "file": "src/bedroomEVA.js",
+    "line": 120,
+    "name": "surfaceCrew",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb moon-crew",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "viking-lander",
+   "name": "維京號登陸器",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/viking-lander.webp",
+   "size": [
+    0.383,
+    0.228,
+    0.298
+   ],
+   "triangles": 35034,
+   "materials": [
+    "Satin painted ABS",
+    "Brushed aluminium",
+    "Aged steel",
+    "Polished chrome",
+    "Aluminium enamel",
+    "Pleated aluminised film",
+    "Vulcanised rubber",
+    "Hard rubber",
+    "Smoked glazing",
+    "Aged brass",
+    "Water slide · Viking"
+   ],
+   "code": {
+    "file": "src/bedroomViking.js",
+    "line": 171,
+    "name": "viking",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb viking-lander",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "mars-trolley",
+   "name": "火星沙盤推車",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/mars-trolley.webp",
+   "size": [
+    0.887,
+    1.012,
+    0.539
+   ],
+   "triangles": 93152,
+   "materials": [
+    "Crushed ochre · Mars",
+    "Satin painted ABS",
+    "Brushed aluminium",
+    "Aged steel",
+    "Polished chrome",
+    "Aluminium enamel",
+    "Pleated aluminised film",
+    "Vulcanised rubber",
+    "Hard rubber",
+    "Smoked glazing",
+    "Aged brass",
+    "Water slide · Viking",
+    "Satin walnut",
+    "Printed pulp stock",
+    "Stove enamel",
+    "Gloss moulded plastic"
+   ],
+   "code": {
+    "file": "src/bedroomMissions.js",
+    "line": 77,
+    "name": "trolley",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb mars-trolley",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "mars-rover",
+   "name": "旅居者號探測車",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/mars-rover.webp",
+   "size": [
+    0.407,
+    0.333,
+    0.308
+   ],
+   "triangles": 28644,
+   "materials": [
+    "Photovoltaic cover glass",
+    "Aged brass",
+    "Hard rubber",
+    "Brushed aluminium",
+    "Aged steel",
+    "Vulcanised rubber",
+    "Polished chrome",
+    "Gloss moulded plastic",
+    "Satin painted ABS"
+   ],
+   "code": {
+    "file": "src/bedroomSojourner.js",
+    "line": 136,
+    "name": "rover",
+    "exported": false
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "pathfinder(…)",
+   "glb": "node tools/catalogue.mjs --glb mars-rover",
+   "licence": "自己建模，尺寸量自 NASA 公開資料。CC BY-NC 4.0"
+  },
+  {
+   "id": "planet-mobile",
+   "name": "行星吊飾",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/planet-mobile.webp",
+   "size": [
+    2.71,
+    1.151,
+    1.24
+   ],
+   "triangles": 28960,
+   "materials": [
+    "Aged brass",
+    "Hand lacquered paper · jupiter",
+    "Hand lacquered paper · mercury",
+    "Hand lacquered paper · saturn",
+    "Printed celluloid · B and A rings",
+    "Hand lacquered paper · neptune",
+    "Hand lacquered paper · venus",
+    "Hand lacquered paper · earth",
+    "Hand lacquered paper · pluto",
+    "Hand lacquered paper · sun",
+    "Hand lacquered paper · mars",
+    "Hand lacquered paper · uranus"
+   ],
+   "code": {
+    "file": "src/bedroomPlanets.js",
+    "line": 84,
+    "name": "mobile",
+    "exported": true
+   },
+   "data": "public/bedroom/planets/",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb planet-mobile",
+   "licence": "行星圖來自 Solar System Scope（CC BY 4.0，公開使用要標示）；其餘自己做"
+  },
+  {
+   "id": "paper-saturn",
+   "name": "紙糊土星",
+   "kind": "太空模型",
+   "room": 5,
+   "thumb": "thumbs/paper-saturn.webp",
+   "size": [
+    0.613,
+    0.503,
+    0.581
+   ],
+   "triangles": 3920,
+   "materials": [
+    "Aged brass",
+    "Hand lacquered paper · saturn",
+    "Printed celluloid · B and A rings"
+   ],
+   "code": {
+    "file": "src/bedroomPlanets.js",
+    "line": 31,
+    "name": "rings",
+    "exported": false
+   },
+   "data": "public/bedroom/planets/",
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "glb": "node tools/catalogue.mjs --glb paper-saturn",
+   "licence": "行星圖來自 Solar System Scope（CC BY 4.0，公開使用要標示）；其餘自己做"
+  },
+  {
+   "id": "telescope",
+   "name": "折射望遠鏡",
+   "kind": "器材",
+   "room": 5,
+   "thumb": "thumbs/telescope.webp",
+   "size": [
+    0.713,
+    1.548,
+    0.71
+   ],
+   "triangles": 42296,
+   "materials": [
+    "Stove enamel",
+    "Hard rubber",
+    "Polished chrome",
+    "Nickel plate",
+    "Vulcanised rubber",
+    "Satin painted ABS",
+    "Coated objective",
+    "Aged brass",
+    "Gloss moulded plastic",
+    "Foil plate"
+   ],
+   "code": {
+    "file": "src/bedroomOptics.js",
+    "line": 77,
+    "name": "refractingScope",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "refractingScope(…)",
+   "glb": "node tools/catalogue.mjs --glb telescope",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "glow-star",
+   "name": "夜光星星",
+   "kind": "玩具",
+   "room": 5,
+   "thumb": "thumbs/glow-star.webp",
+   "size": [
+    0.123,
+    0.026,
+    0.118
+   ],
+   "triangles": 956,
+   "materials": [
+    "Glow in the dark"
+   ],
+   "code": {
+    "file": "src/glowStars.js",
+    "line": 24,
+    "name": "glowStars",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "glowStars(scene,…)",
+   "glb": "node tools/catalogue.mjs --glb glow-star",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "liftoff-board",
+   "name": "立在地上的升空清單板",
+   "kind": "紙品",
+   "room": 5,
+   "thumb": "thumbs/liftoff-board.webp",
+   "size": [
+    0.43,
+    0.591,
+    0.309
+   ],
+   "triangles": 1168,
+   "materials": [
+    "Corrugated card",
+    "Corrugated card · cut",
+    "Parcel tape",
+    "Writing pad",
+    "Washed cotton"
+   ],
+   "code": {
+    "file": "src/nostalgia.js",
+    "line": 56
+   },
+   "needs": "src/craft.js、src/checklist.js",
+   "light": "讀 public/bedroom/room.field 的光場；檯燈是即時的",
+   "use": "checklist(parent,{matrix,w,h,across,rows,words,title,tape})",
+   "glb": "node tools/catalogue.mjs --glb liftoff-board",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "nostalgia-doors",
+   "name": "深色木對開門",
+   "kind": "門窗",
+   "room": 5,
+   "thumb": "thumbs/nostalgia-doors.webp",
+   "size": [
+    1.777,
+    2.378,
+    0.128
+   ],
+   "triangles": 132,
+   "materials": [
+    "oak",
+    "stain",
+    "hush"
+   ],
+   "code": {
+    "file": "src/bedroomPlan.js",
+    "line": 184,
+    "name": "bedroomPlan",
+    "exported": true
+   },
+   "needs": "src/objects.js、src/bedroomMaterials.js 的 calibrateMaterials",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb nostalgia-doors",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "school-desk",
+   "name": "課桌（有抽屜）",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/school-desk.webp",
+   "size": [
+    0.618,
+    0.741,
+    0.457
+   ],
+   "triangles": 9748,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 133,
+    "name": "desk",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb school-desk",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "school-chair",
+   "name": "課椅",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/school-chair.webp",
+   "size": [
+    0.417,
+    0.825,
+    0.389
+   ],
+   "triangles": 6352,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 167,
+    "name": "chair",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb school-chair",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "desk-vase",
+   "name": "白花與花瓶",
+   "kind": "植物",
+   "room": 6,
+   "thumb": "thumbs/desk-vase.webp",
+   "size": [
+    0.227,
+    0.33,
+    0.125
+   ],
+   "triangles": 13768,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 915
+   },
+   "data": "public/trauma/room.glb、public/trauma/soft/flower*",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb desk-vase",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "lectern",
+   "name": "木講桌",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/lectern.webp",
+   "size": [
+    0.844,
+    1.034,
+    0.48
+   ],
+   "triangles": 11208,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 724,
+    "name": "lectern",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb lectern",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "blackboard",
+   "name": "黑板",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/blackboard.webp",
+   "size": [
+    2.705,
+    1.077,
+    0.107
+   ],
+   "triangles": 5836,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 81
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb blackboard",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "classroom-tv",
+   "name": "吊掛電視",
+   "kind": "電器",
+   "room": 6,
+   "thumb": "thumbs/classroom-tv.webp",
+   "size": [
+    0.784,
+    0.679,
+    0.529
+   ],
+   "triangles": 5746,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 669,
+    "name": "tv",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb classroom-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "toilet-stall",
+   "name": "隔間",
+   "kind": "建築構件",
+   "room": 6,
+   "thumb": "thumbs/toilet-stall.webp",
+   "size": [
+    1.485,
+    1.831,
+    1.04
+   ],
+   "triangles": 20712,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 285,
+    "name": "stall",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb toilet-stall",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "tilted-bookcase",
+   "name": "歪斜書架",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/tilted-bookcase.webp",
+   "size": [
+    2.768,
+    2.355,
+    0.421
+   ],
+   "triangles": 131264,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 595,
+    "name": "shelves",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb tilted-bookcase",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "spine-model",
+   "name": "脊椎骨模型",
+   "kind": "器材",
+   "room": 6,
+   "thumb": "thumbs/spine-model.webp",
+   "size": [
+    0.061,
+    0.334,
+    0.061
+   ],
+   "triangles": 6734,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 574,
+    "name": "vertebra",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb spine-model",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "reading-table",
+   "name": "長書桌",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/reading-table.webp",
+   "size": [
+    0.98,
+    0.747,
+    0.619
+   ],
+   "triangles": 5768,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 647,
+    "name": "table",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb reading-table",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "height-scale",
+   "name": "身高計",
+   "kind": "器材",
+   "room": 6,
+   "thumb": "thumbs/height-scale.webp",
+   "size": [
+    0.816,
+    1.589,
+    0.42
+   ],
+   "triangles": 5508,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 482
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb height-scale",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "ball-basket",
+   "name": "鐵網籃與球",
+   "kind": "日用品",
+   "room": 6,
+   "thumb": "thumbs/ball-basket.webp",
+   "size": [
+    0.376,
+    0.513,
+    0.376
+   ],
+   "triangles": 14832,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 797,
+    "name": "wire_basket",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb ball-basket",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "wood-stool",
+   "name": "小木凳",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/wood-stool.webp",
+   "size": [
+    0.332,
+    0.238,
+    0.294
+   ],
+   "triangles": 1796,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 786,
+    "name": "stool",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb wood-stool",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "umbrella",
+   "name": "傘桶與兩把傘",
+   "kind": "日用品",
+   "room": 6,
+   "thumb": "thumbs/umbrella.webp",
+   "size": [
+    0.215,
+    0.888,
+    0.202
+   ],
+   "triangles": 1722,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 567
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb umbrella",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "potted-ivy",
+   "name": "窗邊盆栽",
+   "kind": "植物",
+   "room": 6,
+   "thumb": "thumbs/potted-ivy.webp",
+   "size": [
+    0.717,
+    0.449,
+    0.565
+   ],
+   "triangles": 5892,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 530
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb potted-ivy",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "class-cupboard",
+   "name": "矮櫃",
+   "kind": "家具",
+   "room": 6,
+   "thumb": "thumbs/class-cupboard.webp",
+   "size": [
+    0.8,
+    0.811,
+    0.375
+   ],
+   "triangles": 4672,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 833
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb class-cupboard",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "plush-bunny",
+   "name": "粉紅兔布偶",
+   "kind": "玩具",
+   "room": 6,
+   "thumb": "thumbs/plush-bunny.webp",
+   "size": [
+    0.327,
+    0.36,
+    0.224
+   ],
+   "triangles": 15406,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 915,
+    "name": "soft_places",
+    "exported": false
+   },
+   "data": "public/trauma/soft/bunny*",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb plush-bunny",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "mary-janes",
+   "name": "室內鞋",
+   "kind": "衣物布料",
+   "room": 6,
+   "thumb": "thumbs/mary-janes.webp",
+   "size": [
+    0.219,
+    0.085,
+    0.092
+   ],
+   "triangles": 8904,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 915,
+    "name": "soft_places",
+    "exported": false
+   },
+   "data": "public/trauma/soft/shoe*",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb mary-janes",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "satchel",
+   "name": "掛在桌邊的書包",
+   "kind": "衣物布料",
+   "room": 6,
+   "thumb": "thumbs/satchel.webp",
+   "size": [
+    0.348,
+    0.376,
+    0.179
+   ],
+   "triangles": 3594,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 457,
+    "name": "satchel",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb satchel",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "pencil-case",
+   "name": "鉛筆盒",
+   "kind": "日用品",
+   "room": 6,
+   "thumb": "thumbs/pencil-case.webp",
+   "size": [
+    0.205,
+    0.05,
+    0.067
+   ],
+   "triangles": 520,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 239,
+    "name": "pouch",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb pencil-case",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "paper-cranes",
+   "name": "紙鶴串",
+   "kind": "紙品",
+   "room": 6,
+   "thumb": "thumbs/paper-cranes.webp",
+   "size": [
+    0.357,
+    1.511,
+    0.18
+   ],
+   "triangles": 566,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 423,
+    "name": "crane",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb paper-cranes",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "heart-garland",
+   "name": "愛心彩旗",
+   "kind": "紙品",
+   "room": 6,
+   "thumb": "thumbs/heart-garland.webp",
+   "size": [
+    1.3,
+    0.115,
+    0.033
+   ],
+   "triangles": 498,
+   "materials": [],
+   "code": {
+    "file": "blender/trauma_room.py",
+    "line": 207,
+    "name": "bunting",
+    "exported": false
+   },
+   "data": "public/trauma/room.glb",
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "整間在一個 glb 裡；單件用 --glb 匯出，或看 blender/trauma_room.py",
+   "glb": "node tools/catalogue.mjs --glb heart-garland",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "jigsaw",
+   "name": "拼圖",
+   "kind": "紙品",
+   "room": 6,
+   "thumb": "thumbs/jigsaw.webp",
+   "size": [
+    0.58,
+    0,
+    0.45
+   ],
+   "triangles": 2,
+   "materials": [],
+   "code": {
+    "file": "src/traumaPuzzle.js",
+    "line": 12,
+    "name": "jigsaw",
+    "exported": true
+   },
+   "data": "public/trauma/puzzle.jpg",
+   "light": "烤在頂點上的光（blender/trauma_room.py），大面積用 public/trauma/light.webp",
+   "use": "jigsaw(scene,…)",
+   "glb": "node tools/catalogue.mjs --glb jigsaw",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "trauma-doors",
+   "name": "粉紅對開門",
+   "kind": "門窗",
+   "room": 6,
+   "thumb": "thumbs/trauma-doors.webp",
+   "size": [
+    1.52,
+    2.93,
+    0.22
+   ],
+   "triangles": 168,
+   "materials": [
+    "exit",
+    "sash",
+    "optic",
+    "steel"
+   ],
+   "code": {
+    "file": "src/traumaPlan.js",
+    "line": 61,
+    "name": "traumaPlan",
+    "exported": true
+   },
+   "needs": "src/traumaRoom.js 的 lit",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb trauma-doors",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "console-tv",
+   "name": "木殼落地電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/console-tv.webp",
+   "size": [
+    0.91,
+    0.57,
+    0.481
+   ],
+   "triangles": 5312,
+   "materials": [
+    "board",
+    "brass",
+    "cloth",
+    "dark",
+    "metal",
+    "rubber",
+    "veneer",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb console-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "front-tv",
+   "name": "有旋鈕的電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/front-tv.webp",
+   "size": [
+    1.003,
+    0.628,
+    0.537
+   ],
+   "triangles": 4764,
+   "materials": [
+    "board",
+    "brass",
+    "cloth",
+    "dark",
+    "metal",
+    "rubber",
+    "veneer",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb front-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "small-tv",
+   "name": "小型電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/small-tv.webp",
+   "size": [
+    0.45,
+    0.419,
+    0.41
+   ],
+   "triangles": 2668,
+   "materials": [
+    "dark",
+    "metal",
+    "rubber",
+    "skin",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb small-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "box-tv",
+   "name": "方形電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/box-tv.webp",
+   "size": [
+    0.913,
+    0.769,
+    0.716
+   ],
+   "triangles": 2626,
+   "materials": [
+    "dark",
+    "metal",
+    "paper",
+    "rubber",
+    "skin",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb box-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "studio-monitor",
+   "name": "專業監視器",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/studio-monitor.webp",
+   "size": [
+    0.748,
+    0.629,
+    0.68
+   ],
+   "triangles": 4374,
+   "materials": [
+    "dark",
+    "metal",
+    "paper",
+    "rubber",
+    "skin",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb studio-monitor",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "tape-deck",
+   "name": "錄影機（堆疊用）",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/tape-deck.webp",
+   "size": [
+    0.319,
+    0.074,
+    0.279
+   ],
+   "triangles": 1860,
+   "materials": [
+    "dark",
+    "metal",
+    "rubber",
+    "skin",
+    "white"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb tape-deck",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "open-back-tv",
+   "name": "後蓋打開的電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/open-back-tv.webp",
+   "size": [
+    1.028,
+    0.644,
+    0.664
+   ],
+   "triangles": 8982,
+   "materials": [
+    "brass",
+    "cloth",
+    "copper",
+    "dark",
+    "glass",
+    "metal",
+    "paint",
+    "pcb",
+    "rubber",
+    "veneer",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb open-back-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "open-back-box",
+   "name": "後蓋打開的方形電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/open-back-box.webp",
+   "size": [
+    0.657,
+    0.553,
+    0.485
+   ],
+   "triangles": 6254,
+   "materials": [
+    "copper",
+    "dark",
+    "glass",
+    "metal",
+    "paint",
+    "pcb",
+    "rubber",
+    "skin",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb open-back-box",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "open-back-monitor",
+   "name": "後蓋打開的監視器",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/open-back-monitor.webp",
+   "size": [
+    0.539,
+    0.464,
+    0.503
+   ],
+   "triangles": 7632,
+   "materials": [
+    "copper",
+    "dark",
+    "glass",
+    "metal",
+    "paint",
+    "pcb",
+    "rubber",
+    "skin",
+    "white",
+    "all the pictures"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb open-back-monitor",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "great-tv",
+   "name": "三公尺高的大電視",
+   "kind": "電器",
+   "room": 8,
+   "thumb": "thumbs/great-tv.webp",
+   "size": [
+    3.7,
+    3.13,
+    0.352
+   ],
+   "triangles": 10670,
+   "materials": [
+    "brass",
+    "cloth",
+    "dark",
+    "white",
+    "metal",
+    "panel",
+    "veneer",
+    "the great screen"
+   ],
+   "code": {
+    "file": "src/crt.js",
+    "line": 69,
+    "name": "great",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb great-tv",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "armchair",
+   "name": "木扶手椅",
+   "kind": "家具",
+   "room": 8,
+   "thumb": "thumbs/armchair.webp",
+   "size": [
+    0.675,
+    1.126,
+    0.674
+   ],
+   "triangles": 5092,
+   "materials": [
+    "fabric",
+    "wood2",
+    "worn"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb armchair",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "camcorder",
+   "name": "手持攝影機",
+   "kind": "器材",
+   "room": 8,
+   "thumb": "thumbs/camcorder.webp",
+   "size": [
+    0.336,
+    0.174,
+    0.124
+   ],
+   "triangles": 1193,
+   "materials": [
+    "dark",
+    "lens",
+    "metal",
+    "rubber"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb camcorder",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "cable-rack",
+   "name": "線架",
+   "kind": "器材",
+   "room": 8,
+   "thumb": "thumbs/cable-rack.webp",
+   "size": [
+    5.896,
+    2.415,
+    1.19
+   ],
+   "triangles": 9814,
+   "materials": [
+    "hammer",
+    "metal",
+    "line"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb cable-rack",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "knife-switch",
+   "name": "閘刀開關箱",
+   "kind": "器材",
+   "room": 8,
+   "thumb": "thumbs/knife-switch.webp",
+   "size": [
+    0.52,
+    0.82,
+    0.249
+   ],
+   "triangles": 2264,
+   "materials": [
+    "brass",
+    "coppr",
+    "metal",
+    "slate",
+    "dark",
+    "gloss"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb knife-switch",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "film-projector",
+   "name": "幻燈機與木桌",
+   "kind": "器材",
+   "room": 8,
+   "thumb": "thumbs/film-projector.webp",
+   "size": [
+    1,
+    1.936,
+    0.92
+   ],
+   "triangles": 9603,
+   "materials": [
+    "brass",
+    "dark",
+    "film",
+    "hammer",
+    "lens",
+    "metal",
+    "rubber",
+    "wood2"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb film-projector",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "pendant-lamp",
+   "name": "琺瑯吊燈",
+   "kind": "燈具",
+   "room": 8,
+   "thumb": "thumbs/pendant-lamp.webp",
+   "size": [
+    0.392,
+    0.984,
+    0.388
+   ],
+   "triangles": 596,
+   "materials": [
+    "dark",
+    "enamel",
+    "white",
+    "rubber"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb pendant-lamp",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "steel-door",
+   "name": "鋼製對開門",
+   "kind": "門窗",
+   "room": 8,
+   "thumb": "thumbs/steel-door.webp",
+   "size": [
+    1.68,
+    2.39,
+    0.15
+   ],
+   "triangles": 7128,
+   "materials": [
+    "metal",
+    "paint"
+   ],
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 26,
+    "name": "heap",
+    "exported": true
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb steel-door",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "ground-glass",
+   "name": "木框毛玻璃",
+   "kind": "器材",
+   "room": 8,
+   "thumb": "thumbs/ground-glass.webp",
+   "size": [
+    0.568,
+    0.468,
+    0.056
+   ],
+   "triangles": 854,
+   "materials": [
+    "brass",
+    "wood",
+    "ground glass"
+   ],
+   "code": {
+    "file": "src/analog.js",
+    "line": 58
+   },
+   "data": "public/analog/room.bin",
+   "needs": "src/analogModel.js 的 heap",
+   "light": "烤在頂點上的光（public/analog/light-*.webp 是大面積的）",
+   "use": "heap(renderer,{paper,mobile})   // 解開 room.bin，回傳材質與零件",
+   "glb": "node tools/catalogue.mjs --glb ground-glass",
+   "licence": "自己用 Blender 做的。CC BY-NC 4.0"
+  },
+  {
+   "id": "zinc-door",
+   "name": "鍍鋅鋼對開門",
+   "kind": "門窗",
+   "room": 10,
+   "thumb": "thumbs/zinc-door.webp",
+   "size": [
+    1.47,
+    2.615,
+    0.22
+   ],
+   "triangles": 1956,
+   "materials": [
+    "zinc",
+    "metal",
+    "light",
+    "door pull"
+   ],
+   "code": {
+    "file": "src/liminal.js",
+    "line": 25,
+    "name": "liminal",
+    "exported": true
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb zinc-door",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "door-lamp",
+   "name": "門楣燈",
+   "kind": "燈具",
+   "room": 10,
+   "thumb": "thumbs/door-lamp.webp",
+   "size": [
+    1.71,
+    0.113,
+    0.238
+   ],
+   "triangles": 36,
+   "materials": [
+    "metal",
+    "light",
+    "opal"
+   ],
+   "code": {
+    "file": "src/liminal.js",
+    "line": 40
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb door-lamp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "board-formed-wall",
+   "name": "清水模牆（一段）",
+   "kind": "建築構件",
+   "room": 10,
+   "thumb": "thumbs/board-formed-wall.webp",
+   "size": [
+    4,
+    6.5,
+    3.3
+   ],
+   "triangles": 68,
+   "materials": [
+    "shutter"
+   ],
+   "code": {
+    "file": "src/liminal.js",
+    "line": 14
+   },
+   "needs": "src/surface.js 的 decorate",
+   "light": "烤進場景的光",
+   "glb": "node tools/catalogue.mjs --glb board-formed-wall",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "coat-figure",
+   "name": "大衣與帽子（距離場）",
+   "kind": "衣物布料",
+   "room": 12,
+   "thumb": "thumbs/coat-figure.webp",
+   "size": [
+    0.575,
+    1.79,
+    0.339
+   ],
+   "triangles": 122936,
+   "materials": [
+    "coat"
+   ],
+   "code": {
+    "file": "src/lastShader.js",
+    "line": 55
+   },
+   "data": "public/last/coat.bin（97×245×56 的有號距離，每格 7.5 mm）、coat.webp、cloth.webp",
+   "needs": "src/last.js、src/lastShader.js",
+   "light": "在著色器裡自己算",
+   "use": "suit(q)   // 回傳到布面的距離；unstep() 讓它走路",
+   "glb": "node tools/catalogue.mjs --glb coat-figure",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  }
+ ],
+ "materials": [
+  {
+   "id": "stone-lime",
+   "name": "石灰岩",
+   "thumb": "thumbs/stone-lime.webp",
+   "seen": "雲核",
+   "code": {
+    "file": "src/stone.js",
+    "line": 36,
+    "name": "stoneMaterial",
+    "exported": true
+   },
+   "data": "public/stone/lime.webp、lime-n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "stone-paving",
+   "name": "石板地",
+   "thumb": "thumbs/stone-paving.webp",
+   "seen": "雲核",
+   "code": {
+    "file": "src/stone.js",
+    "line": 36,
+    "name": "stoneMaterial",
+    "exported": true
+   },
+   "data": "public/stone/paving.webp、paving-n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "oak-parquet",
+   "name": "橡木拼花地板",
+   "thumb": "thumbs/oak-parquet.webp",
+   "seen": "花核",
+   "code": {
+    "file": "src/stone.js",
+    "line": 36,
+    "name": "stoneMaterial",
+    "exported": true
+   },
+   "data": "public/stone/parquet.webp、parquet-n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "wall-plaster",
+   "name": "粉刷牆",
+   "thumb": "thumbs/wall-plaster.webp",
+   "seen": "花核",
+   "code": {
+    "file": "src/stone.js",
+    "line": 36,
+    "name": "stoneMaterial",
+    "exported": true
+   },
+   "data": "public/stone/plaster.webp、plaster-n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "weathered-boards",
+   "name": "風化木板",
+   "thumb": "thumbs/weathered-boards.webp",
+   "seen": "月臺",
+   "code": {
+    "file": "src/surface.js",
+    "line": 20
+   },
+   "data": "public/platform/boards.webp、boards-relief.webp",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "painted-boards",
+   "name": "刷漆木板",
+   "thumb": "thumbs/painted-boards.webp",
+   "seen": "月臺",
+   "code": {
+    "file": "src/surface.js",
+    "line": 20
+   },
+   "data": "public/platform/inner.webp、inner-relief.webp",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "hut-floor",
+   "name": "磨石水泥地",
+   "thumb": "thumbs/hut-floor.webp",
+   "seen": "月臺",
+   "code": {
+    "file": "src/surface.js",
+    "line": 20
+   },
+   "data": "public/platform/floor.webp、floor-relief.webp",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "platform-paving",
+   "name": "月臺地磚",
+   "thumb": "thumbs/platform-paving.webp",
+   "seen": "月臺",
+   "code": {
+    "file": "src/surface.js",
+    "line": 20
+   },
+   "data": "public/platform/paving.webp、paving-relief.webp",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "ballast",
+   "name": "道碴",
+   "thumb": "thumbs/ballast.webp",
+   "seen": "月臺",
+   "code": {
+    "file": "src/surface.js",
+    "line": 20
+   },
+   "data": "public/platform/ballast.webp、ballast-relief.webp",
+   "licence": "Tripo Studio 依自己的概念圖生成，再整理過。CC BY-NC 4.0"
+  },
+  {
+   "id": "cast-concrete",
+   "name": "清水模",
+   "thumb": "thumbs/cast-concrete.webp",
+   "seen": "閾限核",
+   "code": {
+    "file": "src/surface.js",
+    "line": 32
+   },
+   "data": "src/scan_data.js",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "screed",
+   "name": "粉光水泥地",
+   "thumb": "thumbs/screed.webp",
+   "seen": "閾限核",
+   "code": {
+    "file": "src/surface.js",
+    "line": 34
+   },
+   "data": "src/scan_data.js",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "brushed-steel",
+   "name": "磨砂鋼",
+   "thumb": "thumbs/brushed-steel.webp",
+   "seen": "閾限核、池核",
+   "code": {
+    "file": "src/surface.js",
+    "line": 41
+   },
+   "data": "src/scan_data.js",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "gloss-paint",
+   "name": "漆面",
+   "thumb": "thumbs/gloss-paint.webp",
+   "seen": "童核",
+   "code": {
+    "file": "src/surface.js",
+    "line": 40
+   },
+   "data": "src/scan_data.js",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "vinyl-pad",
+   "name": "軟墊塑膠皮",
+   "thumb": "thumbs/vinyl-pad.webp",
+   "seen": "童核",
+   "code": {
+    "file": "src/surface.js",
+    "line": 39
+   },
+   "data": "src/scan_data.js",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "aged-alu",
+   "name": "舊鋁",
+   "thumb": "thumbs/aged-alu.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 63
+   },
+   "use": "aged(material,'alu',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "aged-chrome",
+   "name": "鍍鉻",
+   "thumb": "thumbs/aged-chrome.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 69
+   },
+   "use": "aged(material,'chrome',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "aged-rubber",
+   "name": "舊橡膠",
+   "thumb": "thumbs/aged-rubber.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 74
+   },
+   "use": "aged(material,'rubber',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "aged-paint",
+   "name": "舊漆",
+   "thumb": "thumbs/aged-paint.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 78
+   },
+   "use": "aged(material,'paint',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cast-iron",
+   "name": "鑄鐵",
+   "thumb": "thumbs/cast-iron.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 85
+   },
+   "use": "aged(material,'iron',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "bakelite",
+   "name": "電木",
+   "thumb": "thumbs/bakelite.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 89
+   },
+   "use": "aged(material,'resin',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "seat-leatherette",
+   "name": "椅面仿皮",
+   "thumb": "thumbs/seat-leatherette.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 94
+   },
+   "use": "aged(material,'skai',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "wool-cloth",
+   "name": "呢布",
+   "thumb": "thumbs/wool-cloth.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 99
+   },
+   "use": "aged(material,'cloth',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "varnished-wood",
+   "name": "上漆木頭",
+   "thumb": "thumbs/varnished-wood.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 108
+   },
+   "use": "aged(material,'wood',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "aged-brass",
+   "name": "舊黃銅",
+   "thumb": "thumbs/aged-brass.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 111
+   },
+   "use": "aged(material,'brass',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "frosted-glass",
+   "name": "毛玻璃",
+   "thumb": "thumbs/frosted-glass.webp",
+   "seen": "等待室、月臺",
+   "code": {
+    "file": "src/patina.js",
+    "line": 118
+   },
+   "use": "aged(material,'frost',{much:1,dust:.4})",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-carpet",
+   "name": "長毛地毯",
+   "thumb": "thumbs/analog-carpet.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/pile.webp、pile_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-wallpaper",
+   "name": "舊壁紙",
+   "thumb": "thumbs/analog-wallpaper.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/wall.webp、wall_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-veneer",
+   "name": "電視木皮",
+   "thumb": "thumbs/analog-veneer.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/veneer.webp、veneer_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-timber",
+   "name": "粗木料",
+   "thumb": "thumbs/analog-timber.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/wood.webp、wood_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-metal",
+   "name": "生鏽鐵皮",
+   "thumb": "thumbs/analog-metal.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/metal.webp、metal_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "analog-speaker-cloth",
+   "name": "喇叭布",
+   "thumb": "thumbs/analog-speaker-cloth.webp",
+   "seen": "類比核",
+   "code": {
+    "file": "src/analogModel.js",
+    "line": 15,
+    "name": "tile",
+    "exported": false
+   },
+   "data": "public/analog/tex/cloth.webp、cloth_n.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "terrazzo-pink",
+   "name": "粉紅磨石子地",
+   "thumb": "thumbs/terrazzo-pink.webp",
+   "seen": "傷核",
+   "code": {
+    "file": "src/traumaRoom.js",
+    "line": 8,
+    "name": "texture",
+    "exported": false
+   },
+   "data": "public/trauma/tex/floor.jpg、floor_nr.jpg",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "school-oak",
+   "name": "課桌木紋",
+   "thumb": "thumbs/school-oak.webp",
+   "seen": "傷核",
+   "code": {
+    "file": "src/traumaRoom.js",
+    "line": 8,
+    "name": "texture",
+    "exported": false
+   },
+   "data": "public/trauma/tex/wood.jpg、wood_nr.jpg",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "walnut",
+   "name": "胡桃木皮",
+   "thumb": "thumbs/walnut.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomSurface.js",
+    "line": 8,
+    "name": "resources",
+    "exported": true
+   },
+   "data": "public/bedroom/walnut_veneer_*.jpg",
+   "licence": "Poly Haven Walnut Veneer，CC0"
+  },
+  {
+   "id": "floral-carpet",
+   "name": "花地毯",
+   "thumb": "thumbs/floral-carpet.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomSurface.js",
+    "line": 8,
+    "name": "resources",
+    "exported": true
+   },
+   "data": "public/bedroom/carpet.jpg",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "corrugated-card",
+   "name": "瓦楞紙",
+   "thumb": "thumbs/corrugated-card.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/craft.js",
+    "line": 49,
+    "name": "stock",
+    "exported": true
+   },
+   "data": "public/bedroom/card-*.webp",
+   "licence": "ambientCG Cardboard004，CC0"
+  },
+  {
+   "id": "kitchen-foil",
+   "name": "鋁箔",
+   "thumb": "thumbs/kitchen-foil.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/craft.js",
+    "line": 49,
+    "name": "stock",
+    "exported": true
+   },
+   "data": "public/bedroom/foil-normal.webp",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "weave-terry",
+   "name": "毛巾布（織紋）",
+   "thumb": "thumbs/weave-terry.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/terry_cloth_*",
+   "licence": "Poly Haven terry_cloth，CC0"
+  },
+  {
+   "id": "weave-boucle",
+   "name": "圈圈絨（織紋）",
+   "thumb": "thumbs/weave-boucle.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/wool_boucle_*",
+   "licence": "Poly Haven wool_boucle，CC0"
+  },
+  {
+   "id": "weave-linen",
+   "name": "粗麻（織紋）",
+   "thumb": "thumbs/weave-linen.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/rough_linen_*",
+   "licence": "Poly Haven rough_linen，CC0"
+  },
+  {
+   "id": "weave-jersey",
+   "name": "棉針織（織紋）",
+   "thumb": "thumbs/weave-jersey.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/cotton_jersey_*",
+   "licence": "Poly Haven cotton_jersey，CC0"
+  },
+  {
+   "id": "weave-herringbone",
+   "name": "人字呢（織紋）",
+   "thumb": "thumbs/weave-herringbone.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/poly_wool_herringbone_*",
+   "licence": "Poly Haven poly_wool_herringbone，CC0"
+  },
+  {
+   "id": "weave-leather",
+   "name": "皮革（織紋）",
+   "thumb": "thumbs/weave-leather.webp",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/bedroomMaterials.js",
+    "line": 109
+   },
+   "data": "public/bedroom/weaves/brown_leather_*",
+   "licence": "Poly Haven brown_leather，CC0"
+  }
+ ],
+ "sounds": [
+  {
+   "id": "ambience",
+   "name": "車廂環境聲",
+   "parts": "每節一組底噪（風、日光燈、水）",
+   "seen": "全部",
+   "code": {
+    "file": "src/audio.js",
+    "line": 32,
+    "name": "room",
+    "exported": false
+   },
+   "use": "audio.room(id)",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "doors",
+   "name": "車門開關",
+   "parts": "氣壓門",
+   "seen": "全部",
+   "code": {
+    "file": "src/audio.js",
+    "line": 166,
+    "name": "doors",
+    "exported": false
+   },
+   "use": "audio.doors(open)",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "depart",
+   "name": "列車開動",
+   "parts": "",
+   "seen": "月臺",
+   "code": {
+    "file": "src/audio.js",
+    "line": 177,
+    "name": "depart",
+    "exported": false
+   },
+   "use": "audio.depart()",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "car-seat",
+   "name": "坐上長椅、翻紙",
+   "parts": "seat、paper",
+   "seen": "等待室",
+   "code": {
+    "file": "src/audio.js",
+    "line": 208,
+    "name": "car",
+    "exported": false
+   },
+   "use": "audio.car(\"seat\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "stone-step",
+   "name": "石廊腳步",
+   "parts": "his、hers，有殘響",
+   "seen": "雲核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 114,
+    "name": "stone",
+    "exported": false
+   },
+   "use": "audio.stone(\"his\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "water",
+   "name": "水聲",
+   "parts": "wade、lap、fold、drip、lift、tap、squeak",
+   "seen": "池核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 68,
+    "name": "pool",
+    "exported": false
+   },
+   "use": "audio.pool(\"wade\",x)",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "garden",
+   "name": "澆花與庭院",
+   "parts": "patter、soak、lift、set、tip、back、paper、chair",
+   "seen": "花核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 134,
+    "name": "garden",
+    "exported": false
+   },
+   "use": "audio.garden(\"lift\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "cord",
+   "name": "電燈拉繩",
+   "parts": "",
+   "seen": "月臺",
+   "code": {
+    "file": "src/audio.js",
+    "line": 147,
+    "name": "cord",
+    "exported": false
+   },
+   "use": "audio.cord()",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "bite",
+   "name": "咬飯糰",
+   "parts": "",
+   "seen": "月臺",
+   "code": {
+    "file": "src/audio.js",
+    "line": 157,
+    "name": "bite",
+    "exported": false
+   },
+   "use": "audio.bite()",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "latch",
+   "name": "鎖與小東西",
+   "parts": "locked、unlock、open、stamp、slide、vase、petal、fit、take",
+   "seen": "全部",
+   "code": {
+    "file": "src/audio.js",
+    "line": 217,
+    "name": "latch",
+    "exported": false
+   },
+   "use": "audio.latch(\"unlock\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "ball",
+   "name": "塑膠球",
+   "parts": "",
+   "seen": "童核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 57,
+    "name": "ball",
+    "exported": false
+   },
+   "use": "audio.ball(speed)",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "play",
+   "name": "遊戲區",
+   "parts": "ball、rustle、splash、roll、knock、net、crawl、spring、push、tick、peek、door、chime",
+   "seen": "童核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 225,
+    "name": "play",
+    "exported": false
+   },
+   "use": "audio.play(\"spring\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "boy",
+   "name": "紙箱、玩具、按鈕",
+   "parts": "bell、mark、seal、stir、packed、card、flaps、sit、foil、plush、plastic、take、drop、lid、insert、pip、pips、focus、land",
+   "seen": "懷舊核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 262,
+    "name": "boy",
+    "exported": false
+   },
+   "use": "audio.boy(\"card\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "tube",
+   "name": "映像管電視",
+   "parts": "knob、snow、hiss、pop、lever、dark、sit、hum",
+   "seen": "類比核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 299,
+    "name": "tube",
+    "exported": false
+   },
+   "use": "audio.tube(\"knob\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  },
+  {
+   "id": "device",
+   "name": "電器與旋律",
+   "parts": "drawn、joint、leaves、piece、whole、switch、play、key、tune、radio 和錄影帶的聲音",
+   "seen": "懷舊核、傷核",
+   "code": {
+    "file": "src/audio.js",
+    "line": 312,
+    "name": "device",
+    "exported": false
+   },
+   "use": "audio.device(\"switch\")",
+   "licence": "自己建模。程式 MIT；造型 CC BY-NC 4.0"
+  }
+ ]
+}
