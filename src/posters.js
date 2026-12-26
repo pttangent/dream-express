@@ -100,7 +100,7 @@ export async function posters({mobile=false,onward=null}={}){
   // the line: every stop, the open ones filled in
   const line=plate(1360,235,mobile?.7:1.15,(g,w,h)=>{
     g.fillStyle='#e8e6dc';g.fillRect(0,0,w,h);g.fillStyle=GREEN;g.fillRect(0,0,w,20);g.fillStyle='#c9622b';g.fillRect(0,20,w,7)
-    const x0=70,x1=w-70,y=112,at=i=>x0+(x1-x0)*i/11;g.fillStyle='#c9622b';g.fillRect(x0,y-5,x1-x0,10)
+    const x0=70,x1=w-70,y=112,at=i=>x0+(x1-x0)*i/11;g.fillStyle='#c9622b';g.fillRect(x0,y-5,w-x0,10)
     const stop=(x,name,on,n)=>{g.fillStyle=on?'#f5f2e8':'#d5d1c4';g.strokeStyle=on?INK:'#98958a';g.lineWidth=on?5:3;g.beginPath();g.arc(x,y,on?14:10,0,7);g.fill();g.stroke();type(g,name,x,y+52,on?31:26,{max:100,face:sans,weight:on?700:400,align:'center',color:on?INK:'#8a877c',max:(x1-x0)/11-8});if(n)type(g,n,x,y-28,19,{face:mono,weight:400,align:'center',color:on?INK:'#98958a'})}
     stop(at(0),'月臺',true);STOPS.forEach((n,i)=>stop(at(i+1),route[n-1][1],isOpen(n),num(i+1)));stop(at(11),'夢醒',true)
   })

@@ -1,16 +1,18 @@
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {spawnSync} from 'node:child_process'
-import {mkdirSync,writeFileSync,existsSync,readFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,existsSync,readFileSync,renameSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {STOPS,FOYER,WAKE,isOpen} from '../src/curation.js'
 import {PARTS} from '../src/lastLine.js'
+import {carriages,carriage} from '../src/carriages.js'
 // The last carriage shows every room one came through once more, as a cut through itself: what one sees at right
 // angles to the way, all round, place after place. These are pictures, taken here. When a room has changed, or
 // another one is opened, they have to be taken again.
 //   node tools/last-rooms.mjs 5 6        take these again (public/last/room-N.webp and room-N-far.webp; wants Python with numpy, scipy, Pillow)
 //   node tools/last-rooms.mjs --host http://localhost:5235/ 9     from another copy of the project, whose server lends study.draw and study.T
 //        --rows 6144 --places 1201 --out .work/try/     finer or coarser than usual (4096 all round, 801 on the way), to compare
+//   node tools/last-rooms.mjs a-name      of a carriage in carriages/, into its own folder: passage.webp and passage-far.webp
 //   node tools/last-rooms.mjs --check    is there a cut of every open room, in the order of the train, and is it of the room as it now is
 // room: [z, x] from place to place the way one goes through it; exposure; height of the floor one stands on
 const ROOMS={1:{way:[[3,0],[-18,0]],ev:1.58},2:{way:[[3,0],[-14,0]],ev:.66},3:{way:[[3,0],[-18,0]],ev:1.3},4:{way:[[3,0],[-14,0]],ev:1,floor:.55},5:{way:[[3,0],[-14,0]],ev:1.084},6:{way:[[3,0],[-11.8,0]],ev:1.34},
@@ -20,15 +22,16 @@ const ROOMS={1:{way:[[3,0],[-18,0]],ev:1.58},2:{way:[[3,0],[-14,0]],ev:.66},3:{w
   // round the first blue wall, across behind it, along the other side, through the wall that cannot be passed standing up, and over the grass to the red door
   9:{way:[[3.4,0],[1.4,.35],[.45,1.65],[-3.05,1.65],[-3.95,-1.75],[-6.5,-1.75],[-8.4,-.3],[-9.6,.1],[-16.4,0]]},
   10:{way:[[3.3,0],[-20.4,0]]}}
+for(const c of carriages)ROOMS[c.number]={way:c.way??[[3.3,0],[4.7-c.length,0]]}
 // a picture of the same room taken twice differs by about 1 to 3, another furnishing by 8 (water, clouds, things that move)
 const SAME=5,root=fileURLToPath(new URL('..',import.meta.url)),out=root+'.work/last-rooms/';mkdirSync(out,{recursive:true})
-const args=process.argv.slice(2),check=args.includes('--check'),after=k=>args.includes(k)?args[args.indexOf(k)+1]:null,ROWS=+(after('--rows')||4096),PLACES=+(after('--places')||801),asked=args.filter((a,i)=>/^\d+$/.test(a)&&!args[i-1]?.startsWith('--')).map(Number)
+const args=process.argv.slice(2),check=args.includes('--check'),after=k=>args.includes(k)?args[args.indexOf(k)+1]:null,ROWS=+(after('--rows')||4096),PLACES=+(after('--places')||801),asked=args.filter((a,i)=>!a.startsWith('--')&&!args[i-1]?.match(/^--(host|rows|places|out)$/)&&(/^\d+$/.test(a)||carriage(a))).map(a=>carriage(a)?.number??Number(a))
 const open=STOPS.filter(n=>n&&n!==FOYER&&n!==WAKE&&isOpen(n)),line=PARTS.filter(p=>p.kind===2).map(p=>p.room).reverse();let bad=0
 const fail=t=>{bad++;console.log('FAIL '+t)}
 for(const n of open){if(!line.includes(n))fail('room '+n+' is open, and the last carriage goes past without it (ROOMS in src/lastLine.js)');for(const f of ['','-far'])if(!existsSync(root+`public/last/room-${n}${f}.webp`))fail(`public/last/room-${n}${f}.webp is missing`);if(!ROOMS[n])fail('room '+n+' has no line in ROOMS of this tool')}
 {const a=line.filter(n=>open.includes(n));if(a.join()!==open.filter(n=>a.includes(n)).join())fail('the order there is '+a.join(' ')+', the train has '+open.join(' '))}
 if(!bad)console.log('ok   every open room is on the line, in its order: '+open.join(' '))
-const from=after('--host'),rooms=(asked.length?asked:open).filter(n=>ROOMS[n]&&(from||isOpen(n)))
+const from=after('--host'),rooms=(asked.length?asked:open).filter(n=>ROOMS[n]&&(from||isOpen(n)||carriage(n)))
 // the project's own pages, only that the tool may draw by itself
 const server=from?null:await createServer({root,logLevel:'error',cacheDir:root+'.work/last-rooms/vite',server:{port:5223,hmr:false,watch:null},plugins:[{name:'lend',enforce:'pre',transform(c,id){if(id.replace(/\\/g,'/').endsWith('/main.js')&&c.includes('window.study={'))return c.replace('window.study={','window.study={draw,T,')}}]})
 await server?.listen();const host=from||server.resolvedUrls.local[0]
@@ -61,6 +64,6 @@ const lanes=[...rooms],one=async()=>{for(let id;(id=lanes.shift())!=null;){const
  
   try{const r=await scan(id,places,H),col=Buffer.from(r.col,'base64')
     if(check){const was=await small('data:image/webp;base64,'+readFileSync(root+`public/last/room-${id}.webp`).toString('base64'),places,H),a=soft(col,places,H),b=soft(was,places,H);let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);s/=a.length;s<=SAME?console.log(`ok   room ${id} looks as it does there (${s.toFixed(1)})`):fail(`room ${id} has changed since its cut was taken (${s.toFixed(1)}): node tools/last-rooms.mjs ${id}`)}
-    else{writeFileSync(out+id+'.col',col);writeFileSync(out+id+'.far',Buffer.from(r.far,'base64'));writeFileSync(out+id+'.json',JSON.stringify({N:r.N,H:r.H}));const q=spawnSync(process.env.PYTHON||'python',[root+'tools/last-rooms.py',after('--out')||'public/last/',String(id)],{cwd:root,encoding:'utf8'});if(q.status)fail(id+' '+q.stderr.slice(-400));else console.log(`ok   room ${id} taken again, ${((Date.now()-t)/1000).toFixed(0)} s`)}
+    else{writeFileSync(out+id+'.col',col);writeFileSync(out+id+'.far',Buffer.from(r.far,'base64'));writeFileSync(out+id+'.json',JSON.stringify({N:r.N,H:r.H}));const q=spawnSync(process.env.PYTHON||'python',[root+'tools/last-rooms.py',carriage(id)?'carriages/'+carriage(id).folder+'/':after('--out')||'public/last/',String(id)],{cwd:root,encoding:'utf8'});if(!q.status&&carriage(id))for(const f of ['','-far'])renameSync(root+`carriages/${carriage(id).folder}/room-${id}${f}.webp`,root+`carriages/${carriage(id).folder}/passage${f}.webp`);if(q.status)fail(id+' '+q.stderr.slice(-400));else console.log(`ok   room ${id} taken again, ${((Date.now()-t)/1000).toFixed(0)} s`)}
   }catch(e){fail('room '+id+' '+e.message.slice(0,300))}}}
 await Promise.all(check?[one(),one(),one()]:[one(),one()]);await browser.close();await server?.close();process.exit(bad?1:0)

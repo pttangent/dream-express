@@ -2,9 +2,9 @@
 
 前面十個房間，都是別人的。還有一間，留給你。
 
-給人，也給替人動手的 agent。照著做，大約改六個檔案。
+給人，也給替人動手的 agent。一節車廂是一個資料夾，放進 `carriages/` 就會接上，不用改別的檔案。
 
-怎麼想，寫在[這班車是怎麼做出來的](making.md)。這裡只寫怎麼做。
+怎麼想，寫在[這班車是怎麼做出來的](making.md)。這裡只寫怎麼做。要送回這個倉庫，先讀 [CONTRIBUTING](../CONTRIBUTING.md)。
 
 ## 先走一次範例
 
@@ -13,17 +13,43 @@ npm install
 npm run dev -- --port 5190
 ```
 
-打開 `http://localhost:5190/?study&room=20`。
+打開 `http://localhost:5190/?study&carriage=a-chair`。
 
-一間還沒布置的小房間，椅子被拉出來坐過，沒有推回去。窗邊的地板還留著椅子原來的位置。整節車廂只有一個檔案：[`src/template.js`](../src/template.js)。
+一間還沒布置的小房間，椅子被拉出來坐過，沒有推回去。窗邊的地板還留著椅子原來的位置。整節車廂只有一個資料夾：[`carriages/_a-chair`](../carriages/_a-chair/scene.js)。
 
-這個檔案分三段，正好是做一節車廂的三件事：
+`scene.js` 分三段，正好是做一節車廂的三件事：
 
 | 段 | 函式 | 寫什麼 |
 |---|---|---|
-| 1. 房間 | `templatePlan()` | 尺寸、材質、窗、太陽。單位是公尺 |
-| 2. 東西 | `template()` 上半 | 房間裡有什麼。先寫原因留下的痕跡，再寫東西本身 |
+| 1. 房間 | `plan(id,car)` | 尺寸、材質、窗、太陽。單位是公尺。`car` 就是 `carriage.json` |
+| 2. 東西 | `furnish(scene,p,car)` 上半 | 房間裡有什麼。先寫原因留下的痕跡，再寫東西本身 |
 | 3. 門 | `lock`、`hit`、`tick` | 碰什麼會怎樣，門什麼時候開 |
+
+## carriage.json
+
+```json
+{
+  "title": "外婆家的廚房",
+  "titles": {"en": "Grandmother's Kitchen", "ja": "祖母の台所"},
+  "text": "爐子上的水還沒開。",
+  "length": 19,
+  "width": 4.6,
+  "height": 3.1,
+  "light": "late-afternoon",
+  "furniture": [["table", 1.35, 0, -2.6, 0], ["lamp", 1.4, 0.44, -2.6, 0]]
+}
+```
+
+| 欄位 | 意思 |
+|---|---|
+| `title`、`text` | 名字和一句話。`titles`、`texts` 放英文和日文，不寫就用原文 |
+| `length`、`width`、`height` | 房間裡面真正的長寬高，公尺。**最後一節也用這個長度**，所以要和房間一樣 |
+| `light` | `morning`、`noon`、`late-afternoon`、`overcast`。只有沒寫 `scene.js` 時有用 |
+| `furniture` | 沒寫 `scene.js` 時的家具：`[種類, x, 高度, z, 轉多少弧度]`。種類在 [`src/furniture.js`](../src/furniture.js) |
+| `line` | 哪一條支線。寫了，網址要加 `?line=名字` 才會接上 |
+| `order` | 有好幾節時的先後，小的在前。不寫就照資料夾名字 |
+| `author`、`made`、`did` | 名字、年月、做了什麼。都可以不寫 |
+| `way` | 拍 `passage` 時走的路：`[[z,x],…]`，從入口到出口。中間有東西擋住才需要 |
 
 ## 座標
 
@@ -33,15 +59,18 @@ npm run dev -- --port 5190
 
 ## 步驟
 
-1. **複製。** `src/template.js` 存成 `src/你的車廂.js`，換一個沒人用過的編號，例如 21。
-2. **登記房間。** [`src/rooms.js`](../src/rooms.js) 的 `planFor`：加一行 `if(id===21)return 你的Plan()`。
-3. **登記東西。** [`src/world.js`](../src/world.js) 的 `buildWorld`：照著 `TEMPLATE` 那一行加一行。
-4. **打得開。** [`main.js`](../main.js) 的 `start`：照著 `TEMPLATE` 那個條件，加上你的編號。
-5. **先走，不要先做細節。** 天花板多低、走道多窄、從門口看得到什麼。只有盒子的時候改最便宜。
-6. **把光做對。** 見下一節。
-7. **排進列車。** [`src/curation.js`](../src/curation.js)：編號加進 `LINE` 和 `OPEN`。順序由 `LINE` 決定，和編號無關。
-8. **名字和文字。** [`route.json`](../route.json) 用位置對編號，第 1 到 10 節才在裡面。沒有編進去的車廂，把名字和文字寫在 [`src/interface.js`](../src/interface.js) 找得到 `範例車廂` 的那一行。
-9. **聲音。** 沒登記的編號會用閾限核的聲音。要自己的，在 [`src/roomTone.js`](../src/roomTone.js) 和 [`src/audio.js`](../src/audio.js) 的表裡加一格。
+1. **複製。** `carriages/_a-chair` 存成 `carriages/你的車廂`，前面不要有 `_`。改 `carriage.json`。
+2. **打開。** 重新啟動 `npm run dev`，到 `?study&carriage=你的車廂`。
+3. **先走，不要先做細節。** 天花板多低、走道多窄、從門口看得到什麼。只有盒子的時候改最便宜。
+4. **把光做對。** 見下一節。
+5. **拍下經過時的樣子。** 最後一節會再走過每一間房間，那裡看到的是事先拍好的圖：
+
+   ```bash
+   node tools/last-rooms.mjs 你的車廂     # 要有裝好的 Chrome，和 Python 的 numpy、scipy、Pillow
+   ```
+
+   圖會存進你的資料夾。沒有圖也接得上，那一段看到的會是一條長走道。房間改過就要重拍。
+6. **聲音。** 沒登記的車廂會用閾限核的聲音。要自己的，在 [`src/roomTone.js`](../src/roomTone.js) 和 [`src/audio.js`](../src/audio.js) 的表裡加一格。
 
 ## 光
 
@@ -51,7 +80,7 @@ npm run dev -- --port 5190
 
 ```bash
 bash tools/compile.sh     # 第一次才需要。要有 C++ 編譯器和 Embree
-npm run bake 21
+npm run bake 你的車廂
 ```
 
 然後把 `unbaked:true` 刪掉。之後只要動到尺寸、材質或太陽，就要再烘焙一次。尺寸對不上時畫面會直接報錯；只改材質或太陽不會報錯，光會是舊的，要自己記得。

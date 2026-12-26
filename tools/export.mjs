@@ -1,10 +1,11 @@
 import fs from 'node:fs'
 import {pigments} from '../src/pitFinish.js'
 import {planFor} from '../src/rooms.js'
+import {carriage} from '../src/carriages.js'
 import {surfaceNormal} from '../src/plan.js'
 
-for(const id of process.argv.slice(2).map(Number)){
-  const p=planFor(id)
+for(const asked of process.argv.slice(2)){
+  const car=carriage(asked)??carriage(Number(asked)),id=car?car.number:Number(asked),p=car?(await car.open()).plan(id,car):planFor(id)
   const values=[p.atlasWidth,p.atlasHeight,...p.grid,...p.probeMin,...p.probeSize,...p.sun,...p.sunRGB,...p.sky]
   let pixels=0
   for(const f of p.faces){

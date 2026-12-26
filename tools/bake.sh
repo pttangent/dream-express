@@ -3,6 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 if [ ! -x .work/bake ] || [ bake.cpp -nt .work/bake ];then bash tools/compile.sh;fi
 mkdir -p public/gi
+# a carriage may be called by its name; what is worked out for it is kept under its number
+set -- $(node --input-type=module -e 'import {carriage} from "./src/carriages.js";console.log(process.argv.slice(1).map(a=>carriage(a)?.number??a).join(" "))' "$@")
 # The platform and the waiting car are lit by the clouds as they look on screen.
 rest=()
 for id in "$@";do

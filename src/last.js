@@ -4,6 +4,7 @@ import * as T from 'three'
 import {day,eye,air as haze} from './lastShader.js'
 import {B,CELL,DAY,FIRST,LAST,ASIDE,SPOT,BALL_SIDE,DONE,SEAT,BOARD,STAND,OPEN,SHUT,GOES,PARTS,partAt,hisX as walked,rests,goneBy} from './lastLine.js'
 import {hours as light} from './lastHours.js'
+import {carriage} from './carriages.js'
 import {posters} from './posters.js'
 import {FLOOR,AXIS} from './stationPlan.js'
 import {bytes,blob,picture as image} from './download.js'
@@ -46,7 +47,7 @@ export async function last(renderer,{mobile=false,station=null,reduced=typeof ma
   const shine=room=>{const l=light(room),x=new T.DataTexture(Uint16Array.from(l.data,T.DataUtils.toHalfFloat),l.width,l.height,T.RGBAFormat,T.HalfFloatType);return Object.assign(x,{wrapS:T.RepeatWrapping,minFilter:T.LinearFilter,magFilter:T.LinearFilter,needsUpdate:true})}
   const breath=()=>new Promise(r=>setTimeout(r)),way=PARTS.filter(p=>p.kind===2);let ended=false
   for(const p of way)rooms[p.room]={part:p,shake:SHAKE[p.room]??.004,state:'away'}
-  async function fetched(g){const n='last/room-'+g.part.room;return g.files??=Promise.all([blob(n+'.webp'),blob(n+'-far.webp')]).catch(e=>{g.files=null;throw e})}
+  async function fetched(g){const n='last/room-'+g.part.room;const own=carriage(g.part.room)?.passage;return g.files??=Promise.all(own?own.map(u=>fetch(u).then(r=>r.ok?r.blob():Promise.reject(new Error(u)))):[blob(n+'.webp'),blob(n+'-far.webp')]).catch(e=>{g.files=null;throw e})}
   async function unpack(g){
     if(g.state!=='away')return;g.state='coming'
     try{

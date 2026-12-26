@@ -2,7 +2,9 @@ import * as T from 'three'
 import {Plan} from './plan.js'
 import {THINGS,model,returned,bringBack} from './leftBehind.js'
 import {nudges} from './nudge.js'
+import {arrangement} from './furniture.js'
 import {picture} from './download.js'
+import {drawing,blank,carriageFile} from './drawings.js'
 // Where things are kept that were left on the train. A plain room, and hardly furnished; nobody was meant to come here.
 // There is a door for every carriage, no bigger than what one wants to put through it.
 const ORDER=[0,1,3,2,4,5,6,7,9,8,10],SIZE=.48,Z0=-.92,FACE=-2.02,DEEP=.40,ROWS=[1.14,.60]      // as the train runs
@@ -30,8 +32,8 @@ export function lostPropertyPlan(id){
   for(let i=0;i<12;i++){const [y,c]=cell(i);p.trim('dark',[-2.485,y+SIZE/2,c],[.02,SIZE,SIZE])}
   p.trim('locker',[FACE-.012,ROWS[1]+SIZE/2,cell(11)[1]],[.02,SIZE-.01,SIZE-.01])
   // the office
-  p.box('counter',[-1.6,.72,-6.35],[.75,.04,1.7]);for(const z of [-5.6,-7.1])p.box('dado',[-1.6,.35,z],[.7,.7,.05]);p.obstacles.push([-2.5,-7.25,-1.2,-5.45]);p.obstacles.push([.95,-7.5,1.75,-5.5])
-  p.next=20                                      // there is one more room
+  p.box('counter',[-1.6,.72,-6.65],[.75,.04,2.3]);for(const z of [-5.6,-7.7])p.box('dado',[-1.6,.35,z],[.7,.7,.05]);p.obstacles.push([-2.5,-7.85,-1.2,-5.45]);p.obstacles.push([.95,-7.5,1.75,-5.5])
+  p.next=14                                      // there is one more room
   return p.finish()
 }
 
@@ -75,6 +77,9 @@ export function lostProperty(scene,p){
   const L=add(tube(.06,.02),black,-1.75,.75,-5.72);add(tube(.008,.34),black,0,.17,0,L);const shade=add(new T.CylinderGeometry(.035,.085,.09,24,1,true),paint(0x44584a,.4,{side:T.DoubleSide}),.09,.33,0,L);shade.rotation.z=.35;add(new T.SphereGeometry(.026,14,10),glow(0xffd9a0,5),.105,.30,0,L);const warm=new T.PointLight(0xffc98a,.9,1.62,1.6);warm.position.set(-1.6,1.0,-5.72);scene.add(warm)
   add(cup,paint(0x9d5a43,.4,{side:T.DoubleSide}),-1.42,.742,-5.95).scale.setScalar(1.3);add(tube(.039,.002),paint(0x2a1a10,.15),-1.42,.785,-5.95)
   const set=new T.Group();set.position.set(-1.78,.74,-6.5);set.rotation.y=Math.PI/2-.12;scene.add(set);add(box(.40,.36,.10),cream,0,.21,.12,set);add(box(.34,.30,.26),cream,0,.20,-.05,set);add(box(.22,.03,.2),cream,0,.015,.05,set);add(box(.44,.022,.15),cream,0,.012,.36,set);add(box(.41,.008,.12),paint(0xb9b196,.8),0,.026,.36,set);const mouse=add(box(.055,.022,.09),cream,.32,.012,.36,set)
+  // ten drawings on the wall, and one on the desk with a pencil beside it
+  ORDER.slice(1).forEach((id,i)=>{const o=add(new T.PlaneGeometry(.34,.24).rotateY(Math.PI/2),paint(0xffffff,.95,{map:drawing(id)}),-2.484,1.90-(i/5|0)*.33+(i%2)*.02,-5.35-(i%5)*.42-(i*7%3)*.02);o.rotation.x=(i*13%7-3)*.012;add(box(.004,.012,.012),paint(0xb23a2c),0,.11,0,o)})
+  const sheet=add(new T.PlaneGeometry(.44,.31).rotateX(-Math.PI/2),paint(0xffffff,.95,{map:blank()}),-1.55,.7425,-7.35);sheet.rotation.y=Math.PI/2+.07;const pencil=add(new T.CylinderGeometry(.0038,.0038,.15,6).rotateZ(Math.PI/2),paint(0xd9a02c,.5),-1.36,.746,-7.22);pencil.rotation.y=1.1;add(new T.ConeGeometry(.0038,.016,6).rotateZ(-Math.PI/2),paint(0xd9b98a,.8),.083,0,0,pencil)
   const bed=new T.Group();bed.position.set(1.35,0,-6.5);scene.add(bed);add(box(.72,.05,1.85),paint(0x6a7a70,.95),0,.40,0,bed);add(box(.5,.09,.3),paint(0xd9d3c4,.95),0,.47,-.72,bed);add(box(.70,.07,.62),paint(0x7d4a3a,.98),0,.455,.55,bed);for(const x of [-.33,.33])for(const z of [-.85,0,.85])add(tube(.012,.4),paint(0x8a8d8b,.35,{metalness:.8}),x,.2,z,bed)
   // on the screen: a pool, as far as anybody got with it. No glass in the windows, no light to speak of, and the duck is still new
   const pool=new T.Scene(),eye=new T.PerspectiveCamera(58,4/3,.1,40),lens=new T.WebGLRenderTarget(320,240);pool.background=new T.Color(0x8e9296);pool.add(new T.HemisphereLight(0xffffff,0x8d9499,2.6))
@@ -94,6 +99,7 @@ export function lostProperty(scene,p){
     const free_=things.filter(q=>q.where==='counter'||q.where==='floor'||q.where==='door'&&doors.some(d=>d.item===q&&d.open>.5)&&q.o.visible&&q.fly==null)
     for(const q of free_)q.reach.visible=true;const h=near(ray,free_.map(q=>q.reach)),d=doorAt(ray);for(const q of free_)q.reach.visible=false
     if(h&&!(d&&!d.inside&&ray.ray.origin.distanceTo(d.q.hinge.position)<h.distance-.3)){if(only)return {};return take(free_.find(q=>q.reach===h.object))}
+    if(!d&&near(ray,[sheet],1.9)&&arrangement().length)return only?{}:carriageFile()?{tone:'paper'}:null
     if(d){if(only)return {};if(d.inside&&free_.includes(d.q.item))return take(d.q.item);move(d.q,d.q.want?0:1);return {tone:'none'}}
     return null}
   function drop(ray){

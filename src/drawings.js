@@ -1,0 +1,40 @@
+import * as T from 'three'
+import {random} from './plan.js'
+import {FURNITURE,arrangement} from './furniture.js'
+// Ten drawings, each by another hand, and an eleventh with an outline on it.
+const W=512,H=360
+const canvas=()=>Object.assign(document.createElement('canvas'),{width:W,height:H})
+const texture=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
+// a line that a hand has drawn: never quite straight
+const by=(g,r)=>{const j=(q)=>(r()-.5)*q
+  const line=(x,y,a,b,k=1.6)=>{const n=Math.max(2,Math.hypot(a-x,b-y)/26|0);g.beginPath();g.moveTo(x+j(k),y+j(k));for(let i=1;i<=n;i++)g.lineTo(x+(a-x)*i/n+j(k),y+(b-y)*i/n+j(k));g.stroke()}
+  const path=(l,k)=>l.slice(1).forEach((q,i)=>line(...l[i],...q,k)),rect=(x,y,w,h,k)=>path([[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]],k)
+  const ring=(x,y,a,b=a,k=1.6)=>{g.beginPath();for(let i=0;i<=26;i++){const t=i/25*6.283;g.lineTo(x+Math.cos(t)*a+j(k),y+Math.sin(t)*b+j(k))}g.stroke()}
+  return {j,line,path,rect,ring}}
+const DRAW={
+  1(g,r,{line,rect,ring,path,j}){g.fillStyle='#eee7d6';g.fillRect(0,0,W,H);g.strokeStyle='#6a6660';g.lineWidth=1.4;for(let k=0;k<2;k++)rect(60,60,392,230,3);rect(82,82,60,38);ring(330,190,34);ring(330,190,5);rect(300,96,44,20);for(let i=0;i<70;i++){const x=90+r()*330,y=130+r()*140;ring(x,y,3+r()*3,3,1);line(x,y+3,x+j(6),y+14,1)}line(452,160,452,206);path([[60,300],[452,300]]);line(60,294,60,306);line(452,294,452,306)},
+  3(g,r,{rect,line,ring}){g.fillStyle='#eef0ec';g.fillRect(0,0,W,H);g.strokeStyle='#a9c6d6';g.lineWidth=1;for(let x=16;x<W;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=12;y<H;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.strokeStyle='#2d4a86';g.lineWidth=2.4;rect(64,76,384,208,1);rect(112,108,288,144,1);for(let i=0;i<6;i++){g.beginPath();g.arc(96+i*64,76,18,Math.PI,0);g.stroke()}ring(250,176,9,7);line(262,174,268,175)
+    for(const [x,y,s] of [[380,250,90],[130,90,56]]){const q=g.createRadialGradient(x,y,s*.5,x,y,s);q.addColorStop(0,'rgba(120,150,175,.20)');q.addColorStop(.86,'rgba(90,120,160,.34)');q.addColorStop(1,'rgba(90,120,160,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,s,0,7);g.fill()}},
+  2(g,r,{line,path}){g.fillStyle='#f3f1ec';g.fillRect(0,0,W,H);g.strokeStyle='#8f97a3';g.lineWidth=1.1;const v=[270,150];for(const q of [[0,20],[0,340],[512,0],[512,350],[120,360],[400,360]])line(...q,...v,.8);g.lineWidth=2;for(let i=0;i<6;i++){const k=.86**i*.9**i,x=270-230*k,X=270+215*k,t=150-120*k,b=150+175*k;line(x,b,x,t);line(X,b,X,t)}},
+  4(g,r,{ring,path,line,j}){g.fillStyle='#fffdf3';g.fillRect(0,0,W,H);g.lineCap='round';g.lineWidth=9;g.globalAlpha=.82;g.strokeStyle='#e8a51c';path([[70,60],[150,90],[190,190],[290,230]],8);path([[100,40],[180,70],[222,165],[300,196]],8);const c=['#e2453b','#3b78d8','#f2c21c','#4aa85a','#e06aa8'];for(let i=0;i<46;i++){g.strokeStyle=c[i%5];ring(60+r()*400,262+r()*66,9+r()*5,10,5)}g.strokeStyle='#e06aa8';ring(410,80,46,34,8);g.strokeStyle='#5a3a2a';g.lineWidth=6;ring(356,196,12,13,4);line(356,210,356,244);line(356,220,338,232);line(356,220,376,230)},
+  5(g,r,{path,ring,line,rect}){g.fillStyle='#f5eeda';g.fillRect(0,0,W,H);g.strokeStyle='#c9bfa4';g.lineWidth=1;for(let y=30;y<H;y+=24)line(0,y,W,y,0);g.strokeStyle='#2f3e7a';g.lineWidth=2.6;path([[90,180],[180,120],[350,120],[430,180],[350,240],[180,240],[90,180]],4);path([[180,120],[140,56],[230,120]],4);path([[180,240],[140,306],[230,240]],4);ring(355,180,26,24,3);for(let i=0;i<4;i++)rect(200+i*32,164,20,28,3);for(const y of [164,180,196])line(88,y,40,y+(y-180)*.8,6);g.strokeStyle='#c2402f';path([[60,150],[24,130],[50,176],[14,184],[52,196],[30,232],[66,212]],5);g.fillStyle='#2f3e7a';g.font='26px "KaiTi","DFKai-SB",cursive';g.fillText('紙箱 ×7',330,316)},
+  6(g,r,{rect,line}){g.fillStyle='#ece8e0';g.fillRect(0,0,W,H);for(let i=0;i<54;i++){let x=r()*W,y=r()*H;const a=r()*6.28;for(let k=0;k<2;k++){g.strokeStyle=k?'rgba(255,255,255,.75)':'rgba(120,112,104,.34)';g.lineWidth=1.6;g.beginPath();g.moveTo(x+k*2,y+k*2);g.lineTo(x+Math.cos(a)*(60+r()*90),y+Math.sin(a)*(60+r()*90));g.stroke()}}g.strokeStyle='#565058';g.lineWidth=1.8;rect(70,60,372,244,2);for(let y=0;y<4;y++)for(let x=0;x<5;x++)rect(104+x*66,104+y*48,34,22,2);rect(110,70,290,10,1)},
+  7(g){g.fillStyle='#fdfdfb';g.fillRect(0,0,W,H);g.fillStyle='#1a1ab0';g.font='bold 24px "Times New Roman",serif';g.fillText('my room .·:*¨',130,54);g.fillStyle='#222';g.fillRect(60,70,392,2);g.fillStyle='#c4c4c4';g.fillRect(66,90,168,126);g.fillRect(262,90,186,20);g.fillStyle='#000080';g.fillRect(66,90,168,16);g.fillStyle='#fff';g.fillRect(74,114,152,94);g.fillStyle='#444';g.font='14px "Courier New",monospace';['desk ......... window','bed .......... left','chair ........ (blue)','sky .......... all of it'].forEach((s,i)=>g.fillText(s,262,136+i*22));g.fillStyle='#1a1ab0';['[ home ]','[ guestbook ]','[ next >> ]'].forEach((s,i)=>g.fillText(s,72+i*128,262));g.fillStyle='#888';g.font='12px "Courier New",monospace';g.fillText('Page 1 of 1',420,340);for(let y=0;y<H;y+=5){g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,y,W,1)}g.fillStyle='rgba(255,255,255,.6)';g.fillRect(0,176,W,4)},
+  9(g,r,{line,rect,path}){g.fillStyle='#e9e5da';g.fillRect(0,0,W,H);const maze=(a,k)=>{g.globalAlpha=a;g.lineWidth=k;for(let i=0;i<34;i++){const x=80+(r()*11|0)*32,y=44+(r()*8|0)*32;r()<.5?line(x,y,x+32*(1+(r()*3|0)),y,2):line(x,y,x,Math.min(300,y+32*(1+(r()*2|0))),2)}};g.strokeStyle='#777';maze(.20,3);for(let i=0;i<7;i++){g.globalAlpha=.55;g.fillStyle='#efece3';g.save();g.translate(100+r()*320,70+r()*220);g.rotate(r()*3);g.fillRect(-60,-9,120,18);g.restore()}g.strokeStyle='#3d3b38';maze(.9,2);g.globalAlpha=1;rect(80,44,352,256,2);g.strokeStyle='#b23a2c';path([[96,316],[96,270],[180,270],[180,200],[272,200],[272,120],[210,120]],4)},
+  8(g,r){g.fillStyle='#dfe6e0';g.fillRect(0,0,W,H);g.strokeStyle='#1f3a4a';g.fillStyle='#1f3a4a';g.lineWidth=2;const l=(...q)=>{g.beginPath();q.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()};for(let y=0;y<4;y++){const Y=70+y*66;l([50,Y],[110,Y]);l([110,Y],[116,Y-9],[126,Y+9],[136,Y-9],[146,Y+9],[152,Y]);l([152,Y],[210,Y]);l([210,Y-13],[210,Y+13]);l([219,Y-13],[219,Y+13]);l([219,Y],[290,Y]);g.beginPath();g.arc(312,Y,22,0,7);g.stroke();l([298,Y-12],[326,Y+12]);l([334,Y],[450,Y]);g.beginPath();g.arc(180,Y,4,0,7);g.fill()}l([50,70],[50,268]);l([450,70],[450,268]);l([180,70],[180,268]);for(let i=0;i<3;i++)l([440-0+i*4,284+i*7],[460-i*4,284+i*7]);l([450,268],[450,284])},
+  10(g,r,{line}){g.fillStyle='#e6e8e4';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<9;i++)g.fillRect(r()*W,0,20+r()*40,H);g.strokeStyle='#8d9290';g.lineWidth=1.1;line(120,250,392,250,.3)}
+}
+export const drawing=id=>{const c=canvas(),g=c.getContext('2d'),r=random(id*977+5);DRAW[id](g,r,by(g,r));return texture(c)}
+// The eleventh: the outline of a car, seen from above. What has been put into the empty one is in it
+export function blank(){
+  const c=canvas(),g=c.getContext('2d'),r=random(41),{rect,line}=by(g,r),k=30,X=x=>W/2-(x+2.5)*k,Y=x=>H/2+x*k
+  g.fillStyle='#f0ebdc';g.fillRect(0,0,W,H);g.strokeStyle='#5d5a55';g.lineWidth=1.8;rect(X(4),Y(-2.3),13*k,4.6*k,1.4);g.strokeStyle='#f0ebdc';g.lineWidth=5;for(const x of [X(4),X(-9)])line(x,Y(-.65),x,Y(.65),0)
+  g.strokeStyle='#6b6761';g.lineWidth=1.5;for(const [kind,x,,z,a] of arrangement()){const [w,,d]=FURNITURE[kind].size;g.save();g.translate(X(z),Y(-x));g.rotate(Math.PI/2+a);rect(-w*k/2,-d*k/2,w*k,d*k,1);g.restore()}
+  return texture(c)
+}
+// The same thing as a file: put into a folder of its own under carriages/ it is a carriage
+export function carriageFile(){
+  const l=arrangement();if(!l.length)return false
+  const json='{\n  "title": "",\n  "text": "",\n  "length": 13,\n  "width": 4.6,\n  "height": 2.9,\n  "light": "late-afternoon",\n  "furniture": [\n'+l.map(q=>'    '+JSON.stringify(q)).join(',\n')+'\n  ]\n}\n'
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='carriage.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true
+}

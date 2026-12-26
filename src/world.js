@@ -1,6 +1,7 @@
 import {trauma} from './trauma.js'
 import {belongs} from './leftBehind.js'
-import {TEMPLATE,template} from './template.js'
+import {carriage} from './carriages.js'
+import {sidings} from './sidings.js'
 import {ballpit} from './ballpit.js'
 import {chute} from './chute.js'
 import {kidProps} from './kidProps.js'
@@ -21,7 +22,7 @@ import {sky} from '../sky.js'
 import {station,lampLayer} from './station.js'
 import {belongings} from './things.js'
 import {foyer} from './foyer.js'
-import {FOYER,WAKE,STORAGE,nextOpen} from './curation.js'
+import {FOYER,WAKE,STORAGE,WORKSHOP,EMPTY,nextOpen} from './curation.js'
 import {piece} from './download.js'
 import {fieldSlowly} from './patina.js'
 import {prepareInTurns,uploadInTurns} from './prepare.js'
@@ -59,17 +60,18 @@ function reflectionProbe(scene,p,renderer,at){
     for(const obj of hidden)obj.visible=true
   }
 }
-export async function buildWorld(id,bounce,mobile,renderer,samples=0){
-  if(id===WAKE){const {last}=await piece(()=>import('./last.js')),room=await last(renderer,{mobile,station:()=>buildWorld(0,bounce,mobile,renderer,samples)});await room.ready();return room}
+export async function buildWorld(id,bounce,mobile,renderer,samples=0,late=false){
+  if(id===WAKE){const {last}=await piece(()=>import('./last.js')),room=await last(renderer,{mobile,station:()=>buildWorld(0,bounce,mobile,renderer,samples,true)});await room.ready();return room}
   if(id===8){const {analog}=await piece(()=>import('./analog.js')),room=await analog(renderer,{mobile});belongs(room.scene,8);await room.ready();return room}
-  let p=id===9?await weirdRoomSlowly():planFor(id)
+  const car=carriage(id),own=car&&await piece(car.open)
+  let p=id===9?await weirdRoomSlowly():own?own.plan(id,car):planFor(id)
   const [gi]=p?await Promise.all([illumination(p,bounce),fieldSlowly()]):[null]
   const scene=new T.Scene()
   const steps=[]
   let doors,back,pit,gear,live,platform
   if(id===0){
     const [lamp,things]=await Promise.all([lampLayer(p),belongings(),developed(p)])
-    platform=station(scene,p,gi,lamp,{mobile,things});doors=platform.doors;gear=platform.gear;steps.push(platform);belongs(scene,0)
+    platform=station(scene,p,gi,lamp,{mobile,things});doors=platform.doors;gear=platform.gear;steps.push(platform);belongs(scene,0);sidings(scene,late)
   }else if(id===FOYER){
     platform=await foyer(scene,p,gi,{mobile,onward:nextOpen(id,1)});doors=platform.doors;back=platform.back;gear=platform.gear;steps.push(platform)
   }else if(!p){
@@ -113,7 +115,8 @@ export async function buildWorld(id,bounce,mobile,renderer,samples=0){
       gear=room.gear;steps.push(room)
     }
     if(id===STORAGE){const {lostProperty}=await piece(()=>import('./lostProperty.js')),room=lostProperty(scene,p);gear=room.gear;live=room.state;steps.push(room)}
-    if(id===TEMPLATE){const room=template(scene,p);gear=room.gear;steps.push(room)}
+    if(own){const room=own.furnish(scene,p,car);gear=room.gear;live=room.state;steps.push(room)}
+    if(id===WORKSHOP||id===EMPTY){const {furnish}=id===EMPTY?await piece(()=>import('./emptyCar.js')):await piece(()=>import('./workshop.js')),room=furnish(scene,p);gear=room.gear;live=room.state;steps.push(room)}
     if(id===8)steps.push(controlRoom(scene,p))
     if(id===1){
       const {bloomcore}=await piece(()=>import('./bloomcore.js'))

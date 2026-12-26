@@ -1,21 +1,21 @@
 import * as T from 'three'
-import {Plan} from './plan.js'
-import {nudges} from './nudge.js'
-// The smallest carriage there can be, to copy from. It is not on the line: ?study&room=20 leads into it.
+import {Plan} from '../../src/plan.js'
+import {nudges} from '../../src/nudge.js'
+// The smallest carriage there can be, to copy from. It is not coupled on: ?study&carriage=a-chair leads into it.
 // How to make one of your own out of it is told step by step in docs/new-carriage.md.
 //
 // What happened here: a chair stood by the window for years. Somebody has pulled it out and not put it back.
 // Everything else follows from that. The floor has gone pale in the sun, but not where the chair stood.
-export const TEMPLATE=20
 const PLACE=[1.55,-5.5],NOW=[-.55,-3.9],SEAT=.42
 
 // 1. The room, in metres. x to the right, y up, and the way out towards -z. The same numbers are drawn, walked into and baked.
-export function templatePlan(){
-  const p=new Plan(TEMPLATE,{
-    width:4.6,height:3.1,front:-9,back:4,doorHeight:2.4,doorWidth:1.38,
+// car: what carriage.json says
+export function plan(id,car){
+  const p=new Plan(id,{
+    width:car.width,height:car.height,front:4-car.length,back:4,doorHeight:2.4,doorWidth:1.38,
     camera:{eye:[-.2,1.55,3.2],target:[.1,1.2,-6],fov:58},eyeHeight:1.55,
     sun:[1,.86,-.18],sunRGB:[5.4,4.6,3.6],sky:[.95,1.15,1.5],fog:.010,scatter:.010,exposure:1.1,baseline:.02,
-    unbaked:true          // there is no light of its own yet. After `npm run bake 20` this line goes
+    unbaked:true          // there is no light of its own yet. After `npm run bake a-chair` this line goes
   })
   p.material('wall',0xb9b7a6,'plaster',.82);p.material('white',0xdedbd0,'paint',.5)
   p.material('floor',0x9a7f5e,'wood',.62);p.material('door',0x8f9688,'paint',.48);p.material('light',0xffffff,'plain',.5,0,[5,5.4,6])
@@ -30,7 +30,7 @@ export function templatePlan(){
 }
 
 // 2. What stands in it, and what it answers to.
-export function template(scene,p){
+export function furnish(scene,p){
   const wood=new T.MeshStandardMaterial({color:0x5d4128,roughness:.55}),chair=new T.Group(),bar=(w,h,d,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d).translate(x,y,z),wood);o.castShadow=o.receiveShadow=true;chair.add(o)}
   const h=SEAT/2-.02;bar(SEAT,.035,SEAT,0,.45,0);for(const x of [-h,h])for(const z of [-h,h])bar(.036,z>0?.94:.45,.036,x,z>0?.47:.225,z)
   for(const y of [.62,.78,.90])bar(SEAT-.04,.055,.018,0,y,h);chair.name='chair'

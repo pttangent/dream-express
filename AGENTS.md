@@ -7,7 +7,7 @@
 1. [docs/making.md](docs/making.md)：這班車怎麼做，為什麼這樣做
 2. [docs/narrative.md](docs/narrative.md)：每一節都守的十一條
 3. [docs/doors.md](docs/doors.md)：門和弱引導
-4. 要新增一節：[docs/new-carriage.md](docs/new-carriage.md)，照步驟做，範例是 `src/template.js`（`?study&room=20`）
+4. 要新增一節：[docs/new-carriage.md](docs/new-carriage.md)，一個資料夾就是一節，放進 `carriages/` 會自己接上；範例是 `carriages/_a-chair`（`?study&carriage=a-chair`）。要送回來的，讀 [CONTRIBUTING.md](CONTRIBUTING.md)
 5. `docs/<核的名字>/README.md` 是做法和踩過的坑，`design.md` 是理由和否決過的版本
 
 ## 找得到路

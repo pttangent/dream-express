@@ -8,10 +8,10 @@ import {controls,save} from './src/interface.js'
 import {pulse} from './src/haptics.js'
 import {audioEngine} from './src/audio.js'
 import {optics} from './optics.js'
-import {TEMPLATE} from './src/template.js'
+import {carriage} from './src/carriages.js'
 import {storage} from './src/maintenance.js'
 import route from './route.json'
-import {STORAGE,isOpen,nextOpen,place,FOYER,WAKE,STOPS} from './src/curation.js'
+import {DEPOT,isOpen,nextOpen,place,FOYER,WAKE,STOPS} from './src/curation.js'
 import {journey} from './src/journey.js'
 import {traffic} from './src/download.js'
 import {tape} from './src/tape.js'
@@ -156,24 +156,25 @@ function refuse(){
     ui.toast(atStampDoor()?near:'請在車廂盡頭的門左下方蓋章',3500)
   }
 }
+const behind=()=>world?.p.prev??journey.back(at)
 // One carriage on, or one back
 function go(way){
   if(way>0&&!trip&&shut())return
-  if(way<0&&!trip&&!free&&journey.back(at)==null)return
-  const n=way>0&&world.p.next||nextOpen(at,way)
+  if(way<0&&!trip&&!free&&behind()==null)return
+  const n=way>0?world.p.next??nextOpen(at,1):world.p.prev??nextOpen(at,-1)
   if(n!=null||trip)jump(n??at)
   // the end of the line: one gets off, and wakes up where it all began
-  else if(at===WAKE&&way>0)jump(0)
+  else if(at===WAKE&&way>0){try{localStorage.dreamHome='1'}catch{}jump(0)}
   else if(at===route.length)ui.ticket()
   else if(way>0)ui.toast('下一節策展中，敬請期待')
 }
 function jump(n,map=false){
   // asked twice: they would rather not wait for the train
   if(trip?.phase==='out')return void(trip.hurry??=trip.s??(performance.now()-trip.start)/1000)
-  if(!world||trip||n<0||n===at||!isOpen(n)&&n!==world.p.next)return
+  if(!world||trip||n<0||n===at||!isOpen(n)&&n!==world.p.next&&n!==world.p.prev)return
   rest=null;ui.panel.close();ui.quiet(true);enable(false)
   // The platform and the waiting car have their own ways of being left; see station.js and foyer.js
-  const rear=place(n)<place(at)&&at!==WAKE&&!!world.back,leave=map?null:world.gear?.leave,leaves=map||leave?[]:rear?world.back:world.doors
+  const rear=(n===world.p.prev||place(n)<place(at)&&n!==world.p.next&&!DEPOT.includes(at))&&at!==WAKE&&!!world.back,leave=map?null:world.gear?.leave,leaves=map||leave?[]:rear?world.back:world.doors
   traffic.begin(n,touch)
   trip={n,map,rear:rear&&!map,leave,leaves,phase:'out',start:performance.now(),cam:cam.clone(),near:rear?0:hinge.near,origX:leaves.map((d,k)=>rear||!hinge.base?d.position.x:hinge.base[k]+(k?1:-1)*.021*hinge.gap),goal:leaves.map((d,k)=>(rear||!hinge.base?d.position.x:hinge.base[k])+(k?1:-1)*slides())}
   audio[leave||map?'device':'trigger']('switch')
@@ -377,7 +378,7 @@ function through(_,dz){
 function isDoor(e){
   if(!world||trip)return 0
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
-  const way=[[1,world.doors],[-1,free||journey.back(at)!=null?world.back||[]:[]]].map(([n,d])=>[n,ray.intersectObjects(d,true)[0]]).filter(q=>q[1]).sort((a,b)=>a[1].distance-b[1].distance)[0]
+  const way=[[1,world.doors],[-1,free||behind()!=null?world.back||[]:[]]].map(([n,d])=>[n,ray.intersectObjects(d,true)[0]]).filter(q=>q[1]).sort((a,b)=>a[1].distance-b[1].distance)[0]
   if(!way)return 0
   const hit=way[1]
   if(world.gear?.before?.(ray,hit.distance))return 0
@@ -534,11 +535,11 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>keys.delete(e.code))
 if(query.has('capture'))document.body.classList.add('clean')
-const first=Number(query.get('room'))
+const first=query.has('carriage')?carriage(query.get('carriage'))?.number??0:Number(query.get('room'))
 let previous=performance.now()
 async function start(){
   // an address leads into a carriage only for whoever has got there on this ride
-  const known=[TEMPLATE,STORAGE].includes(first)&&query.has('study')||Number.isInteger(first)&&isOpen(first)&&(free||query.has('study')||query.has('capture')||journey.been(first))
+  const known=(DEPOT.includes(first)||!!carriage(first))&&query.has('study')||Number.isInteger(first)&&isOpen(first)&&(free||query.has('study')||query.has('capture')||journey.been(first))
   let destination=known?first:0
   destination=storage(query)??destination
   if(query.has('refresh')){

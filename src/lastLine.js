@@ -1,12 +1,15 @@
 // The train as the last carriage sees it: one line, in metres, with x = 0 at the door one boarded the last car by. Behind it lie
 // all the cars one came through, back to the first. He got on there in the morning and has been walking to the back ever since
+import {coupled} from './carriages.js'
 export const B=1.2,CELL=6.4                       // a pace; a car's pattern
 // between two cars, and the rooms from the last to the first: number, length
-const GANG=.9,ROOMS=[[10,7.7],[8,7.6],[9,7.6],[7,10.3],[6,7.2],[5,7.7],[4,7.7],[2,7.2],[3,8.24],[1,8.23]]
+const GANG=.9,ROOMS=[...coupled.map(c=>[c.number,c.length]).reverse(),[10,7.7],[8,7.6],[9,7.6],[7,10.3],[6,7.2],[5,7.7],[4,7.7],[2,7.2],[3,8.24],[1,8.23]]
 export const LAST=6.725,ASIDE=.70,SPOT=6.075,FIRST=-Math.ceil((1.33+ROOMS.reduce((n,[,l])=>n+l+GANG,0)+6.1)/CELL)*CELL   // where he stands at night, by the window in the second door, and how far aside; and the first door: whole patterns away
 export const BALL_SIDE=1.06 // at his right hand, nearer the door than he is
+// a carriage nobody has taken pictures of is one more length of corridor
+const seen=room=>{const c=coupled.find(c=>c.number===room);return !c||!!c.passage}
 export const PARTS=[]                             // {kind:1 between|2 room, room, a, b}: from a up to b
-{let x=-1.33;for(const [room,l] of ROOMS){PARTS.push({kind:1,a:x-GANG,b:x});x-=GANG;PARTS.push({kind:2,room,a:x-l,b:x});x-=l}PARTS.push({kind:1,a:FIRST+5.2,b:x})}
+{let x=-1.33;for(const [room,l] of ROOMS){PARTS.push({kind:1,a:x-GANG,b:x});x-=GANG;PARTS.push({kind:seen(room)?2:1,room,a:x-l,b:x});x-=l}PARTS.push({kind:1,a:FIRST+5.2,b:x})}
 export const partAt=x=>x>=-1.33||x<FIRST+5.2?null:PARTS.find(p=>x>=p.a&&x<p.b)
 export const middle=room=>{const p=PARTS.find(p=>p.room===room);return (p.a+p.b)/2}
 // his day: seat, pace, and the one place where he stops to look out, among the clouds: x, how long, how far aside

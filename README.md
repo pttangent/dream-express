@@ -168,6 +168,10 @@ npm run bake 4  # 重新烘焙某節車廂的間接光（需先編譯 bake.cpp�
 
 要放到自己的 GitHub Pages：在倉庫設定打開 Pages（來源選 GitHub Actions），再到 Actions 手動執行 `Deploy demo to GitHub Pages`。人次計數和回報只在作者自己的網站上有作用。
 
+## 一起做
+
+想加一間自己的房間，讀 [CONTRIBUTING](CONTRIBUTING.md)。
+
 ## 授權
 
 - **程式碼**：[MIT](LICENSE)
