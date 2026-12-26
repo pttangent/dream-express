@@ -52,7 +52,7 @@ export function stacks(scene,still){
   // stays, whichever way it fell
   const CARDS={z:GAMES[0].at[2],w:GAMES[0].w},cards=[],CW=.232,CH=CW*1.5;{const floor=.41+CH/2,arcs=[[1.90,.50,10],[floor,2.05,11],[floor,1.45,8],[floor,.85,5]];let z=CARDS.z-.12,n=0;arcs.forEach(([y0,v,steps],j)=>{const T1=j?2*v/9.8:(v+Math.sqrt(v*v+2*9.8*(y0-floor)))/9.8;for(let i=0;i<steps;i++){const u=i/steps,t=u*T1;cards.push({W:CW,H:CH,card:true,at:[HW-.30-.0035*n,y0+v*t-4.9*t*t,z],roll:Math.PI*(j+u*u*(3-2*u)),k:0,i:n++});z-=.0400-.0055*j}});const l=cards.at(-1);cards.push({...l,at:[l.at[0]-.004,floor,z],roll:4*Math.PI,k:0,i:n,rest:true});list.push(...cards)}
   // Three of a woman, one over the other before the left wall, for as long as all is purple. With the step across all of them go down at once
-  const photos=['reach','look','hand'].map((n,i)=>{const [,,w,h]=HERS.at[n],mm=.00146;return {n,photo:true,W:w*mm,H:h*mm,side:-1,at:[-HW+.20+.050*i,2.08-.17*i,3.06-.29*i],k:1,i,down:0}});list.push(...photos)
+  const photos=['reach','look','hand'].map((n,i)=>{const [,,w,h]=HERS.at[n],mm=.00122;return {n,photo:true,W:w*mm,H:h*mm,side:-1,at:[-HW+.20+.050*i,2.08-.17*i,3.06-.29*i],k:1,i,down:0}});list.push(...photos)
   const N=list.length,g=new T.BoxGeometry(1,1,1),rect=new Float32Array(N*4),top=new Float32Array(N),o=new T.Object3D()
   list.forEach((q,i)=>{const [x,y,w,h]=q.card?[0,0,72,108]:q.photo?HERS.at[q.n]:AT[q.n];rect.set([x,y,w,h],i*4);top[i]=q.photo?3:q.card?2:q.h?0:1});g.setAttribute('rect',new T.InstancedBufferAttribute(rect,4));g.setAttribute('top',new T.InstancedBufferAttribute(top,1))
   const m=new T.MeshStandardMaterial({color:'#8f92b4',roughness:.45});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nudge:page.nudge,eye:page.eye,desk:{value:desk.map},card:{value:desk.card},violets:{value:violets.map},hers:{value:hers.map},...head})
@@ -60,13 +60,11 @@ export function stacks(scene,still){
       if(nudge.y>0.){float k=nudge.y*(1.-smoothstep(1.5,8.,abs(vRoom.z-nudge.x)));mvPosition.xyz+=mat3(viewMatrix)*vec3(0.,nudge.w,nudge.z)*k*1.6;gl_Position=projectionMatrix*mvPosition;}`)
     s.fragmentShader='uniform sampler2D desk,card,hers;uniform vec3 eye;varying vec4 vRect;varying float vTop;varying vec3 vAt,vN,vRoom;\nfloat hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n'+HEAD.replaceAll('HIGHDESK',HIGH+'.').replaceAll('WIDEDESK',WIDE+'.')+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 shine=vec3(0.);{float d=distance(eye,vRoom);if(d<.95&&hh(floor(vAt.xy*vRect.zw/5.))>smoothstep(.45,.95,d))discard;}
-      if(vTop>2.5){vec3 c=vN.z>.5?texture2D(hers,(vRect.xy+vec2(vAt.x+.5,.5-vAt.y)*vRect.zw)/vec2(${HERS.size.map(v=>v+'.').join()})).rgb:vec3(.55);diffuseColor.rgb=c*.26;shine=c*vec3(.50,.49,.52);}
+      if(vTop>2.5){vec3 c=vN.z>.5?texture2D(hers,(vRect.xy+vec2(vAt.x+.5,.5-vAt.y)*vRect.zw)/vec2(${HERS.size.map(v=>v+'.').join()})).rgb:vec3(.08,.16,.62);diffuseColor.rgb=c*.22;shine=c*vec3(.55);}
       else if(vTop>1.5){vec2 q=abs(vAt.xy)*vec2(1.,1.5)-vec2(.5,.75)+.082;float r=length(max(q,0.))+min(max(q.x,q.y),0.)-.082;if(r>0.)discard;vec3 c=vN.z>.5?texture2D(card,vec2(vAt.x+.5,.5-vAt.y)).rgb:vec3(.8);c=mix(c,vec3(.10,.10,.22),.75*smoothstep(-.014-fwidth(r),-.008,r));diffuseColor.rgb=c*.30;shine=c*vec3(.52,.51,.62);}
       else if(vN.z>.5){vec2 p=vRect.xy+vec2(vAt.x+.5,.5-vAt.y)*vRect.zw,dx=dFdx(p)/vec2(${WIDE}.,${HIGH}.),dy=dFdy(p)/vec2(${WIDE}.,${HIGH}.),f=fract(p)-.5,w=max(fwidth(p),vec2(1e-4))*.5;p=floor(p)+.5+sign(f)*clamp((abs(f)-.5+w)/w,0.,1.)*.5;p=clamp(p,vRect.xy+.5,vRect.xy+vRect.zw-.5);
         vec3 c=headed(textureGrad(desk,p/vec2(${WIDE}.,${HIGH}.),dx,dy).rgb,p,dx,dy);vec2 px=vec2(vAt.x+.5,.5-vAt.y)*vRect.zw;if(vTop<.5&&px.y>2.&&px.y<19.&&px.x>2.&&px.x<vRect.z-18.)c=mix(vec3(.17,.17,.19),vec3(.52),smoothstep(.45,.9,min(c.r,min(c.g,c.b))));
-        float lit=mix(.60,1.,vTop);diffuseColor.rgb=c*.30*lit;shine=c*vec3(.52,.51,.62)*lit;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')
-      // the three of her keep their own colours, whatever the room is
-      .replace('#include <opaque_fragment>','vec3 own7=outgoingLight;\n#include <opaque_fragment>\n if(vTop>2.5)gl_FragColor.rgb=own7;')}
+        float lit=mix(.60,1.,vTop);diffuseColor.rgb=c*.30*lit;shine=c*vec3(.52,.51,.62)*lit;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')}
   const mesh=new T.InstancedMesh(g,m,N);mesh.name='堆疊的視窗';mesh.userData.loose=true;mesh.frustumCulled=false;mesh.castShadow=true;scene.add(mesh)
   // each drops a soft shadow on what lies behind it
   const sg=new T.PlaneGeometry(1,1),size=new Float32Array(N*2);sg.setAttribute('size',new T.InstancedBufferAttribute(size,2))

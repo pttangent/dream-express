@@ -3,7 +3,7 @@ import * as T from 'three'
 export const violets={map:null},hers={map:null}
 export async function openViolets(base){
   const load=async(file,magFilter)=>Object.assign(await new T.TextureLoader().loadAsync(base+'webcore/'+file),{colorSpace:T.SRGBColorSpace,flipY:false,minFilter:T.LinearMipmapLinearFilter,magFilter,anisotropy:8,needsUpdate:true});
-  [violets.map,hers.map]=await Promise.all([load('violets.png',T.NearestFilter),load('hers.png',T.LinearFilter)])
+  [violets.map,hers.map]=await Promise.all([load('violets.png',T.NearestFilter),load('hers.webp',T.LinearFilter)])
 }
 // What stands at the head of her page: violets, for as long as one is in the room with her; and then the two hands
 export const head={bloom:{value:1},torn:{value:9}}
