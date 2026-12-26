@@ -13,6 +13,8 @@ import {storage} from './src/maintenance.js'
 import route from './route.json'
 import {DEPOT,isOpen,nextOpen,place,FOYER,WAKE,STOPS} from './src/curation.js'
 import {journey} from './src/journey.js'
+import {diary} from './src/diary.js'
+import {brought} from './src/saveCode.js'
 import {traffic} from './src/download.js'
 import {tape} from './src/tape.js'
 import {down,inset} from './src/passage.js'
@@ -30,7 +32,7 @@ if(!muted&&window.AudioContext)audio.start()
 const unlockSound=()=>audio.unlock()?.catch(()=>{})
 for(const event of ['pointerdown','pointerup','keydown','touchend','gamepadconnected'])
   window.addEventListener(event,unlockSound,{capture:true,passive:true})
-const ui=controls({visit,again,skip},audio,go,{may:n=>free?isOpen(n)&&n!==at:!!world&&journey.may(n,at),held:()=>!free&&journey.held(at)})
+const ui=controls({visit,again,skip},audio,go,{may:n=>free?isOpen(n)&&n!==at:!!world&&journey.may(n,at),held:()=>!free&&journey.held(at),context:()=>world&&diary.context(cam,{shut:shut(),held:!!world.gear?.held,over:!!world.gear?.over,sitting:!!rest,free})})
 const loader=document.querySelector('#loader')
 if(language==='en'){
   loader.querySelector('span').textContent=t('夢遊列車')
@@ -109,6 +111,7 @@ function swap(target,returning=false){
   if(!free&&STOPS.includes(at)&&!journey.been(at))audio.latch('collect')
   journey.enter(at);const lock=world.gear?.lock
   if(lock){lock.sound=audio.latch;if(journey.unlocked(at)||returning||free&&at!==WAKE&&!lock.show)lock.skip?.();else if(journey.passed(at))lock.known?.()}
+  diary.enter(at,{known:!shut(),wait:trip?.since?(performance.now()-trip.since)/1000:trip?0:performance.now()/1000,how:trip?.how||(trip?.map?at?'map':'new':trip?.rear?'back':'on')})
   hinge={gap:shut()||!lock?0:1,near:0,shake:9,base:world.gear?.leave?null:world.doors.map(d=>d.position.x)}
   ui.arrive(at);ways()
   const url=new URL(location.href)
@@ -134,7 +137,7 @@ function ways(){
 // A door that gives stands open a finger's width, and opens for whoever comes up to it; one that does not, rattles.
 function hang(dt){
   const lock=world.gear?.lock
-  if((!lock||lock.open)&&!journey.unlocked(at)&&at!==WAKE){journey.unlock(at);ui.map()}
+  if((!lock||lock.open)&&!journey.unlocked(at)&&at!==WAKE){journey.unlock(at);diary.opened();ui.map()}
   ways()
   const {base}=hinge;if(!base||trip&&trip.phase!=='wake')return
   const to=lock&&!shut()?1:0;if(to&&!hinge.gap&&!hinge.rung){hinge.rung=true;audio.latch('open')}
@@ -149,6 +152,7 @@ function hang(dt){
 // a wide screen. Only an intentional interaction can press the stamp.
 const atStampDoor=()=>at===FOYER&&cam.position.z-world.p.front<1.25
 function refuse(){
+  diary.tried()
   if(world.gear.lock.tried?.()===true)return
   hinge.shake=0;audio.latch('locked')
   if(at===FOYER){
@@ -184,10 +188,10 @@ function visit(n){if(free||journey.may(n,at))jump(n,true)}
 // A new ride, from the platform; not out of the last carriage
 function again(){if(free||!journey.held(at))jump(0,true)}
 // Traumacore can be passed by, from the one before it or from inside
-function skip(n){if(at!==n&&nextOpen(at,1)!==n)return;const to=nextOpen(n,1);if(to==null)return;journey.unlock(at);journey.unlock(n);jump(to)}
+function skip(n){if(at!==n&&nextOpen(at,1)!==n)return;const to=nextOpen(n,1);if(to==null)return;journey.unlock(at);journey.unlock(n);jump(to);if(trip)trip.how='skip'}
 // In the dark: build where one is going, and wake up there. If that fails, wake up here.
 async function cross(a){
-  a.phase='dark';let next
+  a.phase='dark';a.since=performance.now();let next
   try{
     const rest=new Promise(done=>setTimeout(done,a.leave&&!reduced?1100:380))
     // what was seen through the door already is what one steps out into
@@ -396,8 +400,9 @@ function touchAt(e){
     if(atStampDoor())return answer(world.gear.stamp())
     return refuse()
   }
-  if(!world.gear)return void(world.interact?.(ray)&&audio.ball())
-  answer(world.gear.hit(ray))
+  if(!world.gear){if(world.interact?.(ray)){diary.touched('ball');audio.ball()}else diary.missed();return}
+  const got=world.gear.hit(ray);if(got)diary.touched(got.tone||got.notice);else diary.missed()
+  answer(got)
 }
 function answer(device){
   if(!device)return
@@ -442,7 +447,7 @@ const hand=input({canvas,ui,
   press(e){hurry();if(trip||!world)return;if(rest)rest.free=true;e.play=playing(e);if(!e.play&&e.button===0)touchAt(e)},
   drag(e){if(!e.play)return false;e.play.move(e);return true},
   lift(e){e.play?.up(e)},
-  reveal(){if(world&&!trip&&!ui.panel.open){lights.start(world);if(hand.mode!=='touch')ui.controls(true)}},
+  reveal(){if(world&&!trip&&!ui.panel.open){diary.hint();lights.start(world);if(hand.mode!=='touch')ui.controls(true)}},
   travel:j=>ui.travel(j),
   leaveGame(){
     const play=world?.gear?.play
@@ -525,6 +530,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code);if(e.repeat)return
   if(e.code==='KeyH')document.body.classList.toggle('clean')
   if(e.code==='KeyI')ui.info()
+  if(e.code==='KeyR'){e.preventDefault();ui.report()}
   if(e.code==='KeyP')saveNext=true
   if(e.code==='KeyG'){
     bounce.value=1-bounce.value
@@ -552,8 +558,11 @@ async function start(){
   }
   const initial=await buildWorld(destination,bounce,touch,renderer,samples)
   swap(initial)
+  if(brought!==null)ui.toast(brought?'存檔已帶過來':'存檔碼不對，請再檢查一次',5000)
   if(['pttangent.github.io','drmexp.aifree.win','drmcotrain.aifree.win'].includes(location.hostname)){
-    void showVisits('https://drmexp.aifree.win/visits',query.has('study')||query.has('capture')||free||navigator.webdriver)
+    const trial=query.has('study')||query.has('capture')||free||navigator.webdriver
+    void showVisits('https://drmexp.aifree.win/visits',trial)
+    if(!trial)diary.open(true)
   }
   // The first thing one sees is the train coming to a stand.
   if(!query.has('capture')&&!query.has('study')||query.has('wake')){world.gear?.arrive?.();enable(false);wake()}
@@ -565,7 +574,7 @@ async function start(){
     }
   }
   if(query.has('to'))cam.lookAt(...query.get('to').split(',').map(Number))
-  if(query.has('study'))window.study={time:query.has('time')?Number(query.get('time')):null,get camera(){return cam},get player(){return cam},get current(){return world},renderer,samples,get moving(){return !!trip},get eyes(){return eyes},get phase(){return trip?.phase},get shut(){return shut()},journey,jump,go}
+  if(query.has('study'))window.study={time:query.has('time')?Number(query.get('time')):null,get camera(){return cam},get player(){return cam},get current(){return world},renderer,samples,get moving(){return !!trip},get eyes(){return eyes},get phase(){return trip?.phase},get shut(){return shut()},journey,diary,ui,jump,go}
   let frames=0
   renderer.setAnimationLoop(ms=>{
     renderer.info.reset()
@@ -575,7 +584,7 @@ async function start(){
     const blur=transit(ms)
     regard(dt)
     if(!trip&&!ui.panel.open&&!hand.choosing){walk(dt);if(world.gear?.tilt?.(cam,dt))drag=null}
-    world.tick(clock,cam,!!trip);hang(dt);audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
+    world.tick(clock,cam,!!trip);hang(dt);ui.stuck(diary.tick(dt,cam,{on:!trip&&!ui.panel.open&&!world.gear?.play?.on,shut:shut(),p:world.p})&&!rest&&!query.has('capture'));audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
     if(!trip&&world.gear?.out?.())go(1)
     draw(world,cam,dt,blur,clock,Number(query.get('ev')||0),eyes)
     if(seam)join(seam)

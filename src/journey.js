@@ -1,3 +1,4 @@
+import './saveCode.js'
 import {STOPS,WAKE,FOYER,isOpen,nextOpen} from './curation.js'
 // What this browser remembers. The train goes one way: a carriage is entered on foot, by the door of the one before it, and
 // most doors want a small thing done first. Where one has once been one can go again, by the map, from anywhere and also from

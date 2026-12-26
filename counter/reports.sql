@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS reports (
   language TEXT NOT NULL,
   controls TEXT NOT NULL,
   message TEXT NOT NULL,
-  site TEXT NOT NULL
+  site TEXT NOT NULL,
+  context TEXT
 );
 CREATE INDEX IF NOT EXISTS reports_time ON reports(created_at);

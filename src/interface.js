@@ -8,9 +8,12 @@ import {notices} from './notices.js'
 import {picture} from './qr.js'
 import {carriage} from './carriages.js'
 import {hands,keep} from './input.js'
+import {write,brief,understand,merge,address} from './saveCode.js'
+import {diary} from './diary.js'
 const $=selector=>document.querySelector(selector)
 const num=n=>String(n).padStart(2,'0')
 const total=route.length
+const clock=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+num(m):m)+':'+num(s%60)}
 // what is not one of the ten: a carriage says itself what it is called
 const OTHER={13:['失物招領處','Lost property','有些東西，過了很久，才有人回來拿。'],14:['工場','Workshop','有些東西做到一半。'],15:['待接車廂','Not coupled yet','窗邊有太陽。']}
 const other=id=>{const c=carriage(id);return c?[c.title||'　','Carriage',c.text||'']:OTHER[id]}
@@ -62,7 +65,7 @@ function ticketDownload(){
   g.restore()
   save(canvas.toDataURL('image/png'),t('夢遊列車')+'・'+t('夢醒票根')+'.png')
 }
-export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
+export function controls({visit,again,skip},sound,go,{may,held=()=>false,context}){
   const panel=$('#panel'),inside=$('#panel section')
   let id=0,toastTimer,refresh,currentToast
   const languageBar=$('#languages')
@@ -165,7 +168,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
   // how to get about, for what one has in hand, and what of it can be set
   const table=l=>'<dl>'+l.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>'
   function guide(){
-    const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
+    const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['R','回報問題'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
     const pad=table([['左搖桿','走路，按下走快一點'],['右搖桿','環視'],['A','點、拿起'],['B','放下、返回'],['Y','亮起可以碰的東西'],['X','空間音效'],['View','開關聲音'],['LB','解說牌'],['RB','全螢幕'],['十字鍵','選車廂，A 前往，B 返回'],['Start','沿途印章']])
     const touch=table([['左下搖桿','走路'],['拖曳','環視，也可以點右上角改用轉動手機'],['點一下','點、拿起'],['右側光點','亮起可以碰的東西'],['耳機圖示','空間音效'],['票根','開關聲音']])
     return (by==='pad'?pad:by==='touch'?touch:mouse)+'<div class="set">'+(by==='mouse'?'<label for="setLock">滑鼠鎖定在畫面中</label><input id="setLock" type="checkbox"'+(hands.lock?' checked':'')+'>':'')+'<label for="setSpeed">環視快慢</label><input id="setSpeed" type="range" min=".4" max="2.2" step=".1" value="'+hands.speed+'">'+(by==='touch'?'':'<label for="setUp">上下相反</label><input id="setUp" type="checkbox"'+(hands.upside?' checked':'')+'>')+'</div>'
@@ -204,13 +207,15 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
   }
   let draft
   function report(){
-    if(!draft||draft.room!==id)draft={room:id,controls:document.body.dataset.input||'mouse',message:'',status:''}
+    if(!draft||draft.room!==id)draft={room:id,controls:document.body.dataset.input||'mouse',message:'',status:'',context:context?.()}
+    // written down at the moment it is asked for, not when it is sent
+    else if((!panel.open||refresh!==report)&&!draft.pending&&!draft.request)draft.context=context?.()
     const d=draft
     refresh=report
     content('<small id="reportRoom"></small><h2>報告問題</h2><form id="bugForm">'+
       '<label for="bugText">發生了什麼？請寫下當時的操作。</label>'+
       '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
-      '<p class="note" id="reportPrivacy">回報會附上目前關卡、語言與操作方式。請勿填寫個人資料。</p>'+
+      '<p class="note" id="reportPrivacy">會附上你現在的位置、視線方向、最近的操作和瀏覽器型號，幫助找到問題。請勿填寫個人資料。</p>'+
       '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">返回票根</button>'+
       '<button type="submit" id="reportSend">送出回報</button></div></form>')
     $('#reportRoom').textContent=$('h1').textContent
@@ -226,7 +231,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
       if(d.pending||d.sent||!d.message.trim())return
       d.pending=true;d.status='正在送出…';report()
       try{
-        d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim()}
+        d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim(),context:d.context}
         const res=await fetch('https://drmexp.aifree.win/report',{method:'POST',credentials:'omit',
           headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(d.request),signal:AbortSignal.timeout(15000)})
         if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
@@ -240,6 +245,29 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
     if(d.sent||d.pending)back.focus({preventScroll:true})
     else field.focus({preventScroll:true})
   }
+  // What this browser has kept of all the rides, and the same in a few signs, to go on with it somewhere else
+  function record(){
+    refresh=record
+    const code=brief(),link=address(write()),{me}=diary,secs=STOPS.reduce((s,n)=>s+(me.rooms[n]||0),0)+(me.rooms[FOYER]||0)+(me.rooms[WAKE]||0)+(me.extra||0)
+    const rows=[[FOYER,'等待室'],...STOPS.map(n=>[n,route[n-1][1]]),[WAKE,'夢醒']].filter(([n])=>me.rooms[n]>=1)
+    content('<small>Dream Express</small><h2>遊玩記錄</h2><dl class="log"><dt>在車上的時間</dt><dd>'+clock(secs)+'</dd><dt>上車次數</dt><dd>'+(me.rides||0)+'</dd><dt>到達終點</dt><dd>'+(me.ends||0)+'</dd></dl>'+
+      (rows.length?'<dl class="log rooms">'+rows.map(([n,name])=>'<dt>'+name+'</dt><dd>'+clock(me.rooms[n])+'</dd>').join('')+'</dl>':'')+
+      '<hr><h3>存檔碼</h3><p>記錄只存在這個瀏覽器裡。在另一台裝置輸入這六個數字，就能接著走。不需要帳號。</p>'+
+      '<div id="carry"><canvas id="saveQr" width="0" height="0"></canvas><div><output id="saveCode">'+code.slice(0,3)+' '+code.slice(3)+'</output><button id="copyCode">複製存檔碼</button><button id="copyLink">複製連結</button></div></div>'+
+      '<form id="loadForm"><label for="loadCode">輸入存檔碼</label><input id="loadCode" autocomplete="off" inputmode="numeric" spellcheck="false" maxlength="200" placeholder="000 000"><button>讀取</button></form><p class="note">六位數帶走進度和總時間；掃描或用連結，連每一節的時間也會帶走。讀取時會和這裡的記錄合併，不會蓋掉。</p><output id="saveSaid" aria-live="polite"></output>'+
+      '<hr><label class="share"><input type="checkbox" id="share"'+(diary.sharing?' checked':'')+'><span>匿名分享遊玩數據，幫助改進</span></label><p class="note">只有每節停留多久、門試了幾次、碰過什麼、從哪一節離開。沒有名字、帳號，也不記 IP。</p><button id="recordBack">返回票根</button>')
+    const said=s=>$('#saveSaid').textContent=t(s)
+    const copy=(what,ok)=>async()=>{try{await navigator.clipboard.writeText(what);said(ok)}catch{const r=document.createRange();r.selectNodeContents($('#saveCode'));getSelection().removeAllRanges();getSelection().addRange(r);said('請長按選取後複製')}}
+    $('#copyCode').onclick=copy(code,'已複製存檔碼');$('#copyLink').onclick=copy(link,'已複製連結')
+    $('#recordBack').onclick=()=>{ticket();$('#rides').focus()}
+    $('#share').onchange=e=>{diary.sharing=e.target.checked}
+    $('#loadForm').onsubmit=e=>{e.preventDefault();const m=understand($('#loadCode').value);if(!m)return said('存檔碼不對，請再檢查一次');try{merge(m)}catch{return said('這個瀏覽器不讓網頁存東西')}location.hash='#s='+write()}
+    import('qrcode-generator').then(({default:make})=>{const c=$('#saveQr');if(!c)return;const q=make(0,'M');q.addData(link);q.make();const n=q.getModuleCount(),k=8;c.width=c.height=(n+8)*k;const g=c.getContext('2d');g.fillStyle='#fbf8ee';g.fillRect(0,0,c.width,c.width);g.fillStyle='#1f2a30';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*k,(y+4)*k,k,k)}).catch(()=>{})
+  }
+  // faint, and only when somebody has stood about for a while or a door will not give
+  let was=false
+  const stuck=on=>{if(on!==was){was=on;$('#stuck').classList.toggle('show',on)}}
+  $('#stuck').onclick=()=>document.body.dataset.input==='pad'?ticket():report()
   function ticket(){
     refresh=ticket
     const complete=visited.size===total
@@ -248,11 +276,12 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
       <kbd class="by-mouse" aria-hidden="true">${key}</kbd><kbd class="by-pad" aria-hidden="true">${pad}</kbd>
       <span>${label}</span></label>`
     const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','View')+
-      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><button id="report">報告問題</button>'+
+      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><button id="report">報告問題</button><button id="rides">遊玩記錄與存檔碼</button>'+
       '<div class="ticket-help"><span class="by-pad">左搖桿／十字鍵 選擇　<kbd>A</kbd> 確定　<kbd>B</kbd> 返回</span><output id="switchResult" aria-live="polite"></output></div>'
     content('<small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':language==='en'?(total-visited.size)+' / '+total+' stops remaining':language==='ja'?'残り '+(total-visited.size)+' 駅':'還有 '+(total-visited.size)+' 節未抵達。')+'</p>'+switches+'<div id="ledger">'+STOPS.map((n,j)=>'<button class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<hr>'+told(stories.at(-1).text)+'<button id="save">下載票根　↓</button>':''))
     if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
     $('#report').onclick=()=>{if(draft?.sent)draft=null;report()}
+    $('#rides').onclick=record
     $('#soundEnabled').onchange=noise
     $('#spatial').onchange=spatial
     $('#screen').onchange=full
@@ -335,5 +364,5 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
   $('#fullscreen').onclick=full
   // which of the two buttons lead anywhere just now
   const ways=(back,on)=>{$('#previous').hidden=!back;$('#go').hidden=!on}
-  return{arrive,map,ways,ticket,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
+  return{arrive,map,ways,ticket,report,record,stuck,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
 }
