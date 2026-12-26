@@ -438,6 +438,7 @@ export function audioEngine(pulse=()=>{},{spatial=true,reduced=false}={}){
     }
     if(id===5&&boy(bus,name,level,at))return
     if(id===6){
+      if(name==='tug')burst(bus,[[0,620,300,1.3,.070,.16,.05],[.10,1500,700,1.8,.034,.10,.03]])
       if(name==='piece')burst(bus,[[0,1800,3800,.85,.055,.14,.032],[.055,850,470,1,.067,.08,.004]])
       if(name==='fit'||name==='whole'){
         burst(bus,[[0,1500,800,.9,.064,.065,.004],[.012,390,170,1,.16,.11,.003]])

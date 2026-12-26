@@ -63,7 +63,7 @@ export async function bedroom(scene,p,gi){
   }
   tick.attach=async(renderer,mobile)=>{
     disposeContact=await detailLighting(scene,p)
-    boy.attach(renderer)
+    boy.attach(renderer);await boy.ready()
     sun=movingSun(scene,p,renderer,mobile);boy.flight.bind(sun.axis)
   }
   tick.gear=gear;tick.live=boy.live;tick.sky=(...a)=>boy.sky(...a)

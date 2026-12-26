@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {objects} from './objects.js'
 import {random} from './plan.js'
+import {breath} from './turns.js'
 import {wood,field} from './treeline.js'
 import {columbia,orbiterAlone} from './bedroomOrbiter.js'
 
@@ -119,5 +120,15 @@ export function tapes(renderer){
     renderer.setRenderTarget(raw);renderer.render(r.film.scene,r.film.cam);u.t.value=r.at;u.cut.value=e.cut;u.end.value=e.end;u.wind.value=Math.min(1,r.wind*4);renderer.setRenderTarget(r.out);renderer.render(stage,flat)
     renderer.setRenderTarget(old);renderer.shadowMap.enabled=shadow
   }
-  return {show,reels,launch:reels.launch.out.texture,landing:reels.landing.out.texture,dispose(){raw.dispose();for(const r of Object.values(reels)){r.out.dispose();r.film?.dispose()}quad.material.dispose()}}
+  // Both are whole scenes. Made when somebody first looks, they stop the room for a second or more; so that is done
+  // before one comes in, a piece at a time
+  async function ready(turn=breath){
+    for(const r of Object.values(reels)){
+      await turn();r.film??=r.make();await turn()
+      const old=renderer.getRenderTarget(),shadow=renderer.shadowMap.enabled,bind=()=>{renderer.shadowMap.enabled=false;renderer.setRenderTarget(raw)},back=()=>{renderer.shadowMap.enabled=shadow;renderer.setRenderTarget(old)}
+      bind();const made=renderer.compileAsync(r.film.scene,r.film.cam);back();await Promise.race([made,new Promise(done=>setTimeout(done,6000))]);await turn()
+      r.film.frame(r.at);bind();renderer.render(r.film.scene,r.film.cam);renderer.setRenderTarget(r.out);renderer.render(stage,flat);back()
+    }
+  }
+  return {show,ready,reels,launch:reels.launch.out.texture,landing:reels.landing.out.texture,dispose(){raw.dispose();for(const r of Object.values(reels)){r.out.dispose();r.film?.dispose()}quad.material.dispose()}}
 }

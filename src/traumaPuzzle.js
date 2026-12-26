@@ -55,8 +55,12 @@ export async function jigsaw(scene,picture){
     const m=new T.Mesh(g,[face,back]);m.scale.setScalar(size);m.receiveShadow=true;m.name='jigsaw piece';return m
   }
   const loose=LEFT.map((s,k)=>{
-    const m=piece(k);m.position.set(s[0],s[1]+.0004,s[2]);m.rotation.set(-Math.PI/2,0,s[3]+.4);m.userData={k,home:m.position.clone(),q:m.quaternion.clone()};scene.add(m);return m
+    const m=piece(k);m.position.set(s[0],s[1]+.0004,s[2]);m.rotation.set(-Math.PI/2,0,s[3]+.4);if(s[4])m.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...s[4])));m.userData={k,home:m.position.clone(),q:m.quaternion.clone(),stuck:k===0?2:0};scene.add(m);return m
   })
+  // One lies in glue that has not set. It gives a little and is drawn back, twice, and comes away the third time
+  const held=loose[0],threads=Array.from({length:7},(_,i)=>{const a=i*2.4,q=.006+.0016*i,o=new T.Mesh(new T.CylinderGeometry(1,1,1,7).translate(0,.5,0),new T.MeshStandardMaterial({color:0xf8f4ee,roughness:.16}));o.position.set(held.userData.home.x+q*Math.cos(a),held.userData.home.y-.0008,held.userData.home.z+q*Math.sin(a));o.visible=false;o.name='thread of glue';o.receiveShadow=true;scene.add(o);return o})
+  const axis=new T.Vector3(1,0,.35).normalize(),lean=new T.Quaternion();let tug=null
+  function pull(h,thin){threads.forEach((o,i)=>{const w=.0021*(1-thin)*(1-.09*i);o.visible=h>.0008&&w>.00012;o.scale.set(w,h*(1-.05*(i%3)),w)})}
   const target=k=>{const [c,w]=holes[k],a=((c+.5)/COLS-.5)*W,b=(.5-(w+.5)/ROWS)*H,v=new T.Vector3(a,b,0).applyEuler(board.rotation);return v.add(board.position)}
   let moving=[],now=0,hovered=null
   const sphere=new T.Sphere()
@@ -69,11 +73,14 @@ export async function jigsaw(scene,picture){
         const d=p.distanceTo(ray.ray.origin);if(d<dist){dist=d;best=m}
       }
       if(hover||!best)return best?{tone:'piece'}:null
-      best.userData.from=now;best.userData.to=target(best.userData.k);moving.push(best)
+      if(best.userData.stuck>0){if(!tug){best.userData.stuck--;tug={from:now,far:best.userData.stuck?.012:.021}}return {tone:'tug'}}
+      best.userData.from=now;if(best===held)tug=null;best.userData.to=target(best.userData.k);moving.push(best)
       return {tone:'piece'}
     },
     tick(t){
       now=t
+      if(tug){const u=(t-tug.from)/.72,h=u>=1?0:tug.far*Math.sin(Math.min(1,u/.55)*Math.PI/2)*(u<.55?1:Math.max(0,Math.cos((u-.55)/.45*Math.PI/2)));held.position.copy(held.userData.home);held.position.y+=h;held.quaternion.copy(held.userData.q).premultiply(lean.setFromAxisAngle(axis,h*16));pull(h,h/.034);if(u>=1)tug=null}
+      else if(held.userData.from!==undefined){const u=Math.min(1,(t-held.userData.from)/.5);pull(held.visible?Math.min(.055,Math.max(0,held.position.y-held.userData.home.y)):0,u)}
       if(!moving.length)return
       moving=moving.filter(m=>{
         const {from,to,home,q,k}=m.userData,u=Math.min(1,(t-from)/1.5),e=u*u*(3-2*u)
@@ -84,7 +91,7 @@ export async function jigsaw(scene,picture){
       })
     },
     get found(){return found.size},get whole(){return found.size===holes.length},loose,board,
-    skip(){holes.forEach((_,k)=>{found.add(k);loose[k].visible=false});moving=[];paint();map.needsUpdate=true},
+    skip(){holes.forEach((_,k)=>{found.add(k);loose[k].visible=false});moving=[];pull(0,1);paint();map.needsUpdate=true},
     dispose(){map.dispose()}
   }
 }

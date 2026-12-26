@@ -11,11 +11,12 @@ export const FRAG=`varying vec3 wAt,wN;uniform vec3 uMid,uWay,uTint;uniform floa
 const LONG=1.25
 // which rooms have such things, for whoever asks to be shown them (reveal.js)
 export const watched=new WeakMap()
-export function nudges(scene,{tint=[1,.94,.80],amp=1}={}){
+export function nudges(scene,{tint=[1,.94,.80],amp=1,pace=1}={}){
   const items=[],box=new T.Box3(),mid=new T.Vector3(),size=new T.Vector3(),look=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3()
   let was=null,since=0,quiet=4,urge=-99,on=null
   const u={uMid:{value:new T.Vector3()},uWay:{value:new T.Vector3(1,0,0)},uTint:{value:new T.Vector3(...tint)},uAt:{value:-9},uReach:{value:1},uAmp:{value:0},uOnly:{value:0}}
   const material=new T.ShaderMaterial({name:'Glint',uniforms:u,vertexShader:VERT,fragmentShader:FRAG,transparent:true,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
+  // pace: how much sooner than elsewhere it comes round again
   // what: a mesh or a group. near: from how far. door: it belongs to the way out. soft: how strongly, next to the others
   function add(what,{near=3.4,door=false,soft=1,when=()=>true,repeat=0}={}){
     const films=[];what.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.userData.film)films.push(o)})
@@ -27,7 +28,7 @@ export function nudges(scene,{tint=[1,.94,.80],amp=1}={}){
     stop();box.setFromObject(q.what);box.getCenter(u.uMid.value);u.uReach.value=Math.max(.02,box.getSize(size).length()*.5)
     cam.matrixWorld.extractBasis(side,up,look);u.uWay.value.copy(side).multiplyScalar(.82).addScaledVector(up,.57).normalize()
     u.uAmp.value=amp*q.soft*strong;u.uAt.value=-1.6;for(const f of q.skins)f.visible=true
-    on=q;since=0;q.next=was+(q.repeat||5.5)
+    on=q;since=0;q.next=was+(q.repeat||5.5/pace)
   }
   function tick(t,cam,transit){
     const dt=was===null?0:Math.min(.1,Math.max(0,t-was));was=t;if(!dt||transit)return
@@ -53,7 +54,7 @@ export function nudges(scene,{tint=[1,.94,.80],amp=1}={}){
       if(q.seen>.42&&t>q.next){flash(q,cam,1);return}
       if(d<q.near*(more?2.4:1.6)&&c>.58&&t>q.next){const w=d*(q.door?.7:1)*(1.6-c);if(w<least){least=w;best=q}}
     }
-    if(best&&t>quiet){quiet=t+(asked&&best.door?3.6:8.5);flash(best,cam,asked&&best.door?1.15:.72)}
+    if(best&&t>quiet){quiet=t+(asked&&best.door?3.6:8.5)/pace;flash(best,cam,asked&&best.door?1.15:.72)}
   }
   tick.add=add;tick.urge=()=>{urge=was??0;quiet=(was??0)+.9;for(const q of items)if(q.door)q.next=0}
   tick.items=items;tick.dispose=()=>material.dispose();watched.set(scene,[...watched.get(scene)||[],tick])

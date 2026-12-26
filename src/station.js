@@ -134,9 +134,21 @@ export function station(scene,p,gi,lamp,{mobile=false,things}={}){
   for(const y of [.36,.68,1.0]){pipes.push(rod(.021,[ends[0],y,FENCE.z],[ends[1],y,FENCE.z]));for(const x of ends)pipes.push(rod(.021,[x,y,-1.35],[x,y,FENCE.z]))}
   add(posts,concrete,'fence posts');add(pipes,dark,'fence rails')
 
+  // What carries the track and the poles: a viaduct. A kerb holds the stones in on either side, and under every pole
+  // a crosshead reaches out from the deck, on a pier that goes down into the clouds.
+  const SPAN=21.5,FIRST=-77.5,MAST=AXIS-3.05
+  {
+    const top=RAIL-.06,low=RAIL-1.3,near=EDGE+.05,far=FAR-.6,deck=[box(-90,50,low,top,far-.26,far,.03),box(-90,WEST-.02,low,top,near,near+.26,.03),box(EAST+.02,50,low,top,near,near+.26,.03),box(-90,50,low+.02,RAIL-.45,far-.02,near+.02)]
+    for(let i=0;i<7;i++){
+      const x=FIRST+i*SPAN
+      deck.push(box(x-.62,x+.62,low-.35,top-.05,MAST-.48,far-.2,.04),box(x-.62,x+.62,low-.9,low+.05,MAST-.48,near+.2,.04),new T.CylinderGeometry(.30,.34,.16,20).translate(x,top+.02,MAST),new T.CylinderGeometry(.95,1.25,60,24).translate(x,low-30.8,AXIS))
+    }
+    add(deck,concrete,'viaduct')
+  }
+
   // Poles and wires. The train takes its power from the lowest of them.
   {
-    const poles=[],arms=[],wires=[],clay=[],span=21.5,first=-77.5,Y=y=>RAIL+y,z=AXIS-3.05,line=(q,r)=>wires.push(new T.TubeGeometry(new T.CatmullRomCurve3(q.map(v=>new T.Vector3(...v))),q.length*2,r,5))
+    const poles=[],arms=[],wires=[],clay=[],span=SPAN,first=FIRST,Y=y=>RAIL+y,z=MAST,line=(q,r)=>wires.push(new T.TubeGeometry(new T.CatmullRomCurve3(q.map(v=>new T.Vector3(...v))),q.length*2,r,5))
     const bell=(x,y,z,flip)=>{const g=new T.LatheGeometry([[.02,0],[.06,.03],[.035,.06],[.06,.09],[.035,.12],[.06,.15],[.02,.19]].map(v=>new T.Vector2(...v)),14);return (flip?g.rotateX(Math.PI/2):g).translate(x,y,z)}
     for(let i=0;i<7;i++){
       const x=first+i*span

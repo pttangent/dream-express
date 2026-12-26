@@ -51,10 +51,14 @@ export const LOOSE=seats.filter(s=>!s.gone).map(s=>{
   return s.i%3===1?[s.x+u*.14,seatTop(u*.14,v*.08)+.0012,s.z+.42+v*.08,t]:[s.x+(u<0?-1:1)*(.14+Math.abs(u)*.16),.7135,s.z+.160,t]
 })
 LOOSE.push([.60,.0012,BACK-11.5*PITCH,die()*6.283],[-.98,.0012,-8.55,die()*6.283],[-1.83,.8137,CORNER_Z+.235,die()*6.283])
-// The five that are gone from the picture lie where one looks anyway, coming in from the platform end: by the flowers, on the step
-// under the blackboard beside the basket with the ball, on number twelve beside the locked door, on her own table in the far corner;
-// and one next to the jigsaw itself, so that whoever stops at it finds out what the holes are for. Nothing else goes on these spots.
-export const LEFT=[[.400,.7135,.722,3.1],[-1.415,.8150,-10.572,.5],LOOSE[6],[-1.600,.1215,-1.850,.9],[-1.355,.7356,-7.632,2.2]]
+// The five that are gone from the picture lie where one looks anyway, coming in from the platform end, and each on something it stands
+// out from: stuck in the glue on the chair, on the ball in the basket by the blackboard, on the white of a notebook beside the locked
+// door, on the lace on her own table in the far corner; and one next to the jigsaw itself, on the open book, so that whoever stops at it
+// finds out what the holes are for. Nothing else goes on these spots. x, height, z, turn, and which way is up where that is not up.
+export const BALL=[-1.80,.4905,-1.985,.119]
+const onBall=(x,y,z,t)=>{const l=Math.hypot(x,y,z),n=[x/l,y/l,z/l];return [...n.map((v,i)=>BALL[i]+v*(BALL[3]+.0012)),t,n]}
+export const LEFT=[[0,0,0,.4],[-1.415,.8150,-10.572,.5],[-.328,.7402,-2.262,.9],onBall(.62,.70,.30,.5),[-1.46,.7536,-7.765,2.2]]
+{const s=seats[HER],c=Math.cos(.38),q=Math.sin(.38),[a,b]=[.012,-.004];LEFT[0]=[s.x-.10+a*c+b*q,.4412,s.z+.52-a*q+b*c,.4]}
 export const TV={x:1.02,z:-1.12,w:.66,h:.50,d:.46}
 TV.y=ceiling(TV.z)-.11-TV.h/2
 

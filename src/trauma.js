@@ -16,7 +16,7 @@ export async function trauma(scene,p,mobile,bounce){
   const tv=television(scene),game=await jigsaw(scene,puzzle)
   let lift=EYE,previous=null
   const acoustics={pressure:0,tv:0}
-  const nudge=nudges(scene,{amp:.55}),asks=game.loose.map(m=>[m,nudge.add(m,{near:3.6,door:true,soft:1.0})]),table=nudge.add(game.board,{near:3.2,door:true,soft:.14,when:()=>!game.whole})
+  const nudge=nudges(scene,{amp:.55,pace:3.2}),asks=game.loose.map(m=>[m,nudge.add(m,{near:4.6,door:true,soft:2.2})]),table=nudge.add(game.board,{near:3.2,door:true,soft:.14,when:()=>!game.whole})
   const step=(time,cam,transit)=>{
     room.tick(time);tv.tick(time,cam);game.tick(time)
     const last=previous
