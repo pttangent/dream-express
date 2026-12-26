@@ -1,5 +1,5 @@
 import {report} from './report.js'
-const sites=['https://pttangent.github.io','https://drmcotrain.aifree.win']
+const sites=['https://pttangent.github.io','https://drmexp.aifree.win','https://drmcotrain.aifree.win']
 export default {
   async fetch(request,{DB}){
     const url=new URL(request.url)

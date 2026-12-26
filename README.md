@@ -2,7 +2,7 @@
 
 一列可以步行參觀的夢核（Dreamcore）展覽列車。從月臺上車，每一節車廂是一種網路美學「核」的沉浸式場景，以 three.js 在瀏覽器即時渲染，搭配預先烘焙的間接光。
 
-**線上 Demo：** https://drmcotrain.aifree.win/
+**線上 Demo：** https://drmexp.aifree.win/
 
 怎麼用空間和物件說故事，寫在[敘事原則](docs/narrative.md)。想知道怎麼想的，讀[這班車是怎麼做出來的](docs/making.md)；想自己做一節，跟著[做一節自己的車廂](docs/new-carriage.md)走；要叫 agent 幫忙，先給它看 [AGENTS.md](AGENTS.md)。
 

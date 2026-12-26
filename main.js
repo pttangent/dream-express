@@ -552,8 +552,8 @@ async function start(){
   }
   const initial=await buildWorld(destination,bounce,touch,renderer,samples)
   swap(initial)
-  if(['pttangent.github.io','drmcotrain.aifree.win'].includes(location.hostname)){
-    void showVisits('https://drmcotrain.aifree.win/visits',query.has('study')||query.has('capture')||free||navigator.webdriver)
+  if(['pttangent.github.io','drmexp.aifree.win','drmcotrain.aifree.win'].includes(location.hostname)){
+    void showVisits('https://drmexp.aifree.win/visits',query.has('study')||query.has('capture')||free||navigator.webdriver)
   }
   // The first thing one sees is the train coming to a stand.
   if(!query.has('capture')&&!query.has('study')||query.has('wake')){world.gear?.arrive?.();enable(false);wake()}

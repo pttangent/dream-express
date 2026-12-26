@@ -227,7 +227,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
       d.pending=true;d.status='正在送出…';report()
       try{
         d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim()}
-        const res=await fetch('https://drmcotrain.aifree.win/report',{method:'POST',credentials:'omit',
+        const res=await fetch('https://drmexp.aifree.win/report',{method:'POST',credentials:'omit',
           headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(d.request),signal:AbortSignal.timeout(15000)})
         if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
         d.sent=true;d.message='';d.request=null;d.status='已收到你的回報，謝謝。'
