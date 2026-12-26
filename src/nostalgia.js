@@ -186,7 +186,7 @@ export async function nostalgia(scene,p,{gear,air,gi,lamp}){
   function tick(t,cam){
     now=t;const dt=previous===null?0:clamp(t-previous,0,.08);previous=t
     flight.tick(t,cam);s.dark=s.glow>.02?(s.dark||0)+dt:0;stars.glow=s.glow*(.70+.30*Math.exp(-s.dark/16));if(drift.tick(t,dt,s.weight,s.shake,cam)&&(s.raw>.02||s.sunlight>.02&&s.phase==='return'))s.redraw=true
-    shop.washed.tick(t,dt,s.weight);if(s.weight<.3&&shop.block){const i=solid.indexOf(shop.block);if(i>=0)solid.splice(i,1);shop.block=null}
+    if(s.weight<.3&&shop.block){const i=solid.indexOf(shop.block);if(i>=0)solid.splice(i,1);shop.block=null}
     p.adrift=1-s.weight;air.state.weight=s.weight;kits.tick(t);kits.light.level=s.mains
     h.tick(t,dt,cam);if(box.tick(dt))s.moved=true;flutter(t)
     // the bell gives a little light of its own; when it is time it asks for a finger

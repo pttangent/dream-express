@@ -4,7 +4,6 @@ import {objects,canvasMap} from './objects.js'
 import {random} from './plan.js'
 import {craft,place,wobbly,crayon,waxy,decal,CARD} from './craft.js'
 import {cap} from './ship.js'
-import {laundry} from './laundry.js'
 import {chartPage,firstChart,STARS,others} from './starChart.js'
 const Q=Math.PI/2,TAU=Math.PI*2
 const group=(parent,name,pos,yaw=0,s=1)=>{const g=new T.Group();g.name=name;g.position.set(...pos);g.rotation.y=yaw;g.scale.setScalar(s);parent.add(g);return g}
@@ -55,13 +54,13 @@ export function workshop(own,mats,drift,p){
   // foil in its box, a length pulled out and torn
   b.at([-.30,y0,-5.98],.62,1,()=>{b.box(0x2458a6,0,.026,0,.315,.052,.055,.002,'fabric');b.box(0xe9dfc6,0,.0525,0,.315,.0008,.030,0,'fabric');b.box(0xc23a2c,0,.026,.0278,.24,.026,.0006,0,'fabric');b.box(0xf1ede2,0,.026,.0283,.20,.012,.0004,0,'fabric')})
   {const g=new T.PlaneGeometry(.30,.42,30,42),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),v=(y+.21)/.42;q.setXYZ(i,x,y+(v>.97?.012*Math.sin(x*90):0),.006+.008*(Math.sin(x*47+y*20)+Math.sin(y*61-x*18)+1.6)*(.25+v)+(v<.1?.03*(1-v*10):0))}g.computeVertexNormals();c.solid('foil',g,new T.Matrix4().multiplyMatrices(place([-.30,y0,-5.98],[0,.62+Math.PI,0]),place([0,0,-.235],[-Q,0,0])),0xffffff,1)}
-  // a washing basket; what is in it is in laundry.js
+  // a washing basket, empty
   const basket=group(own,'Basket',[1.30,y0,-6.62],-.42);{const b=objects(basket,'Basket')
     const wh=0xe9e3d2,W=.29,D=.205,H=.26,ring=(k,y,rad)=>{const pts=[];for(let i=0;i<=40;i++){const a=i/40*TAU,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.42);pts.push([f(Math.cos(a))*W*k,y,f(Math.sin(a))*D*k])}b.wire(wh,pts,rad,'vinyl',90,6)}
     ring(.84,.008,.008);ring(.88,.075,.0055);ring(.92,.14,.0055);ring(.96,.20,.0055);ring(1,H,.012);for(let i=0;i<40;i++){const a=i/40*TAU,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.42),x=f(Math.cos(a)),z=f(Math.sin(a));b.wire(wh,[[x*W*.84,.008,z*D*.84],[x*W,H,z*D]],.0048,'vinyl',2,5)}{const S=new T.Shape();for(let i=0;i<48;i++){const a=i/48*TAU,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.42);S[i?'lineTo':'moveTo'](f(Math.cos(a))*W*.845,f(Math.sin(a))*D*.845)}b.solid(new T.ExtrudeGeometry(S,{depth:.006,bevelEnabled:false}).rotateX(-Q),wh,[0,.003,0],[0,0,0],'vinyl')}
     b.finish()
   }
-  drift.add(basket,{mass:.7,kick:.6});const washed=laundry(own,basket,drift);const block=[1.00,-6.90,1.62,-6.32];p.obstacles.push(block)
+  drift.add(basket,{mass:.7,kick:.6});const block=[1.00,-6.90,1.62,-6.32];p.obstacles.push(block)
   // a clear bottle nobody has got round to, glue, and the lid with buttons in it
   const pet=new T.MeshPhysicalMaterial({name:'Clear bottle',color:0xdcefe9,transparent:true,opacity:.24,roughness:.05,clearcoat:.8,side:T.DoubleSide,depthWrite:false,envMapIntensity:1.8}),bottle=new T.Mesh(new T.LatheGeometry([[0,.004],[.03,0],[.047,.008],[.051,.03],[.051,.19],[.049,.196],[.044,.235],[.028,.268],[.015,.285],[.0138,.30]].map(q=>new T.Vector2(...q)),36),pet)
   const bg=group(own,'Loose bottle',[.32,y0+.051,-6.52],1.1);bottle.rotation.z=Q;bg.add(bottle);drift.add(bg,{mass:.05})
@@ -71,7 +70,7 @@ export function workshop(own,mats,drift,p){
   const book=group(own,'Book',[-.42,y0,-4.92],.34);const bb=objects(book,'Book boards');bb.box(0x7a2a20,0,.006,0,.60,.012,.415,.004,'fabric');for(const s of [-1,1])bb.box(0xe9dfc8,s*.142,.021,0,.276,.020,.385,.003,'fabric');bb.finish()
   {const g=new T.PlaneGeometry(.556,.385,40,2),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i);q.setZ(i,.0325+.010*Math.pow(Math.abs(Math.sin(x*11.3)),.8)-.016*Math.exp(-x*x*2600))}g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({name:'Star chart',map:chartPage(),roughness:.7}));o.rotation.x=-Q;o.name='Book page';o.receiveShadow=o.castShadow=true;book.add(o)}
   drift.add(book,{mass:.9,kick:.5});c.finish();b.finish()
-  return {book,basket,block,washed}
+  return {book,basket,block}
 }
 
 // ---- mission control: his father's old dictating machine, a paper cup, a string
