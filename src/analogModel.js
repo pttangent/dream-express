@@ -157,7 +157,7 @@ export async function heap(renderer,{paper,mobile}){
   // the lines: a tube round every run of points. Those that would hang over the sets that were turned have been laid anew
   // (tools/analog-leads.mjs), with other points; each finds its light between two of the old ones
   {const L=H.lines,p=get(L.p),a=get(L.a),l=get(L.light),S=5,G=12,anew=new Map(laid),runs=[];let N=0
-    for(let k=0;k+1<a.length;k++){const q=anew.get(k),n=q?q.length/4:a[k+1]-a[k];runs.push({k,q,n,at:N});N+=n}
+    for(let k=0;k+1<a.length;k++){const q=anew.get(k),n=q?q.length/4:a[k+1]-a[k];if(!n)continue;runs.push({k,q,n,at:N});N+=n}
     const P=new Float32Array(N*S*3),Q=new Float32Array(N*S*3),C=new Float32Array(N*S*3),U=new Float32Array(N*S*2),light=new Uint8Array(N*S*G),I=[],t=new T.Vector3(),u=new T.Vector3(),w=new T.Vector3(),o=new T.Vector3(),c=new T.Color()
     for(const {k,q,n,at} of runs){const A=a[k],r=L.r[k],x=(i,d)=>q?q[4*i+d]/1000:p[3*(A+i)+d];c.set(L.col[k]);let len=0
       for(let j=0;j<n;j++){const h=Math.min(n-1,j+1),b=Math.max(0,j-1),i=at+j;t.set(x(h,0)-x(b,0),x(h,1)-x(b,1),x(h,2)-x(b,2)).normalize();u.set(0,1,0).addScaledVector(t,-t.y);if(u.length()<.2)u.set(1,0,0).addScaledVector(t,-t.x);u.normalize();w.crossVectors(t,u);if(j)len+=Math.hypot(x(j,0)-x(b,0),x(j,1)-x(b,1),x(j,2)-x(b,2))

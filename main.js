@@ -368,6 +368,8 @@ function walk(dt){
   if(!collision(cam.position.x,z))cam.position.z=z;else glide.z*=-.2
   const walked=Math.hypot(cam.position.x-ox,cam.position.z-oz)
   audio.walk(walked,dt,1-k,world.gear?.wetAt?.(cam.position.z),world.gear?.surface,cam)
+  // one foot after the other is felt alike in every carriage, whatever lies on the floor
+  if(Math.floor((dist+walked)/.70)>Math.floor(dist/.70)&&k<.5&&!reduced)pulse('step')
   dist+=walked
   stepSpeed=damp(stepSpeed,Math.min(1,walked/Math.max(.001,dt)),10,dt)
   bob=reduced?0:.017*stepSpeed*Math.sin(dist*8.9)*(1-k)+k*(.022+.012*Math.sin(performance.now()/1000*.8))
