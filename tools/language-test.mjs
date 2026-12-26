@@ -85,7 +85,7 @@ try{
     import route from '/route.json'
     window.line=LINE
     window.noticeKeys=Object.keys(notices)
-    const signText=Object.values(notices).flatMap(n=>[n.title,n.lead,...(n.text||[]),...(n.verse||[]),...(n.steps||[]).flat()])
+    const signText=Object.values(notices).flatMap(n=>[n.title,n.lead,...(n.text||[]),...(n.verse||[]),...(n.codes||[]).map(q=>q.name),...(n.steps||[]).flat()])
     const sources=[...stories.flatMap(s=>[s.name,...s.text,s.note,s.after].filter(Boolean)),...route.flatMap(row=>row.slice(1,4)),...signText]
     window.missing=language==='zh-Hant'?[]:sources.filter(s=>/[\\u4e00-\\u9fff]/.test(s)&&!translations[language][s]&&t(s)===s)
     document.body.dataset.input='mouse'

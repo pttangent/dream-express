@@ -1,5 +1,6 @@
 import route from '../route.json'
 import {isOpen,STOPS,stop} from './curation.js'
+import {CODES} from './qr.js'
 // What is printed in the waiting car, and what the page shows when somebody wants to read it
 // properly. One text for both.
 const num=n=>String(n).padStart(2,'0'),places=STOPS.map(id=>{const [en,name,line]=route[id-1];return {id,no:stop(id),en,name,line}})
@@ -15,6 +16,6 @@ export const notices={
   notice:{en:'Please note',title:'觀展提示',lead:'有幾件事，先說在前面。',text:['傷核涉及校園霸凌。沒有血腥或自傷的畫面。','有些車廂比較暗，或有失真的聲響。','戴上耳機，點右上角的耳機圖示比較空間音效。想靜音時，打開票根取消勾選「聲音」。','不想看傷核，可以從解說牌跳過它。']},
   // in carriage 01, on the table: a sheet between the pages, in pencil
   sheet:{en:'Pencil on paper',title:'夾在書裡的一張紙',lead:'',verse:SHEET,text:[]},
-  credits:{en:'Imprint',title:'製作與授權',lead:'策展、設計　pttangent',text:['程式碼　MIT','作品內容　CC BY-NC 4.0','可以分享與改作，請標註出處，不作商業使用。','© 2026']},
+  credits:{en:'Imprint',title:'製作與授權',lead:'策展、設計　pttangent',text:['程式碼　MIT','作品內容　CC BY-NC 4.0','可以分享與改作，請標註出處，不作商業使用。','© 2026'],codes:CODES},
 }
 for(const q of places)notices['room'+q.id]={en:num(q.no)+'　/　'+q.en,title:q.name,lead:q.line,text:[],id:q.id}

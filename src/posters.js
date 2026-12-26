@@ -2,6 +2,7 @@ import * as T from 'three'
 import route from '../route.json'
 import {printed,language,t,words} from './sceneText.js'
 import {notices} from './notices.js'
+import {paint} from './qr.js'
 import {isOpen,STOPS,stop as stop_} from './curation.js'
 import {BILL} from './foyerPlan.js'
 import {picture} from './download.js'
@@ -111,7 +112,10 @@ export async function posters({mobile=false,onward=null}={}){
     type(g,r[1],214,102,74,{face:sans,weight:700,max:language==='en'?528:315})
     if(language!=='en')type(g,r[0],w-30,98,30,{face:sans,align:'right',color:'#5b665f',max:200})
   })
-  const card=(key,color)=>plate(364,515,mobile?1:2,(g,w,h)=>{const n=notices[key];g.fillStyle=PAPER;g.fillRect(0,0,w,h);g.fillStyle=color;g.fillRect(0,0,w,92);type(g,n.title,30,62,36,{max:language==='en'?304:205,weight:700,color:'#f5f0e2',space:.04});if(language!=='en')type(g,n.en,w-28,60,14,{max:94,weight:500,align:'right',color:'#f5f0e2'})
-    let y=flow(g,n.lead,30,132,w-60,18.5,28,{face:serif,weight:600});for(const s of n.text){y+=9;g.fillStyle=color;if(key==='notice')g.fillRect(30,y-9,5,5);y=flow(g,s,key==='notice'?46:30,y,w-(key==='notice'?76:60),15.5,23,{color:'#38444b'})}age(g,w,h)})
+  const card=(key,color)=>plate(364,515,mobile?2:3,(g,w,h)=>{const n=notices[key];g.fillStyle=PAPER;g.fillRect(0,0,w,h);g.fillStyle=color;g.fillRect(0,0,w,92);type(g,n.title,30,62,36,{max:language==='en'?304:205,weight:700,color:'#f5f0e2',space:.04});if(language!=='en')type(g,n.en,w-28,60,14,{max:94,weight:500,align:'right',color:'#f5f0e2'})
+    let y=flow(g,n.lead,30,132,w-60,18.5,28,{face:serif,weight:600});for(const s of n.text){y+=9;g.fillStyle=color;if(key==='notice')g.fillRect(30,y-9,5,5);y=flow(g,s,key==='notice'?46:30,y,w-(key==='notice'?76:60),15.5,23,{color:'#38444b'})}
+    // the codes along the lower edge
+    n.codes?.forEach((q,i,l)=>{const s=138,x=30+(i+.5)*(w-60)/l.length;paint(g,q,x-s/2,h-s-52,s);type(g,q.name,x,h-26,17,{align:'center',weight:600,max:130})})
+    age(g,w,h)})
   return {bills,backs,line,next,notice:card('notice',RED),credits:card('credits',INK),dispose:()=>all.forEach(t=>t.dispose())}
 }

@@ -5,6 +5,7 @@ import stories from './stories.json'
 import route from '../route.json'
 import {isOpen,nextOpen,FOYER,WAKE,STOPS,stop as at} from './curation.js'
 import {notices} from './notices.js'
+import {picture} from './qr.js'
 import {carriage} from './carriages.js'
 import {hands,keep} from './input.js'
 const $=selector=>document.querySelector(selector)
@@ -193,7 +194,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false}){
     const anew=$('#again');if(anew)anew.onclick=()=>{panel.close();again()}
     const pass=$('#pass');if(pass)pass.onclick=()=>{panel.close();skip(6)}
   }
-  const block=(n,tag)=>'<'+tag+'>'+n.title+'</'+tag+'>'+(n.lead?'<p class="lead">'+n.lead+'</p>':'')+(n.verse?'<p class="verse">'+n.verse.join('<br>')+'</p>':'')+(n.steps?'<dl>'+n.steps.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>':n.text.map(s=>'<p>'+s+'</p>').join(''))
+  const block=(n,tag)=>'<'+tag+'>'+n.title+'</'+tag+'>'+(n.lead?'<p class="lead">'+n.lead+'</p>':'')+(n.verse?'<p class="verse">'+n.verse.join('<br>')+'</p>':'')+(n.steps?'<dl>'+n.steps.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>':n.text.map(s=>'<p>'+s+'</p>').join(''))+(n.codes?'<div class="codes">'+n.codes.map(q=>'<a href="'+q.url+'" target="_blank" rel="noopener noreferrer">'+picture(q)+'<b>'+q.name+'</b><span>'+q.url.replace('https://','')+'</span></a>').join('')+'</div>':'')
   // Something printed in the waiting car, held up to be read
   function notice(key){
     if(key==='line')return ticket()
