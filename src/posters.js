@@ -3,7 +3,7 @@ import route from '../route.json'
 import {printed,language,t,words} from './sceneText.js'
 import {notices} from './notices.js'
 import {paint} from './qr.js'
-import {isOpen,STOPS,stop as stop_} from './curation.js'
+import {isOpen,WAKE,STOPS,stop as stop_} from './curation.js'
 import {BILL} from './foyerPlan.js'
 import {picture} from './download.js'
 
@@ -51,15 +51,24 @@ function travel(g,x,w,h,id,img){
   g.restore()
 }
 
+// Of a carriage that is not open yet there is no picture: a plain sheet in its colour, and what is to be said
+function later(g,x,w,h,id){
+  const [,name,,,pal]=route[id-1],c=new T.Color(pal[1]).lerp(new T.Color('#46504f'),.80).multiplyScalar(.80)
+  g.fillStyle='#'+c.getHexString();g.fillRect(x,0,w,h);const m=16;g.strokeStyle='rgba(251,248,238,.38)';g.lineWidth=1.2;g.strokeRect(x+m,m,w-2*m,h-2*m)
+  type(g,num(stop_(id)),x+34,64,34,{face:mono,weight:400,color:'rgba(251,248,238,.72)'})
+  type(g,'策展中',x+w/2,h/2+24,66,{weight:600,align:'center',color:'#fbf8ee',space:language==='zh-Hant'?.22:.02,max:w-90})
+  type(g,name,x+w/2,h-42,21,{align:'center',color:'rgba(251,248,238,.66)',space:.08,max:w-90})
+}
 export async function posters({mobile=false,onward=null}={}){
-  const pics=Object.fromEntries(await Promise.all(['train',...STOPS].map(async k=>[k,await photo(k)]))),q=mobile?.95:1.7,W=BILL.w*1000,H=BILL.h*1000,all=[]
+  const pics=Object.fromEntries(await Promise.all(['train',...STOPS.filter(isOpen)].map(async k=>[k,await photo(k)]))),q=mobile?.95:1.7,W=BILL.w*1000,H=BILL.h*1000,all=[]
   const bill=draw=>{const t=press(W,H,q,draw);all.push(t);return t}
   const sheet=(g,x,w,color=PAPER)=>{g.fillStyle=color;g.fillRect(x,0,w,H)}
   const pairs=[]
   for(let i=0;i<STOPS.length;i+=2){
     const left=STOPS[i],right=STOPS[i+1]
-    pairs.push({left:'room'+left,right:'room'+right,map:bill((g,w,h)=>{
-      travel(g,0,w/2-1,h,left,pics[left]);travel(g,w/2+1,w/2-1,h,right,pics[right])
+    const key=id=>isOpen(id)?'room'+id:'soon',half=(g,x,w,h,id)=>isOpen(id)?travel(g,x,w,h,id,pics[id]):later(g,x,w,h,id)
+    pairs.push({left:key(left),right:key(right),map:bill((g,w,h)=>{
+      g.fillStyle='#14191c';g.fillRect(0,0,w,h);half(g,0,w/2-1,h,left);half(g,w/2+1,w/2-1,h,right)
     })})
   }
   const info=[
@@ -89,8 +98,8 @@ export async function posters({mobile=false,onward=null}={}){
       flow(g,m.lead,half+24,96,w-half-48,16,21)
       STOPS.forEach((id,i)=>{
         const x=half+24+(i%2)*(w-half-36)/2,y=158+41*Math.floor(i/2)
-        type(g,num(i+1),x,y,16,{face:mono,color:RED})
-        type(g,route[id-1][1],x+32,y,19,{max:138})
+        type(g,num(i+1),x,y,16,{face:mono,color:isOpen(id)?RED:'#aaa391'})
+        type(g,route[id-1][1],x+32,y,19,{max:138,color:isOpen(id)?INK:'#aaa391'})
       })
       age(g,w,h)
     })}
@@ -102,8 +111,10 @@ export async function posters({mobile=false,onward=null}={}){
   const line=plate(1360,235,mobile?.7:1.15,(g,w,h)=>{
     g.fillStyle='#e8e6dc';g.fillRect(0,0,w,h);g.fillStyle=GREEN;g.fillRect(0,0,w,20);g.fillStyle='#c9622b';g.fillRect(0,20,w,7)
     const x0=70,x1=w-70,y=112,at=i=>x0+(x1-x0)*i/11;g.fillStyle='#c9622b';g.fillRect(x0,y-5,w-x0,10)
+    // beyond the last open stop the line is only pencilled in
+    const far=STOPS.filter(isOpen).length;if(far<STOPS.length){const x=at(far)+10;g.fillStyle='#e8e6dc';g.fillRect(x,y-6,w-x,12);g.fillStyle='#b9b4a5';for(let i=x+6;i<x1;i+=16)g.fillRect(i,y-2,9,4)}
     const stop=(x,name,on,n)=>{g.fillStyle=on?'#f5f2e8':'#d5d1c4';g.strokeStyle=on?INK:'#98958a';g.lineWidth=on?5:3;g.beginPath();g.arc(x,y,on?14:10,0,7);g.fill();g.stroke();type(g,name,x,y+52,on?31:26,{max:100,face:sans,weight:on?700:400,align:'center',color:on?INK:'#8a877c',max:(x1-x0)/11-8});if(n)type(g,n,x,y-28,19,{face:mono,weight:400,align:'center',color:on?INK:'#98958a'})}
-    stop(at(0),'月臺',true);STOPS.forEach((n,i)=>stop(at(i+1),route[n-1][1],isOpen(n),num(i+1)));stop(at(11),'夢醒',true)
+    stop(at(0),'月臺',true);STOPS.forEach((n,i)=>stop(at(i+1),route[n-1][1],isOpen(n),num(i+1)));stop(at(11),'夢醒',isOpen(WAKE))
   })
   const next=plate(780,150,mobile?.8:1.3,(g,w,h)=>{
     g.fillStyle='#f0ede2';g.fillRect(0,0,w,h);g.fillStyle=GREEN;g.fillRect(0,0,178,h)
