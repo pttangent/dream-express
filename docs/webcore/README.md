@@ -24,7 +24,8 @@
 | `src/webcoreDoor.js` | 出口前的五個視窗，和門鎖 |
 | `src/webcoreCloth.js` | 曬的衣服：點和線組成的布，有重量、有風；襯衫、牛仔褲、毛巾都貼在同一種布上 |
 | `src/webcorePlanter.js` | 陽臺上破掉的螢幕：外殼、按鈕、破玻璃、電線，花從前面和頂上長出來 |
-| `src/webcoreViolets.js`、`tools/webcore-hers.py`、`webcore-violets.py` | 紫色時才有的圖：左牆前的三張照片，和個人網頁上的紫羅蘭 |
+| `src/webcoreViolets.js`、`tools/webcore-hers.py`、`webcore-violets.py` | 紫色時才有的圖：左牆前的兩張照片，和個人網頁上的紫羅蘭 |
+| `tools/webcore-chat.py`、`webcore-pinball.py` | 對話窗和彈珠檯的圖，加在 `desk*.png` 下半部。重跑 `webcore-desk.py` 之後要再跑一次 |
 | `src/webcoreGames.js`、`webcorePixel.js` | 紙牌、彈珠台、踩地雷；放舊視窗的那張圖 |
 | `src/webcoreSky.js` | 天窗的彎框 |
 | `src/webcoreShell.js`、`webcoreGoods.js` | 看得穿的塑膠；電腦和房間的電子小物 |
@@ -195,7 +196,7 @@ Blender -b -P blender/webcore_things.py -- bake 40
 
 ## 素材
 
-- 左牆三張照片（`tools/webcore/portraits/`）改自芝加哥藝術博物館藏的公有領域照片：Alfred Stieglitz 拍的 Georgia O'Keeffe（[66472](https://www.artic.edu/artworks/66472)、[66427](https://www.artic.edu/artworks/66427)），和 Julia Margaret Cameron 拍的 Julia Jackson，1867 年（[29230](https://www.artic.edu/artworks/29230)）。裁切後做成和海報一樣的點陣。
+- 左牆兩張照片（`tools/webcore/portraits/`）改自芝加哥藝術博物館藏的公有領域照片：Alfred Stieglitz 拍的 Georgia O'Keeffe（[66472](https://www.artic.edu/artworks/66472)、[66427](https://www.artic.edu/artworks/66427)）。重新上很淡的顏色、裁切，再縮成當年的低解析。
 
 - 牆上的紅心 Q 和 K（`public/webcore/queen.webp`、`king.webp`）以接龍的 CC0 紅心牌為參考，用 ImageGen 分別重繪。
 

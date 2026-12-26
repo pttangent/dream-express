@@ -27,7 +27,7 @@ import {arcade} from './webcoreArcade.js'
 import {garden} from './webcoreGarden.js'
 import {courtCard} from './webcoreCard.js'
 import {entry} from './webcoreEntry.js'
-import {openViolets,turning,violets,hers} from './webcoreViolets.js'
+import {openViolets,violets,hers} from './webcoreViolets.js'
 import {colour} from './webcoreTint.js'
 
 // 網核. Electronic things move in steps, only the chrome flows.
@@ -44,7 +44,7 @@ export async function webcore(scene,p,mobile,renderer){
   await breath();const monitors=SCREENS,green=await garden(scene,p,mobile,still,set)
   await breath();const bars=levels(scene),pipe=pipes(scene,rnd,mobile),metal=await chrome(scene,p,mobile,below)
   await breath();const head=bust(scene,metal,goods,still),mice=swarm(scene,set),globe=wire(scene),signs=neon(scene,still)
-  await breath();skylights(scene,p);const door=cascade(scene,p,still),heap=stacks(scene,still),pop=popups(scene,p,still,true),read=reader(scene,p,pop,monitors,still),games=arcade(scene,[...monitors,...GAMES],still),bell=bells(scene,still,set);await breath();const toy=toys(scene,p,still,set,mobile,head);games.spill=heap.spill;toy.called=()=>{bell.call(6.14);heap.chat()};await breath();const home=bedroom(scene,still,set,mobile);await breath();const hall=entry(p),header=turning(still);const court=await courtCard(scene,still);await breath();walls(scene);mirror(scene,toy,p.mobile??matchMedia('(pointer:coarse)').matches);const been=new T.Vector3(),pace=new T.Vector3(),trod=new T.Vector3(0,0,99)
+  await breath();skylights(scene,p);const door=cascade(scene,p,still),heap=stacks(scene,still),pop=popups(scene,p,still,true),read=reader(scene,p,pop,monitors,still),games=arcade(scene,[...monitors,...GAMES],still),bell=bells(scene,still,set);await breath();const toy=toys(scene,p,still,set,mobile,head);games.spill=heap.spill;toy.called=()=>{bell.call(6.14);heap.chat()};await breath();const home=bedroom(scene,still,set,mobile);await breath();const hall=entry(p);const court=await courtCard(scene,still);await breath();walls(scene);mirror(scene,toy,p.mobile??matchMedia('(pointer:coarse)').matches);const been=new T.Vector3(),pace=new T.Vector3(),trod=new T.Vector3(0,0,99)
   let born=null,beat=-1,then=0,solid=false,clock=0,sun=null,shades=0;turns.reset();const walk=walker()
   {const g=scene.getObjectByName('網頁');g.onBeforeRender=r=>{if(solid&&light.q.value&&!r.getRenderTarget()?.isWebGLCubeRenderTarget&&turns.mine('光'))walk.run(r)}}
   // everything takes the same light; what came over the wire is made of pixels
@@ -71,7 +71,7 @@ export async function webcore(scene,p,mobile,renderer){
     const age=born===null?0:time-born,b=Math.floor(time*12)
     if(b!==beat){beat=b;const s=(still?0:b/12);bars(s);mice(s)}pipe(time,still)
     metal(still?0:time,cam);globe.rotation.y=time*(still?.1:.5)
-    hall.tick(time,cam,transit);court(hall.blue,time,transit);header(hall.blue,time,transit)
+    hall.tick(time,cam,transit);court(hall.blue,time,transit);
     pop.tick(time,cam,transit);heap.tick(time,cam,transit,hall.blue);door.tick(time,cam,transit);read.tick(time,cam);games.tick(time,cam);bell.tick(time,cam,transit);toy.tick(time,cam,transit);home(time,cam);nap?.userData.thin(cam,2.6,4.5);green(time,cam);head.tick(time,cam);signs(time);clock=time;moving(time)
     if(!solid){solid=true;build()}
   }
