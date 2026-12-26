@@ -6,7 +6,7 @@ A train you can walk through. You board from a platform, and every carriage is a
 
 **Ride it:** https://drmexp.aifree.win/?lang=en
 
-Online it runs as far as 05 Nostalgiacore for now; the cars beyond are still being curated. The code here has all ten open, so to go the whole way, run it on your own machine.
+All ten cars are open. To change something, run it on your own machine.
 
 **Take the ride first, then read on.** Some things cannot be unseen once you know the answer.
 

@@ -17,10 +17,9 @@ export const DEPOT=[STORAGE,WORKSHOP,EMPTY]
 export const STOPS=LINE.filter(n=>n&&n!==FOYER&&n!==WAKE&&!MORE.includes(n))
 export const stop=n=>STOPS.indexOf(n)+1   // 第幾站
 const ALL=new Set([0,FOYER,1,2,3,4,5,6,7,8,9,10,...MORE,WAKE])
-// 同一份程式，兩種長度。drmexp 目前開到懷舊核，後面標「策展中」；其他地方全開。要改開到哪裡，只改 UNTIL。
-// 本機加 ?short 可以看到短的那一種。
+// 全車開放。想先只開到某一節，後面標「策展中」：改 UNTIL，網址加 ?short 就看得到。
 const UNTIL=5,place_=globalThis.location
-export const SHORT=place_?.hostname==='drmexp.aifree.win'||new URLSearchParams(place_?.search).has('short')
+export const SHORT=new URLSearchParams(place_?.search).has('short')
 export const OPEN=SHORT?new Set(LINE.slice(0,LINE.indexOf(UNTIL)+1)):ALL
 export const place=n=>LINE.indexOf(n)
 export const isOpen=n=>OPEN.has(n)

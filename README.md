@@ -6,7 +6,7 @@
 
 **線上 Demo：** https://drmexp.aifree.win/
 
-線上目前開到 05 懷舊核，後面還在策展中。這裡的程式是十節全開的，想先走完就在自己的電腦上跑，見[開發](#開發)。
+十節全部開放。想自己改，在電腦上跑，見[開發](#開發)。
 
 怎麼用空間和物件說故事，寫在[敘事原則](docs/narrative.md)。想知道怎麼想的，讀[這班車是怎麼做出來的](docs/making.md)；想自己做一節，跟著[做一節自己的車廂](docs/new-carriage.md)走；要叫 agent 幫忙，先給它看 [AGENTS.md](AGENTS.md)。
 
