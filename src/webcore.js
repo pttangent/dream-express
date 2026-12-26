@@ -27,6 +27,7 @@ import {arcade} from './webcoreArcade.js'
 import {garden} from './webcoreGarden.js'
 import {courtCard} from './webcoreCard.js'
 import {entry} from './webcoreEntry.js'
+import {openCute,turning,cute} from './webcoreCute.js'
 import {colour} from './webcoreTint.js'
 
 // 網核. Electronic things move in steps, only the chrome flows.
@@ -37,13 +38,13 @@ const NOT=new Set(['地面倒影','草','短草','computer','phone-base','phone-
 export async function webcore(scene,p,mobile,renderer){
   let rabbit=null,nap=null
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=random(41),atlas=await openAtlas(),[set,goods,film]=await Promise.all([things(scene,mobile),y2k(),live(renderer,p,{mobile,still,base:import.meta.env.BASE_URL})]),before=new Set(scene.children);blocks(null);page.atlas.value=film.texture;set.goods=goods;place(scene,goods)
-  await openDesk(import.meta.env.BASE_URL);page.still.value=still?1:0;page.paper.value=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/paper.png').then(x=>Object.assign(x,{colorSpace:T.SRGBColorSpace,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,magFilter:T.NearestFilter,anisotropy:8,needsUpdate:true}));page.oakMap.value=set.make.pics.wood;page.oakNr.value=set.make.pics.wood_nr
+  await openDesk(import.meta.env.BASE_URL);await openCute(import.meta.env.BASE_URL);page.still.value=still?1:0;page.paper.value=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/paper.png').then(x=>Object.assign(x,{colorSpace:T.SRGBColorSpace,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,magFilter:T.NearestFilter,anisotropy:8,needsUpdate:true}));page.oakMap.value=set.make.pics.wood;page.oakNr.value=set.make.pics.wood_nr
   scene.add(sheet(p));const below=reflection(scene,p,mobile);set.all.get('rabbit').traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)rabbit=o});if(rabbit)nap=plush(rabbit,mobile)
   // one game is on her computer, the other on the telephone everybody played it on
   await breath();const monitors=SCREENS,green=await garden(scene,p,mobile,still,set)
   await breath();const bars=levels(scene),pipe=pipes(scene,rnd,mobile),metal=await chrome(scene,p,mobile,below)
   await breath();const head=bust(scene,metal,goods,still),mice=swarm(scene,set),globe=wire(scene),signs=neon(scene,still)
-  await breath();skylights(scene,p);const door=cascade(scene,p,still),heap=stacks(scene,still),pop=popups(scene,p,still,true),read=reader(scene,p,pop,monitors,still),games=arcade(scene,[...monitors,...GAMES],still),bell=bells(scene,still,set);await breath();const toy=toys(scene,p,still,set,mobile,head);games.spill=heap.spill;toy.called=()=>{bell.call(6.14);heap.chat()};await breath();const home=bedroom(scene,still,set,mobile);await breath();const hall=entry(p);const court=await courtCard(scene,still);await breath();walls(scene);mirror(scene,toy,p.mobile??matchMedia('(pointer:coarse)').matches);const been=new T.Vector3(),pace=new T.Vector3(),trod=new T.Vector3(0,0,99)
+  await breath();skylights(scene,p);const door=cascade(scene,p,still),heap=stacks(scene,still),pop=popups(scene,p,still,true),read=reader(scene,p,pop,monitors,still),games=arcade(scene,[...monitors,...GAMES],still),bell=bells(scene,still,set);await breath();const toy=toys(scene,p,still,set,mobile,head);games.spill=heap.spill;toy.called=()=>{bell.call(6.14);heap.chat()};await breath();const home=bedroom(scene,still,set,mobile);await breath();const hall=entry(p),header=turning(still);const court=await courtCard(scene,still);await breath();walls(scene);mirror(scene,toy,p.mobile??matchMedia('(pointer:coarse)').matches);const been=new T.Vector3(),pace=new T.Vector3(),trod=new T.Vector3(0,0,99)
   let born=null,beat=-1,then=0,solid=false,clock=0,sun=null,shades=0;turns.reset();const walk=walker()
   {const g=scene.getObjectByName('網頁');g.onBeforeRender=r=>{if(solid&&light.q.value&&!r.getRenderTarget()?.isWebGLCubeRenderTarget&&turns.mine('光'))walk.run(r)}}
   // everything takes the same light; what came over the wire is made of pixels
@@ -70,8 +71,8 @@ export async function webcore(scene,p,mobile,renderer){
     const age=born===null?0:time-born,b=Math.floor(time*12)
     if(b!==beat){beat=b;const s=(still?0:b/12);bars(s);mice(s)}pipe(time,still)
     metal(still?0:time,cam);globe.rotation.y=time*(still?.1:.5)
-    hall.tick(time,cam,transit);court(hall.blue,time,transit)
-    pop.tick(time,cam,transit);heap.tick(time,cam,transit);door.tick(time,cam,transit);read.tick(time,cam);games.tick(time,cam);bell.tick(time,cam,transit);toy.tick(time,cam,transit);home(time,cam);nap?.userData.thin(cam,2.6,4.5);green(time,cam);head.tick(time,cam);signs(time);clock=time;moving(time)
+    hall.tick(time,cam,transit);court(hall.blue,time,transit);header(hall.blue,time,transit)
+    pop.tick(time,cam,transit);heap.tick(time,cam,transit,hall.blue);door.tick(time,cam,transit);read.tick(time,cam);games.tick(time,cam);bell.tick(time,cam,transit);toy.tick(time,cam,transit);home(time,cam);nap?.userData.thin(cam,2.6,4.5);green(time,cam);head.tick(time,cam);signs(time);clock=time;moving(time)
     if(!solid){solid=true;build()}
   }
   step.popups=pop;step.reader=read;step.gear={speaks:true,anchors:{tv:new T.Vector3(FURNITURE.desk[0],1.1,FURNITURE.desk[1])},lock:door.lock,get held(){return games.on||toy.items.held},holds:()=>toy.items.held,inspect:toy.items,drop(){if(toy.items.held)return toy.items.drop();if(!games.on)return null;games.leave();return {tone:'key'}},before:door.before,play:games,heaps:heap,set sound(f){heap.sound=door.sound=hall.sound=f;games.sound=f;bell.sound=f;toy.sound=f},hit(ray,hover){
@@ -80,7 +81,7 @@ export async function webcore(scene,p,mobile,renderer){
     const g=games.pick(ray);if(g){if(hover)return {tone:'key'};const r=games.take(g);if(r)return r}
     if(games.on&&!hover){games.leave();return {tone:'key'}}
     return bell.hit(ray,hover)||toy.hit(ray,hover)||heap.hit(ray,hover)||read.hit(ray,hover)}}
-  step.door=door;step.gear.hall=hall;step.dispose=()=>{door.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
+  step.door=door;step.gear.hall=hall;step.dispose=()=>{door.dispose();cute.map?.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
   // the pictures go to the graphics card one by one, and not all at once with the first look
   {const seen=new Set();scene.traverse(o=>{for(const m of [o.material||[]].flat())for(const v of Object.values(m))if(v?.isTexture&&!v.isRenderTargetTexture&&!v.isDataTexture&&v.image)seen.add(v)});for(const v of seen){renderer.initTexture(v);await breath()}}
   return step
