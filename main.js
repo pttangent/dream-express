@@ -111,7 +111,7 @@ function swap(target,returning=false){
   if(!free&&STOPS.includes(at)&&!journey.been(at))audio.latch('collect')
   journey.enter(at);const lock=world.gear?.lock
   if(lock){lock.sound=audio.latch;if(journey.unlocked(at)||returning||free&&at!==WAKE&&!lock.show)lock.skip?.();else if(journey.passed(at))lock.known?.()}
-  diary.enter(at,{known:!shut(),wait:trip?.since?(performance.now()-trip.since)/1000:trip?0:performance.now()/1000,how:trip?.how||(trip?.map?at?'map':'new':trip?.rear?'back':'on')})
+  diary.enter(at,{known:ends()||!shut(),wait:trip?.since?(performance.now()-trip.since)/1000:trip?0:performance.now()/1000,how:trip?.how||(trip?.map?at?'map':'new':trip?.rear?'back':'on')})
   hinge={gap:shut()||!lock?0:1,near:0,shake:9,base:world.gear?.leave?null:world.doors.map(d=>d.position.x)}
   ui.arrive(at);ways()
   const url=new URL(location.href)
@@ -123,7 +123,9 @@ function enable(on){
   actions.forEach(b=>b.disabled=!on)
 }
 // The way on may want something first, and the way back ends at the first stop.
-const shut=()=>!(free&&at!==WAKE)&&!!world?.gear?.lock&&!world.gear.lock.open&&!journey.passed(at)
+// the last carriage that is open for now: its own small thing can be done, but its door leads nowhere yet
+const ends=()=>at!==0&&at!==WAKE&&(world?.p.next??nextOpen(at,1))==null
+const shut=()=>ends()||!(free&&at!==WAKE)&&!!world?.gear?.lock&&!world.gear.lock.open&&!journey.passed(at)
 // how far a leaf slides. In the stone rooms its handle stays on this side of the frame; the others go into the wall (passage.js)
 const slides=()=>world.p.doorWidth*(world.p.pocket?.way??.36)
 // the leaf's place for k from 0, shut or ajar, to 1: first back, then aside
@@ -152,9 +154,17 @@ function hang(dt){
 // a wide screen. Only an intentional interaction can press the stamp.
 const atStampDoor=()=>at===FOYER&&cam.position.z-world.p.front<1.25
 function refuse(){
+  if(ends()&&(!world.gear?.lock||world.gear.lock.open||journey.passed(at))){
+    hinge.shake=0;audio.latch('locked');diary.note('not open yet')
+    ui.toast('策展中',3000,true)
+    return
+  }
   diary.tried()
-  if(world.gear.lock.tried?.()===true)return
+  // in the clouds, and before the windows, the room answers in its own way; it is said there as well
+  if(world.gear.lock.tried?.()===true)return void((at===2||at===7)&&!world.gear.lock.open&&ui.toast('還沒通關',2600,true))
   hinge.shake=0;audio.latch('locked')
+  // which of the two it is: something is still to be done here, or (above) there is nothing beyond yet
+  if(at!==FOYER)ui.toast('還沒通關',2600,true)
   if(at===FOYER){
     const near=hand.mode==='pad'?'對準門按 A 蓋章，再向前走':'點門蓋章，再向前走進花核'
     ui.toast(atStampDoor()?near:'請在車廂盡頭的門左下方蓋章',3500)
@@ -163,7 +173,7 @@ function refuse(){
 const behind=()=>world?.p.prev??journey.back(at)
 // One carriage on, or one back
 function go(way){
-  if(way>0&&!trip&&shut())return
+  if(way>0&&!trip&&shut())return void(ends()&&free&&refuse())
   if(way<0&&!trip&&!free&&behind()==null)return
   const n=way>0?world.p.next??nextOpen(at,1):world.p.prev??nextOpen(at,-1)
   if(n!=null||trip)jump(n??at)
@@ -530,6 +540,7 @@ addEventListener('keydown',e=>{
   keys.add(e.code);if(e.repeat)return
   if(e.code==='KeyH')document.body.classList.toggle('clean')
   if(e.code==='KeyI')ui.info()
+  if(e.code==='KeyT')ui.record()
   if(e.code==='KeyR'){e.preventDefault();ui.report()}
   if(e.code==='KeyP')saveNext=true
   if(e.code==='KeyG'){
@@ -584,7 +595,7 @@ async function start(){
     const blur=transit(ms)
     regard(dt)
     if(!trip&&!ui.panel.open&&!hand.choosing){walk(dt);if(world.gear?.tilt?.(cam,dt))drag=null}
-    world.tick(clock,cam,!!trip);hang(dt);ui.stuck(diary.tick(dt,cam,{on:!trip&&!ui.panel.open&&!world.gear?.play?.on,shut:shut(),p:world.p})&&!rest&&!query.has('capture'));audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
+    world.tick(clock,cam,!!trip);hang(dt);ui.stuck(diary.tick(dt,cam,{on:!trip&&!ui.panel.open&&!world.gear?.play?.on,shut:shut()&&!ends(),p:world.p})&&!rest&&!query.has('capture'));audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
     if(!trip&&world.gear?.out?.())go(1)
     draw(world,cam,dt,blur,clock,Number(query.get('ev')||0),eyes)
     if(seam)join(seam)

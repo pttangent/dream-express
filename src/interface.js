@@ -112,8 +112,9 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     })
     label.classList.add('show')
   }
-  const toast=(message,stay=2000)=>{
+  const toast=(message,stay=2000,state=false)=>{
     clearTimeout(toastTimer)
+    $('#toast').classList.toggle('state',state)
     currentToast=message
     renderToast()
     toastTimer=setTimeout(hush,stay)
@@ -168,7 +169,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   // how to get about, for what one has in hand, and what of it can be set
   const table=l=>'<dl>'+l.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>'
   function guide(){
-    const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['R','回報問題'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
+    const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['R','回報問題'],['T','存檔'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
     const pad=table([['左搖桿','走路，按下走快一點'],['右搖桿','環視'],['A','點、拿起'],['B','放下、返回'],['Y','亮起可以碰的東西'],['X','空間音效'],['View','開關聲音'],['LB','解說牌'],['RB','全螢幕'],['十字鍵','選車廂，A 前往，B 返回'],['Start','沿途印章']])
     const touch=table([['左下搖桿','走路'],['拖曳','環視，也可以點右上角改用轉動手機'],['點一下','點、拿起'],['右側光點','亮起可以碰的東西'],['耳機圖示','空間音效'],['票根','開關聲音']])
     return (by==='pad'?pad:by==='touch'?touch:mouse)+'<div class="set">'+(by==='mouse'?'<label for="setLock">滑鼠鎖定在畫面中</label><input id="setLock" type="checkbox"'+(hands.lock?' checked':'')+'>':'')+'<label for="setSpeed">環視快慢</label><input id="setSpeed" type="range" min=".4" max="2.2" step=".1" value="'+hands.speed+'">'+(by==='touch'?'':'<label for="setUp">上下相反</label><input id="setUp" type="checkbox"'+(hands.upside?' checked':'')+'>')+'</div>'
@@ -190,7 +191,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     if(id===5)html+='<p class="note">想返航時，按駕駛艙裡發亮的小房子門鈴。</p>'
     if(id===6||nextOpen(id,1)===6)html+='<hr><p>傷核涉及校園霸凌，可以跳過。</p>'+(id===6?'<p>臺灣反霸凌專線 1953（24 小時）</p>':'')+'<button id="pass">跳過傷核　→</button>'
     if(room)html+='<div class="motifs">'+room[3]+'</div><div class="swatches">'+room[4].map(col=>'<div><i style="background:'+col+'"></i>'+col.toUpperCase()+'</div>').join('')+'</div>'
-    if(!id||id===FOYER)html+=['about','core','walk','stamps','notice','credits'].map(k=>'<hr>'+block(notices[k],'h3')).join('')
+    if(!id||id===FOYER)html+=['about','core','walk','stamps',...STOPS.every(isOpen)?[]:['soon'],'notice','credits'].map(k=>'<hr>'+block(notices[k],'h3')).join('')
     if(id!==WAKE)html+='<hr><h3>操作與設定</h3>'+guide()
     if(room&&!held())html+='<hr><button id="again">從月臺重新出發</button>'
     content(html)
@@ -212,7 +213,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     else if((!panel.open||refresh!==report)&&!draft.pending&&!draft.request)draft.context=context?.()
     const d=draft
     refresh=report
-    content('<small id="reportRoom"></small><h2>報告問題</h2><form id="bugForm">'+
+    content('<small id="reportRoom"></small><h2>回報問題</h2><form id="bugForm">'+
       '<label for="bugText">發生了什麼？請寫下當時的操作。</label>'+
       '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
       '<p class="note" id="reportPrivacy">會附上你現在的位置、視線方向、最近的操作和瀏覽器型號，幫助找到問題。請勿填寫個人資料。</p>'+
@@ -250,11 +251,12 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     refresh=record
     const code=brief(),link=address(write()),{me}=diary,secs=STOPS.reduce((s,n)=>s+(me.rooms[n]||0),0)+(me.rooms[FOYER]||0)+(me.rooms[WAKE]||0)+(me.extra||0)
     const rows=[[FOYER,'等待室'],...STOPS.map(n=>[n,route[n-1][1]]),[WAKE,'夢醒']].filter(([n])=>me.rooms[n]>=1)
-    content('<small>Dream Express</small><h2>遊玩記錄</h2><dl class="log"><dt>在車上的時間</dt><dd>'+clock(secs)+'</dd><dt>上車次數</dt><dd>'+(me.rides||0)+'</dd><dt>到達終點</dt><dd>'+(me.ends||0)+'</dd></dl>'+
-      (rows.length?'<dl class="log rooms">'+rows.map(([n,name])=>'<dt>'+name+'</dt><dd>'+clock(me.rooms[n])+'</dd>').join('')+'</dl>':'')+
-      '<hr><h3>存檔碼</h3><p>記錄只存在這個瀏覽器裡。在另一台裝置輸入這六個數字，就能接著走。不需要帳號。</p>'+
+    content('<small>Dream Express</small><h2>存檔</h2>'+
+      '<p>記錄只存在這個瀏覽器裡。在另一台裝置輸入這六個數字，就能接著走。不需要帳號。</p>'+
       '<div id="carry"><canvas id="saveQr" width="0" height="0"></canvas><div><output id="saveCode">'+code.slice(0,3)+' '+code.slice(3)+'</output><button id="copyCode">複製存檔碼</button><button id="copyLink">複製連結</button></div></div>'+
       '<form id="loadForm"><label for="loadCode">輸入存檔碼</label><input id="loadCode" autocomplete="off" inputmode="numeric" spellcheck="false" maxlength="200" placeholder="000 000"><button>讀取</button></form><p class="note">六位數帶走進度和總時間；掃描或用連結，連每一節的時間也會帶走。讀取時會和這裡的記錄合併，不會蓋掉。</p><output id="saveSaid" aria-live="polite"></output>'+
+      '<hr><dl class="log"><dt>在車上的時間</dt><dd>'+clock(secs)+'</dd><dt>上車次數</dt><dd>'+(me.rides||0)+'</dd><dt>到達終點</dt><dd>'+(me.ends||0)+'</dd></dl>'+
+      (rows.length?'<dl class="log rooms">'+rows.map(([n,name])=>'<dt>'+name+'</dt><dd>'+clock(me.rooms[n])+'</dd>').join('')+'</dl>':'')+
       '<hr><label class="share"><input type="checkbox" id="share"'+(diary.sharing?' checked':'')+'><span>匿名分享遊玩數據，幫助改進</span></label><p class="note">只有每節停留多久、門試了幾次、碰過什麼、從哪一節離開。沒有名字、帳號，也不記 IP。</p><button id="recordBack">返回票根</button>')
     const said=s=>$('#saveSaid').textContent=t(s)
     const copy=(what,ok)=>async()=>{try{await navigator.clipboard.writeText(what);said(ok)}catch{const r=document.createRange();r.selectNodeContents($('#saveCode'));getSelection().removeAllRanges();getSelection().addRange(r);said('請長按選取後複製')}}
@@ -267,18 +269,19 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   // faint, and only when somebody has stood about for a while or a door will not give
   let was=false
   const stuck=on=>{if(on!==was){was=on;$('#stuck').classList.toggle('show',on)}}
-  $('#stuck').onclick=()=>document.body.dataset.input==='pad'?ticket():report()
+  $('#stuckSave').onclick=()=>record()
+  $('#stuckReport').onclick=()=>document.body.dataset.input==='pad'?ticket():report()
   function ticket(){
     refresh=ticket
-    const complete=visited.size===total
+    const complete=visited.size===total,open=STOPS.filter(isOpen),left=open.filter(n=>!visited.has(n)).length,some=open.length<total
     const check=(id,label,key,pad)=>`<label>
       <input type="checkbox" id="${id}" aria-keyshortcuts="${key}">
       <kbd class="by-mouse" aria-hidden="true">${key}</kbd><kbd class="by-pad" aria-hidden="true">${pad}</kbd>
       <span>${label}</span></label>`
     const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','View')+
-      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><button id="report">報告問題</button><button id="rides">遊玩記錄與存檔碼</button>'+
+      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><div class="pair"><button id="rides">存檔</button><button id="report">回報問題</button></div>'+
       '<div class="ticket-help"><span class="by-pad">左搖桿／十字鍵 選擇　<kbd>A</kbd> 確定　<kbd>B</kbd> 返回</span><output id="switchResult" aria-live="polite"></output></div>'
-    content('<small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':language==='en'?(total-visited.size)+' / '+total+' stops remaining':language==='ja'?'残り '+(total-visited.size)+' 駅':'還有 '+(total-visited.size)+' 節未抵達。')+'</p>'+switches+'<div id="ledger">'+STOPS.map((n,j)=>'<button class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<hr>'+told(stories.at(-1).text)+'<button id="save">下載票根　↓</button>':''))
+    content('<small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'<div id="ledger">'+STOPS.map((n,j)=>'<button class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<hr>'+told(stories.at(-1).text)+'<button id="save">下載票根　↓</button>':''))
     if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
     $('#report').onclick=()=>{if(draft?.sent)draft=null;report()}
     $('#rides').onclick=record

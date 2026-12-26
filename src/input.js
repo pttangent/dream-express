@@ -3,7 +3,7 @@ import * as T from 'three'
 // Everything a visitor may have in hand: mouse and keys, a controller, a telephone. They all come down to the same few
 // things: turning the head, walking, touching what is in the middle of the view, putting down what one holds, asking
 // what there is to touch, and the line plan.
-//   mouse     the pointer is caught by the first click; Esc lets it go and opens the stamps
+//   mouse     the pointer is caught by the first click or step; Esc lets it go and opens the stamps; closing them goes on
 //   keys      WASD, Shift; Q what can be touched; E spatial audio; M mute; F full screen; 1 to 0 twice for a carriage
 //   pad       sticks walk and look; A touch, B put down, X spatial audio, Y highlight, View mute, Start stamps, LB info
 //   telephone drag or turn the telephone itself; the thumb walks
@@ -14,7 +14,7 @@ export const keep=()=>{try{localStorage[KEY]=JSON.stringify(hands)}catch{}}
 
 export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,travel,game,leaveGame,changed,catches=true}){
   const body=document.body,mid=()=>({clientX:innerWidth/2,clientY:innerHeight/2,pointerId:-1,pointerType:'mouse',button:0})
-  let locked=false,letGo=false,mode='',down=null,chosen=-1,until=0
+  let locked=false,letGo=false,loose=0,had=false,mode='',down=null,chosen=-1,until=0
   // what one is holding in one's hand right now decides which signs are shown
   function use(m){
     if(m===mode)return
@@ -26,7 +26,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   }
   addEventListener('pointerdown',e=>{if(e.pointerType==='touch')use('touch');else if(e.pointerType==='mouse')use('mouse')},true)
   use(matchMedia('(pointer:coarse)').matches?'touch':'mouse')
-  const centred=()=>locked||mode==='pad'
+  const centred=()=>locked||loose||mode==='pad'
 
   // ---- the middle of the view, as a finger. While something is being turned in the hands, the head keeps still
   function hold(button=0){if(down)return;const e={...mid(),button};down=e;press(e)}
@@ -34,19 +34,26 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   function turn(x,y){if(down&&drag){down.clientX+=x*620;down.clientY+=y*620;if(drag(down))return}look(-x,-y*(hands.upside?-1:1))}
 
   // ---- mouse
-  function grab(){if(!catches||!hands.lock||locked||!canvas.requestPointerLock||mode!=='mouse')return;try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}
+  const wanted=()=>catches&&hands.lock&&!locked&&!!canvas.requestPointerLock&&mode==='mouse'
+  function grab(){if(!wanted())return;try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}
+  // For a good second after Esc a browser does not let a page have the pointer again. Until it does, the pointer is out of
+  // sight and turns the head all the same, and it is asked for again and again; nobody has to click for it.
+  function resume(){if(!had||!wanted())return grab();loose=performance.now();body.classList.add('loose');again()}
+  function again(){if(!loose)return;if(ui.panel.open||!wanted()||performance.now()-loose>9000)return settle();grab();setTimeout(again,260)}
+  function settle(){loose=0;body.classList.remove('loose')}
+  addEventListener('blur',settle)
   function release(){if(locked){letGo=true;document.exitPointerLock()}}
   document.addEventListener('pointerlockchange',()=>{
-    locked=document.pointerLockElement===canvas;body.classList.toggle('locked',locked);free()
+    const kept=loose&&document.pointerLockElement===canvas;locked=document.pointerLockElement===canvas;body.classList.toggle('locked',locked);if(locked){had=true;settle()}if(!kept)free()
     if(!locked&&!letGo&&document.hasFocus()&&!ui.panel.open&&!busy()&&!leaveGame?.())ui.ticket()
     letGo=false
   })
-  document.addEventListener('mousemove',e=>{if(!locked||!able()||!e.movementX&&!e.movementY)return;use('mouse');const k=.0021*hands.speed;turn(clamp(e.movementX,-180,180)*k,clamp(e.movementY,-180,180)*k)})
-  document.addEventListener('mousedown',e=>{if(!locked)return;use('mouse');if(e.button===0)hold();else if(e.button===2)putDown(mid())})
+  document.addEventListener('mousemove',e=>{if(!locked&&!loose||!able()||!e.movementX&&!e.movementY)return;use('mouse');const k=.0021*hands.speed;turn(clamp(e.movementX,-180,180)*k,clamp(e.movementY,-180,180)*k)})
+  document.addEventListener('mousedown',e=>{if(!locked&&!loose||e.target.closest?.('#panel'))return;if(loose)grab();use('mouse');if(e.button===0)hold();else if(e.button===2)putDown(mid())})
   document.addEventListener('mouseup',e=>{if(e.button===0)free()})
   addEventListener('contextmenu',e=>{if(!e.target.closest?.('#panel'))e.preventDefault()})
   // reading something needs the pointer; afterwards it goes back
-  new MutationObserver(()=>{if(ui.panel.open){release();free();route(-1)}else grab()}).observe(ui.panel,{attributes:true,attributeFilter:['open']})
+  new MutationObserver(()=>{if(ui.panel.open){settle();release();free();route(-1)}else resume()}).observe(ui.panel,{attributes:true,attributeFilter:['open']})
   ui.panel.addEventListener('mousedown',e=>{if(e.button===2)ui.panel.close()})
 
   // ---- the line plan: once to choose, once more to go
@@ -68,6 +75,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
     if(e.code==='KeyM')return ui.sound()
     if(e.code==='KeyF')return ui.full()
     if(ui.panel.open)return
+    if(/^(Key[WASD]|Arrow\w+)$/.test(e.code)&&!busy())grab()
     const n=/^(?:Digit|Numpad)(\d)$/.exec(e.code)
     if(n){if(!busy())number((+n[1]+9)%10)}
     else if(e.code==='KeyQ')reveal()
@@ -151,5 +159,5 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   document.querySelector('#glow').onclick=()=>reveal()
   document.querySelector('#drop').onclick=()=>{if(!leaveGame?.())putDown(mid())}
   addEventListener('blur',()=>{free();last=null})
-  return {pad,tick,grab,use,get locked(){return locked},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
+  return {pad,tick,grab,use,get locked(){return locked||!!loose},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
 }
