@@ -170,7 +170,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   const table=l=>'<dl>'+l.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>'
   function guide(){
     const by=document.body.dataset.input,mouse=table([['W A S D','走路，按住 Shift 走快一點'],['滑鼠','點一下畫面後，移動就能環視'],['左鍵','點、拿起'],['右鍵','放下、關閉'],['Q','亮起可以碰的東西'],['R','回報問題'],['T','存檔'],['E','空間音效'],['M','開關聲音'],['F','全螢幕'],['1–0','按兩次，前往去過的車廂'],['Esc','沿途印章，放開滑鼠']])
-    const pad=table([['左搖桿','走路，按下走快一點'],['右搖桿','環視'],['A','點、拿起'],['B','放下、返回'],['Y','亮起可以碰的東西'],['X','空間音效'],['View','開關聲音'],['LB','解說牌'],['RB','全螢幕'],['十字鍵','選車廂，A 前往，B 返回'],['Start','沿途印章']])
+    const pad=table([['左搖桿','走路，按下走快一點'],['右搖桿','環視'],['A','點、拿起'],['B','放下、返回'],['Y','亮起可以碰的東西'],['X','空間音效'],['LT','開關聲音'],['View','回報問題'],['LB','解說牌'],['RB','全螢幕'],['十字鍵','選車廂，A 前往，B 返回'],['Start','沿途印章']])
     const touch=table([['左下搖桿','走路'],['拖曳','環視，也可以點右上角改用轉動手機'],['點一下','點、拿起'],['右側光點','亮起可以碰的東西'],['耳機圖示','空間音效'],['票根','開關聲音']])
     return (by==='pad'?pad:by==='touch'?touch:mouse)+'<div class="set">'+(by==='mouse'?'<label for="setLock">滑鼠鎖定在畫面中</label><input id="setLock" type="checkbox"'+(hands.lock?' checked':'')+'>':'')+'<label for="setSpeed">環視快慢</label><input id="setSpeed" type="range" min=".4" max="2.2" step=".1" value="'+hands.speed+'">'+(by==='touch'?'':'<label for="setUp">上下相反</label><input id="setUp" type="checkbox"'+(hands.upside?' checked':'')+'>')+'</div>'
   }
@@ -211,71 +211,47 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
       headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(what),signal:AbortSignal.timeout(15000)})
     if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
   }
-  // Asked once, when somebody has been all the way and is back on the platform. Only what they write goes along
-  let word
-  function comment(){
-    const d=word??={text:'',status:''}
-    refresh=comment
-    content('<small>Dream Express</small><h2>留言</h2><form id="bugForm">'+
-      '<label for="bugText">說說這趟的感受，幫助改進這班列車。</label>'+
-      '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
-      '<p class="note" id="reportPrivacy">只會送出你寫的內容、語言和操作方式。請勿填寫個人資料。</p>'+
-      '<p class="note">'+(document.body.dataset.input==='mouse'?'之後遇到問題，隨時按 R 就能回報。':'之後遇到問題，可以從票根回報。')+'</p>'+
-      '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">'+(d.sent?'關閉':'不用了')+'</button>'+
-      '<button type="submit" id="reportSend">送出留言</button></div></form>')
-    const form=$('#bugForm'),field=$('#bugText'),send=$('#reportSend'),back=$('#reportBack')
-    field.value=d.text;field.disabled=!!(d.pending||d.sent);send.hidden=!!d.sent;send.disabled=d.pending||!d.text.trim()
-    form.querySelector('output').textContent=t(d.status)
-    back.onclick=()=>panel.close()
-    field.oninput=()=>{d.text=field.value;d.request=null;send.disabled=!d.text.trim()}
-    form.onsubmit=async e=>{
-      e.preventDefault();if(d.pending||d.sent||!d.text.trim())return
-      d.pending=true;d.status='正在送出…';comment()
-      try{await post(d.request??={id:crypto.randomUUID(),room:id,controls:document.body.dataset.input||'mouse',language,message:d.text.trim(),context:{kind:'comment'}});d.sent=true;d.status='已收到你的留言，謝謝。'}
-      catch{d.status='暫時無法送出，請稍後重試。'}
-      finally{d.pending=false;if(panel.open&&refresh===comment)comment()}
-    }
-    // it comes by itself: whoever still holds a key down must not find it written in there, nor have a keyboard slide up
-    if(d.sent||d.pending)back.focus({preventScroll:true})
-    else if(document.body.dataset.input==='pad')field.focus({preventScroll:true})
-    else{panel.tabIndex=-1;panel.focus({preventScroll:true})}
-  }
-  let draft
-  function report(){
-    if(!draft||draft.room!==id)draft={room:id,controls:document.body.dataset.input||'mouse',message:'',status:'',context:context?.()}
+  // One window for whatever somebody wants to say. end: they have been all the way and are asked, once, how it was; it says so, and only what
+  // they write goes along. Otherwise also where they stood and what they had just done
+  const drafts={}
+  let saying=null
+  function report(end=false){
+    const k=end?'end':'any';let d=drafts[k];if(!d||!end&&d.room!==id||d.sent&&(refresh!==saying||!panel.open))d=drafts[k]={room:id,controls:document.body.dataset.input||'mouse',message:'',status:'',context:end?{kind:'comment'}:context?.()}
     // written down at the moment it is asked for, not when it is sent
-    else if((!panel.open||refresh!==report)&&!draft.pending&&!draft.request)draft.context=context?.()
-    const d=draft
-    refresh=report
-    content('<small id="reportRoom"></small><h2>回報問題</h2><form id="bugForm">'+
-      '<label for="bugText">發生了什麼？請寫下當時的操作。</label>'+
+    else if(!end&&(!panel.open||refresh!==saying)&&!d.pending&&!d.request)d.context=context?.()
+    const by=document.body.dataset.input,me=saying=()=>report(end)
+    refresh=me
+    content('<small id="reportRoom"></small><h2>回報</h2><form id="bugForm">'+
+      '<label for="bugText">'+(end?'說說這趟的感受，幫助改進這班列車。':'發生了什麼？請寫下當時的操作。')+'</label>'+
       '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
-      '<p class="note" id="reportPrivacy">會附上你現在的位置、視線方向、最近的操作和瀏覽器型號，幫助找到問題。請勿填寫個人資料。</p>'+
-      '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">返回票根</button>'+
+      (by==='pad'?'<p class="note">按 A 開始打字，按 B 結束。沒有鍵盤時，請打開 Windows 的螢幕小鍵盤。</p>':'')+
+      '<p class="note" id="reportPrivacy">'+(end?'只會送出你寫的內容、語言和操作方式。請勿填寫個人資料。':'會附上你現在的位置、視線方向、最近的操作和瀏覽器型號，幫助找到問題。請勿填寫個人資料。')+'</p>'+
+      (end?'<p class="note">'+(by==='mouse'?'之後遇到問題，隨時按 R 就能回報。':by==='pad'?'之後遇到問題，隨時按 View 鍵就能回報。':'之後遇到問題，可以從票根回報。')+'</p>':'')+
+      '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">'+(end?d.sent?'關閉':'不用了':'返回票根')+'</button>'+
       '<button type="submit" id="reportSend">送出回報</button></div></form>')
     $('#reportRoom').textContent=$('h1').textContent
     const form=$('#bugForm'),field=$('#bugText'),send=$('#reportSend'),back=$('#reportBack')
-    field.value=d.message;field.disabled=d.pending||d.sent
-    send.hidden=!!d.sent
-    send.disabled=d.pending||!d.message.trim()
+    field.value=d.message;field.disabled=!!(d.pending||d.sent)
+    send.hidden=!!d.sent;send.disabled=d.pending||!d.message.trim()
     form.querySelector('output').textContent=t(d.status)
-    back.onclick=()=>{if(d.sent)draft=null;ticket();$('#report').focus()}
+    back.onclick=()=>{if(end)return panel.close();if(d.sent)delete drafts[k];ticket();$('#report').focus()}
     field.oninput=()=>{d.message=field.value;d.request=null;send.disabled=!d.message.trim()}
     form.onsubmit=async e=>{
       e.preventDefault()
       if(d.pending||d.sent||!d.message.trim())return
-      d.pending=true;d.status='正在送出…';report()
+      d.pending=true;d.status='正在送出…';me()
       try{
-        d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim(),context:d.context}
-        await post(d.request)
+        await post(d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim(),context:d.context})
         d.sent=true;d.message='';d.request=null;d.status='已收到你的回報，謝謝。'
       }catch{d.status='暫時無法送出，請稍後重試。'}
       finally{
         d.pending=false
-        if(draft===d&&panel.open&&refresh===report)report()
+        if(drafts[k]===d&&panel.open&&refresh===saying)saying()
       }
     }
     if(d.sent||d.pending)back.focus({preventScroll:true})
+    // it came by itself: whoever still holds a key down must not find it written in there, nor have a keyboard slide up
+    else if(end&&by!=='pad'){panel.tabIndex=-1;panel.focus({preventScroll:true})}
     else field.focus({preventScroll:true})
   }
   // What this browser has kept of all the rides, and the same in a few signs, to go on with it somewhere else
@@ -302,28 +278,46 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   let was=false
   const stuck=on=>{if(on!==was){was=on;$('#stuck').classList.toggle('show',on)}}
   $('#stuckSave').onclick=()=>record()
-  $('#stuckReport').onclick=()=>document.body.dataset.input==='pad'?ticket():report()
+  $('#stuckReport').onclick=()=>report()
+  // One stop on the ticket: what is said there, its colours, and only then the way to it. Beside the list where there is
+  // room for two columns, otherwise right under the line that was touched
+  let stop=null;const broad=matchMedia('(min-width:640px) and (orientation:landscape)')
+  function place(){const card=$('#stop'),list=$('#ledger');if(!card||!list)return;const rows=[...list.querySelectorAll('button')],j=rows.findIndex(b=>+b.dataset.n===stop);if(broad.matches||j<0)$('#ticketSide').append(card);else rows[Math.min(rows.length-1,j|1)].after(card)}
+  function show(n,focus){
+    const card=$('#stop');if(!card)return
+    stop=n;const room=route[n-1],been=visited.has(n)||n===WAKE,ok=may(n),here=n===id
+    inside.querySelectorAll('#ledger button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)))
+    card.innerHTML='<small>'+(room?num(at(n))+(language==='en'?'':'　/　'+room[0]):'END')+'</small><h2>'+(room?room[1]:stories[n].name)+'</h2>'+(been?told(stories[n].text):'<p class="note">到過之後，這裡會有它的文字。</p>')+
+      (room?'<div class="swatches">'+room[4].map(c=>'<div><i style="background:'+c+'"></i>'+c.toUpperCase()+'</div>').join('')+'</div>':'')+
+      '<button id="visit"'+(ok&&!here?'':' disabled')+'>'+(here?'你在這裡':ok?'前往':'尚未抵達這節車廂')+'</button>'
+    localize(card);card.hidden=false;place()
+    $('#visit').onclick=()=>{if(!may(n)||n===id)return;panel.close();visit(n)}
+    if(focus){if(document.body.dataset.input==='pad')$('#visit').focus({preventScroll:true});if(!broad.matches)card.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  }
+  broad.addEventListener('change',()=>{if(panel.open&&refresh===ticket){if(broad.matches&&stop==null)show(first());else place()}})
+  const first=()=>STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
   function ticket(){
-    refresh=ticket
     const complete=visited.size===total,open=STOPS.filter(isOpen),left=open.filter(n=>!visited.has(n)).length,some=open.length<total
     const check=(id,label,key,pad)=>`<label>
       <input type="checkbox" id="${id}" aria-keyshortcuts="${key}">
       <kbd class="by-mouse" aria-hidden="true">${key}</kbd><kbd class="by-pad" aria-hidden="true">${pad}</kbd>
       <span>${label}</span></label>`
-    const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','View')+
+    const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','LT')+
       check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><div class="pair"><button id="rides">存檔</button><button id="report">回報問題</button></div>'+
       '<div class="ticket-help"><span class="by-pad">左搖桿／十字鍵 選擇　<kbd>A</kbd> 確定　<kbd>B</kbd> 返回</span><output id="switchResult" aria-live="polite"></output></div>'
-    content('<small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'<div id="ledger">'+STOPS.map((n,j)=>'<button class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<hr>'+told(stories.at(-1).text)+'<button id="save">下載票根　↓</button>':''))
+    if(refresh!==ticket||!panel.open)stop=null
+    refresh=ticket
+    content('<div class="ticket"><div class="ticketHead"><small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'</div><div class="ticketList"><div id="ledger">'+STOPS.map((n,j)=>'<button data-n="'+n+'" aria-pressed="false" class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button data-n="'+WAKE+'" aria-pressed="false" class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<div class="dreamt"><hr>'+told(stories.at(-1).text)+'</div><button id="save">下載票根　↓</button>':'')+'</div><div id="ticketSide"><div id="stop" hidden></div></div></div>')
+    if(stop!=null)show(stop);else if(broad.matches)show(first())
     if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
-    $('#report').onclick=()=>{if(draft?.sent)draft=null;report()}
+    $('#report').onclick=()=>report()
     $('#rides').onclick=record
     $('#soundEnabled').onchange=noise
     $('#spatial').onchange=spatial
     $('#screen').onchange=full
     $('#screen').disabled=!document.fullscreenEnabled
     syncSwitches()
-    const end=$('#end');if(end)end.onclick=()=>{if(!may(WAKE))return;panel.close();visit(WAKE)}
-    inside.querySelectorAll('#ledger button:not(#end)').forEach((b,j)=>b.onclick=()=>{if(!may(STOPS[j])){$('#switchResult').textContent=t('尚未抵達這節車廂');return}panel.close();visit(STOPS[j])})
+    inside.querySelectorAll('#ledger button').forEach(b=>b.onclick=()=>show(+b.dataset.n,true))
     if(complete)$('#save').onclick=ticketDownload
   }
   $('#info').onclick=info;$('#count').onclick=ticket
@@ -406,5 +400,5 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   $('#fullscreen').onclick=full
   // which of the two buttons lead anywhere just now
   const ways=(back,on)=>{$('#previous').hidden=!back;$('#go').hidden=!on}
-  return{arrive,map,ways,ticket,report,comment,record,stuck,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
+  return{arrive,map,ways,ticket,report,record,stuck,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
 }

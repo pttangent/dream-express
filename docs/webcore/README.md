@@ -137,6 +137,13 @@
 - **磚**：地板的著色器和種草的程式用同一條公式，所以草只長在缺磚的地方和磚縫裡。
 - **常春藤**：整片垂下來的生成模型，減面後使用。
 
+### 掌機、隨身聽、扭蛋
+
+- 掌機裡是一片沒有邊的草地（`src/webcoreMeadow.js`），每一格由座標算出來，走回去還是同一個樣子。高草裡會遇到東西，可以打、可以裝進扭蛋、可以逃。照 1998 年前後能做到的畫：160×144 點、四階灰、8 點一格、16 點的字、一次兩行。八隻小東西在 `src/webcoreCritters.js`，文字在 `src/webcoreMeadow.json`。改了文字要重跑 `node tools/webcore-font.mjs <unifont 的 hex 檔>`，把用到的字收進 `src/webcoreFont.json`
+- 隨身聽（`src/webcoreStereo.js`）可以暫停、換上一首下一首，放下之後繼續播
+- 扭蛋機（`src/webcoreEggs.js`）有 70 顆，轉出來的都留在地上
+- 檢查：`node tools/held-walk.mjs`
+
 ## 不能閃
 
 走過高對比的圖案，畫面就會閃。[WCAG](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html) 的上限是一秒三次。我們用程式走十二條路線，近似地數每一塊畫面每秒變亮變暗幾次。
@@ -208,6 +215,7 @@ Blender -b -P blender/webcore_things.py -- bake 40
 
 - 牆上的紅心 Q 和 K（`public/webcore/queen.webp`、`king.webp`）以接龍的 CC0 紅心牌為參考，用 ImageGen 分別重繪。
 
+- 掌機的字取自 [GNU Unifont](https://unifoundry.com/unifont/) 17.0.03（SIL OFL 1.1），只收用到的字。
 - 隨身聽的三首曲子都是 OpenGameArt 上的 CC0 作品，統一音量、轉成 AAC：[Final Hour](https://opengameart.org/content/final-hour)（isaiah658）、[Technomania 101](https://opengameart.org/content/technomania101-2000s-europop-electronic-dance-music)（fupi）、[Hypnotic Chill](https://opengameart.org/content/hypnotic-chill-extended-4-minute-mix)（cynicmusic）。按下播放才下載。
 
 - `public/webcore/latch.wav` 從 Sound 生成的門把音效剪出鎖舌聲，濾掉低頻並淡出。

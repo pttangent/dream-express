@@ -5,9 +5,18 @@ import * as T from 'three'
 // what there is to touch, and the line plan.
 //   mouse     the pointer is caught by the first click or step; Esc lets it go and opens the stamps; closing them goes on
 //   keys      WASD, Shift; Q what can be touched; E spatial audio; M mute; F full screen; 1 to 0 twice for a carriage
-//   pad       sticks walk and look; A touch, B put down, X spatial audio, Y highlight, View mute, Start stamps, LB info
+//   pad       sticks walk and look; A touch, B put down, X spatial audio, Y highlight, LT mute, View report, Start stamps, LB info
 //   telephone drag or turn the telephone itself; the thumb walks
 const KEY='dreamHands',{clamp}=T.MathUtils
+// Letters for whoever holds a pad come from the keyboard of the system (Windows has one that is made for a pad). Pages may only ask for it;
+// where the system does not answer, it has to be opened by hand. While one writes, every button belongs to it, and B ends the writing.
+export const typing={field:null,done:null}
+export function write(field,done){
+  typing.field=field;typing.done=done;field.setAttribute('virtualkeyboardpolicy','manual');field.focus({preventScroll:true});document.body.classList.add('typing');try{navigator.virtualKeyboard?.show()}catch{}
+}
+export function written(){
+  const {field,done}=typing;if(!field)return;typing.field=typing.done=null;field.removeAttribute('virtualkeyboardpolicy');document.body.classList.remove('typing');try{navigator.virtualKeyboard?.hide()}catch{}done?.()
+}
 export const hands={lock:true,speed:1,upside:false,gyro:false}
 try{Object.assign(hands,JSON.parse(localStorage[KEY]||'{}'))}catch{}
 export const keep=()=>{try{localStorage[KEY]=JSON.stringify(hands)}catch{}}
@@ -76,6 +85,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   // ---- keys
   addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return
+    if(typing.field)return
     use('mouse')
     if(e.code==='Escape'&&!ui.panel.open){
       if(chosen>=0)return route(-1)
@@ -111,7 +121,9 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
     pad.x=pad.y=0;pad.run=false;if(!g){was.length=0;if(mode==='pad')use(matchMedia('(pointer:coarse)').matches?'touch':'mouse');return}
     const on=i=>!!g.buttons[i]?.pressed,hit=i=>on(i)&&!was[i],off=i=>!on(i)&&was[i],[lx,ly]=soft(g.axes[0]||0,g.axes[1]||0),[rx,ry]=soft(g.axes[2]||0,g.axes[3]||0)
     if(lx||ly||rx||ry||g.buttons.some((b,i)=>b.pressed&&!was[i]))use('pad')
-    if(mode==='pad'){
+    if(mode==='pad'&&typing.field){
+      if(!typing.field.isConnected||document.activeElement!==typing.field||hit(1))written()
+    }else if(mode==='pad'){
       const dirs=[[14,-1,0],[15,1,0],[12,0,-1],[13,0,1]],cross=dirs.filter(([i])=>hit(i))
       const axis=ui.panel.open&&Math.max(Math.abs(lx),Math.abs(ly))>.45
         ?Math.abs(lx)>Math.abs(ly)?(lx<0?0:1):(ly<0?2:3):-1
@@ -124,7 +136,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
       if(ui.panel.open){
         for(const [,x,y] of cross)step(x,y)
         if(ry)ui.panel.scrollTop+=ry*900*dt
-        if(hit(0)){const o=document.activeElement;if(ui.panel.contains(o)&&o!==ui.panel)o.click();else step(0,1)}
+        if(hit(0)){const o=document.activeElement;if(ui.panel.contains(o)&&o.matches('textarea,input:not([type=checkbox]):not([type=range])'))write(o,()=>(ui.panel.querySelector('#reportSend:not(:disabled)')||o).focus({focusVisible:true}));else if(ui.panel.contains(o)&&o!==ui.panel)o.click();else step(0,1)}
         if(hit(1)&&ui.panel.querySelector('#reportBack'))ui.panel.querySelector('#reportBack').click()
         else if(hit(1)||hit(9))ui.panel.close()
       }else if(chosen>=0){
@@ -142,13 +154,14 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
         if(hit(0))hold();if(off(0))free();if(hit(1))putDown(mid());if(hit(3))reveal();if(hit(9)&&!busy())ui.ticket();if(hit(4)&&!busy())ui.info()
         if(cross.length&&!busy()){if(!game?.(cross[0])){const j=Math.max(0,ui.here());route(j);ui.ask(j,'A 前往　B 返回',1e6)}}
       }
-      if(eaten){if(hit(8))ui.sound()}
-      else if(hit(2)||hit(8)||hit(5)&&document.fullscreenEnabled){
-        const id=hit(2)?'spatial':hit(8)?'soundEnabled':'screen'
+      if(hit(8)){if(!ui.panel.querySelector('#bugForm')||!ui.panel.open)ui.report()}
+      else if(eaten){if(hit(6))ui.sound()}
+      else if(hit(2)||hit(6)||hit(5)&&document.fullscreenEnabled){
+        const id=hit(2)?'spatial':hit(6)?'soundEnabled':'screen'
         const box=ui.panel.open&&ui.panel.querySelector('#'+id)
         if(box){box.focus({focusVisible:true});box.click()}
         else if(hit(2))ui.spatial()
-        else if(hit(8))ui.sound()
+        else if(hit(6))ui.sound()
         else ui.full()
       }
     }

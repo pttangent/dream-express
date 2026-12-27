@@ -26,18 +26,21 @@ export const interactions={
   "會附上你現在的位置、視線方向、最近的操作和瀏覽器型號，幫助找到問題。請勿填寫個人資料。":["Your position, where you are looking, your last few actions and your browser version are attached to help track the problem down. Please leave out personal information.", "現在の位置、視線の向き、直前の操作、ブラウザの種類が一緒に送られ、原因を探す手がかりになります。個人情報は入力しないでください。"],
   '請先開啟聲音':['Turn on sound to listen','音をオンにしてください'],
   '收音機播放中':['Radio on','ラジオを再生中'],
-  '隨身聽播放中':['Tape playing','テープを再生中'],
+  '已暫停':['Paused','一時停止'],
   '已停止播放':['Playback stopped','再生停止'],
   '發生了什麼？請寫下當時的操作。':['What happened? Tell us what you did just before it happened.','何が起きましたか？ 直前の操作もお書きください。'],
-  '留言':['Leave a comment','ひとこと'],
   '說說這趟的感受，幫助改進這班列車。':['How was the ride? Your thoughts help improve the train.','旅の感想をお聞かせください。列車の改善に役立てます。'],
   '只會送出你寫的內容、語言和操作方式。請勿填寫個人資料。':['Only what you write, your language and how you play are sent. Please leave out personal information.','送信されるのは、書いた内容、言語、操作方法だけです。個人情報は入力しないでください。'],
   '靜音':['Mute','ミュート'],
   '之後遇到問題，隨時按 R 就能回報。':['If something goes wrong later, press R at any time to report it.','何か問題があれば、いつでも R キーで報告できます。'],
   '之後遇到問題，可以從票根回報。':['If something goes wrong later, you can report it from your ticket.','何か問題があれば、切符から報告できます。'],
   '不用了':['No thanks','今はしない'],
-  '送出留言':['Send','送信する'],
-  '已收到你的留言，謝謝。':['Comment received. Thank you.','ひとことを受け取りました。ありがとうございます。'],
+  '前往':['Go there','ここへ行く'],
+  '你在這裡':['You are here','現在地'],
+  '到過之後，這裡會有它的文字。':['Its words will be here once you have been there.','訪れると、ここに言葉が現れます。'],
+  '回報':['Feedback','ご意見・報告'],
+  '按 A 開始打字，按 B 結束。沒有鍵盤時，請打開 Windows 的螢幕小鍵盤。':['Press A to type and B when you are done. Without a keyboard, open the on-screen keyboard of Windows.','A で入力を始め、B で終わります。キーボードがない場合は、Windows のスクリーンキーボードを開いてください。'],
+  '之後遇到問題，隨時按 View 鍵就能回報。':['If something goes wrong later, press View at any time to report it.','何か問題があれば、いつでも View ボタンで報告できます。'],
   '返回票根':['Back to ticket','切符に戻る'],
   '送出回報':['Send report','送信する'],
   '正在送出…':['Sending…','送信中…'],
@@ -102,7 +105,7 @@ export function hintFor(key,mode){return modes.get(key)?.[mode]??key}
 controls(
   ['打字後按 Enter 傳送，右鍵離開','Type, then press Enter to send · Right click to leave','入力して Enter で送信　右クリックで離れる'],
   ['點輸入框打字，點視窗外離開','Tap the field to type · Tap outside the window to leave','入力欄をタップして入力　ウィンドウの外をタップで離れる'],
-  ['A 輸入，X 刪除，LB RB 換頁，RT 傳送，B 離開','A to type · X to delete · LB RB for more letters · RT to send · B to leave','A で入力　X で削除　LB RB で切替　RT で送信　B で離れる'])
+  ['左右選擇，A 打字或確定，B 返回','D-pad to choose · A to type or confirm · B to go back','十字キーで選択　A で入力・決定　B で戻る'])
 controls(
   ['A D 移動，W 旋轉，S 加速，左鍵落到底，右鍵離開','A D to move · W to turn · S for faster · Left click to drop · Right click to leave','A D で移動　W で回転　S で加速　左クリックで落とす　右クリックで離れる'],
   ['左右滑移動，點一下旋轉，往下滑落到底，點螢幕外離開','Slide to move · Tap to turn · Flick down to drop · Tap outside the screen to leave','左右にスライドで移動　タップで回転　下へはらって落とす　画面の外をタップで離れる'],
@@ -115,6 +118,14 @@ controls(
   ['WASD 移動，右鍵離開','WASD to move · Right click to leave','WASD で移動　右クリックで離れる'],
   ['往哪邊滑就往哪邊走，點視窗外離開','Swipe the way you want to go · Tap outside the window to leave','行きたい方へスワイプ　ウィンドウの外をタップで離れる'],
   ['十字鍵移動，B 離開','D-pad to move · B to leave','十字キーで移動　B で離れる'])
+controls(
+  ['WASD 移動，左鍵確定，X 返回，右鍵放下','WASD to move · Left click for A · X for B · Right click to put it down','WASD で移動　左クリックで決定　X で戻る　右クリックで置く'],
+  ['按掌機上的鍵，點旁邊放下','Press its keys · Tap beside it to put it down','本体のボタンを押す　横をタップで置く'],
+  ['十字鍵移動，A 確定，B 返回或放下','D-pad to move · A to choose · B to go back or put it down','十字キーで移動　A で決定　B で戻る・置く'])
+controls(
+  ['左鍵暫停或播放，A D 切歌，右鍵放下','Left click to pause or play · A D to change the tape · Right click to put it down','左クリックで再生・一時停止　A D で曲送り　右クリックで置く'],
+  ['點中間暫停或播放，點左右切歌，點旁邊放下','Tap the middle to pause or play · Tap left or right to change the tape · Tap beside it to put it down','中央をタップで再生・一時停止　左右をタップで曲送り　横をタップで置く'],
+  ['A 暫停或播放，左右切歌，B 放下','A to pause or play · D-pad left and right to change the tape · B to put it down','A で再生・一時停止　十字キー左右で曲送り　B で置く'])
 controls(
   ['WASD 搖桿，右鍵放下','WASD for the stick · Right click to put it down','WASD でスティック　右クリックで置く'],
   ['滑動搖桿，點螢幕放下','Slide for the stick · Tap to put it down','スライドでスティック　タップで置く'],

@@ -103,7 +103,7 @@ function pose(p,c,returning=false){
 // Back on the platform after the whole way, for the first time: as soon as the eyes are open one is asked how it was. Once only
 let home=null
 const heard=()=>{try{return localStorage.dreamAsked==='1'}catch{return true}}
-function askOnce(){if(home==null)return;if(at!==0){home=null;return}if(trip||ui.panel.open)return;home=null;try{localStorage.dreamAsked='1'}catch{}ui.comment()}
+function askOnce(){if(home==null)return;if(at!==0){home=null;return}if(trip||ui.panel.open)return;home=null;try{localStorage.dreamAsked='1'}catch{}ui.report(true)}
 function swap(target,returning=false){
   traffic.finish()
   if(at===WAKE&&target.p.id===0&&!heard())home=true
@@ -112,7 +112,7 @@ function swap(target,returning=false){
   pose(world.p,cam,returning)
   bob=stepSpeed=dist=0;arriving=true
   audio.room(at,world.p,world.gear?.anchors)
-  if(world.gear?.speaks)world.gear.sound=(...args)=>{if(world===target)audio.device(...args)}
+  if(world.gear?.speaks)world.gear.sound=(...args)=>{if(world!==target)return;const said=audio.device(...args);if(typeof said==='string')ui.toast(said,1800);return said}
   if(!free&&STOPS.includes(at)&&!journey.been(at))audio.latch('collect')
   journey.enter(at);const lock=world.gear?.lock
   if(lock){lock.sound=audio.latch;if(journey.unlocked(at)||returning||free&&at!==WAKE&&!lock.show)lock.skip?.();else if(journey.passed(at))lock.known?.()}

@@ -47,19 +47,19 @@ function recording(ctx){
   return buffer
 }
 // The tapes in the personal stereo of 07, one after the other. They come over the wire only once it is switched on
-const TAPES=['final-hour','technomania','hypnotic-chill']
+const TAPES=['final-hour','technomania','hypnotic-chill'],TITLES=['Final Hour · isaiah658','Technomania 101 · fupi','Hypnotic Chill · cynicmusic']
 export function transport(ctx,mix){
-  let playing=null,side=0,el=null,line=null
+  let playing=null,side=0,el=null,line=null,held=false
   // one element for all of them: it streams, so that no four minutes of sound lie about unpacked. The next tape follows by itself
   function tape(){
     if(!el){el=new Audio();el.preload='none';line=ctx.createMediaElementSource(el);el.onended=()=>{if(playing?.el){side=(side+1)%TAPES.length;load();el.play().catch(()=>{})}}}
-    load();return line
+    if(!held)load();held=false;return line
   }
   function load(){el.src=`${import.meta.env?.BASE_URL??'/'}webcore/tape-${TAPES[side]}.m4a`}
   function stop(){
     if(!playing)return
     const {src,g,el:tapes}=playing,t=ctx.currentTime
-    g.gain.setTargetAtTime(0,t,.009);if(tapes){tapes.pause();side=(side+1)%TAPES.length;setTimeout(()=>src.disconnect(g),80)}else src.stop(t+.055);playing=null
+    g.gain.setTargetAtTime(0,t,.009);if(tapes){tapes.pause();held=true;setTimeout(()=>src.disconnect(g),80)}else src.stop(t+.055);playing=null
   }
   function toggle(name,at){
     const same=playing?.name===name
@@ -71,6 +71,14 @@ export function transport(ctx,mix){
     playing={name,src,g,p,at,el:music&&el}
     return true
   }
+  // the keys of the stereo. A tape that was paused goes on from the same place
+  function key(what,at){
+    const on=playing?.name==='player'
+    if(what==='pause'&&on){stop();return null}
+    if(what==='next'||what==='prev'){side=(side+(what==='next'?1:TAPES.length-1))%TAPES.length;held=false;if(on){load();el.play().catch(()=>{});return TITLES[side]}}
+    if(!on)toggle('player',at)
+    return TITLES[side]
+  }
   function tick(eye,hush=0){
     if(!playing||!eye)return
     const {at,g,p}=playing
@@ -78,5 +86,5 @@ export function transport(ctx,mix){
     const d=at?Math.hypot(at.x-eye.x,at.y-eye.y,at.z-eye.z):1
     g.gain.setTargetAtTime(.95*(1-hush)/(1+.32*d*d),ctx.currentTime,.07)
   }
-  return {stop,toggle,tick,get playing(){return playing&&{name:playing.name,tape:playing.el?TAPES[side]:null,at:playing.el?.currentTime}}}
+  return {stop,toggle,key,tick,get playing(){return playing&&{name:playing.name,tape:playing.el?TAPES[side]:null,at:playing.el?.currentTime}}}
 }

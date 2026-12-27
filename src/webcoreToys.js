@@ -7,6 +7,7 @@ import {matter} from './webcoreMatter.js'
 import {Bodies} from './webcoreBody.js'
 import {dog} from './webcoreDog.js'
 import {touch} from './webcorePage.js'
+import {eggs} from './webcoreEggs.js'
 import {collection} from './webcoreCollection.js'
 import {digits} from './webcorePixel.js'
 
@@ -161,9 +162,9 @@ export function toys(scene,p,still,set,mobile,head){
     for(let i=0;i<4;i++){const a=i*1.57+1,d=.26+.05*(i%2);loose(copy('cd'+i),{drum:[.06,.06,.0009]},'acrylic',{at:[x+d*Math.cos(a),.003,z+d*Math.sin(a)],turn:[i%2?0:Math.PI,a,0]})}}
   const [bx,bz]=LOOSE.bin;loose(copy('bin'),{drum:[.112,.142,.15],open:true},'steel',{at:[bx,.151,bz],kg:.55})
   for(let i=0;i<7;i++){const a=i*2.1,d=i<4?.045:.30+.06*(i%3);loose(copy('wad'+i),{ball:.031},'crease',{at:[bx+d*Math.cos(a)*(i<4?1:-Math.abs(Math.cos(a))/Math.max(.1,Math.abs(Math.cos(a)))*Math.sign(Math.cos(a))),i<4?.06+i*.06:.035,bz+d*Math.sin(a)],turn:[i,i*2,i*3],kg:.005})}
-  const items=collection(scene,set.goods.see,still,s=>sound(s))
+  const items=collection(scene,set.goods.see,still,(...a)=>sound(...a))
   // a coin, a turn, an egg
-  const eggs=[0,1,2].map(i=>{const b=loose(copy('capsule'+i),{ball:.0285},'candy',{at:[TOYS.egg[0]+.30+.09*i,.03,TOYS.egg[1]-.12-.07*i],turn:[i*2,i,0],kg:.02});b.spring=.5;return b});let next=0
+  for(const i of [1,2])used.add('capsule'+i);const shells=eggs(scene,copy('capsule0'),bodies,r);grab.push(...shells.all)
   const machine=spot('egg',()=>{},.42);let coin=-9
   // where each lies: a soft dark patch, tighter the closer to the floor
   // The bundle touches the tabletop at the folded rim and the spread cut ends.
@@ -173,22 +174,22 @@ export function toys(scene,p,still,set,mobile,head){
     o.position.set(F.table[0]+x,.7406,F.table[1]+z);o.rotation.set(0,.30,0)
     o.scale.set(w,k,d);o.updateMatrix();spots.setMatrixAt(grab.length+i,o.matrix)
   })
-  const patch=()=>{grab.forEach((b,i)=>{const s=b.shape,w=s.ball?s.ball*1.5:s.drum?s.drum[0]*2.5:Math.max(s.box[0],s.box[2])*2.7,low=Math.max(0,b.p.y-(s.ball||(s.drum?s.drum[2]:Math.min(...s.box))));o.position.set(b.p.x,.006+i*.00003,b.p.z);o.rotation.set(0,Math.atan2(2*(b.q.w*b.q.y+b.q.x*b.q.z),1-2*(b.q.y**2+b.q.x**2)),0);o.scale.set(w*(1+low),Math.max(.001,Math.min(1,1-low*2.4)),w*(1+low));o.updateMatrix();spots.setMatrixAt(i,o.matrix)});spots.instanceMatrix.needsUpdate=true}
-  for(let i=0;i<300;i++)bodies.step();for(const b of grab){b.asleep=true;b.v.set(0,0,0);b.w.set(0,0,0);b.rest=1;b.hit=0;bodies.show(b)}patch()
+  const patch=()=>{grab.forEach((b,i)=>{const s=b.shape,w=s.ball?s.ball*1.5:s.drum?s.drum[0]*2.5:Math.max(s.box[0],s.box[2])*2.7,low=Math.max(0,b.p.y-(s.ball||(s.drum?s.drum[2]:Math.min(...s.box))));o.position.set(b.p.x,.006+i*.00003,b.p.z);o.rotation.set(0,Math.atan2(2*(b.q.w*b.q.y+b.q.x*b.q.z),1-2*(b.q.y**2+b.q.x**2)),0);o.scale.set(w*(1+low),b.off?.00001:Math.max(.001,Math.min(1,1-low*2.4)),w*(1+low));o.updateMatrix();spots.setMatrixAt(i,o.matrix)});spots.instanceMatrix.needsUpdate=true}
+  for(let i=0;i<300;i++)bodies.step();for(const b of grab){b.asleep=true;b.v.set(0,0,0);b.w.set(0,0,0);b.rest=1;b.hit=0;bodies.show(b)}shells.show();patch()
   if(import.meta.env.DEV)window.webcoreBodies=bodies
   const cat=dog(scene,p,set.goods.take('dog'),still)
   for(const n of all.keys())if(!used.has(n)&&!/^(violet1|ivy1|chunk|bell)/.test(n))console.warn('left out:',n)
   for(const m of only){m.visible=false;m.traverse(q=>{q.castShadow=false})}
   let rung=0,now=0,then=0,sound=()=>{},quiet=0,eye=null;const eggAt=new T.Vector3()
   bodies.noise=(b,speed)=>{if(speed>.7&&b.p.z<4&&now>rung){rung=now+.12;touch(b.p.x,b.p.y,b.p.z)}if(now<quiet||speed<.45)return;quiet=now+.045;const d=eye?b.p.distanceTo(eye.position):9;if(d<6)sound('knock',Math.min(1,speed/3.5)*Math.max(.12,1-d/6),b.of,b.r,b.p)}
-  return {only,never,bodies,items,cabinet,set sound(f){sound=f},
+  return {only,never,bodies,shells,items,cabinet,set sound(f){sound=f},
     set called(f){called=f},
     hit(ray,hover){if(cabinet.on){if(!hover)cabinet.leave();return null}let best=null,d=3.6;const far=(c,r0,q)=>{S.set(c,r0);const w=ray.ray.intersectSphere(S,v);if(!w)return;const e=w.distanceTo(ray.ray.origin);if(e<d){d=e;best=q}}
-      for(const b of grab)far(b.p,Math.max(.055,b.r*.92),b);for(const q of [...live,cat,head])far(v.set(q.x,q.y??q.h*.5,q.z).clone(),q.r??q.h*.45,q)
-      if(best&&!hover){if(best.pts||best.shape)bodies.throwUp(best,eye);else{best.kick=now;if(best===pal)called();else best.touched?.();if(best===machine&&now-coin>.7){coin=now;const b=eggs[next++%3],[x,z]=TOYS.egg;b.p.set(x+.20*Math.sin(1.2),.115,z+.20*Math.cos(1.2));b.v.set(.75*Math.sin(1.2),.1,.75*Math.cos(1.2));b.w.set(6,0,-5);bodies.wake(b)}}}
+      for(const b of grab)if(!b.off)far(b.p,Math.max(.055,b.r*.92),b);for(const q of [...live,cat,head])far(v.set(q.x,q.y??q.h*.5,q.z).clone(),q.r??q.h*.45,q)
+      if(best&&!hover){if(best.pts||best.shape)bodies.throwUp(best,eye);else{best.kick=now;if(best===pal)called();else best.touched?.();if(best===machine&&now-coin>.7){coin=now;shells.turn()}}}
       return best?cabinet.on?{tone:'key',message:cabinet.tip}:{tone:best.shape||best===pal&&!hover?null:'key'}:null},
     tick(time,cam,transit){now=time;eye=cam;cabinet.tick(time,cam,transit);items.tick(time,cam,transit);const t=still?0:time,dt=Math.max(0,Math.min(.05,time-then));then=time
       for(const q of live){const a=time-q.kick;q.f(t,a<.8?Math.exp(-a*5)*(1-a/.8):0,cam)}
-      bodies.run(dt,cam,!transit);if(bodies.list.some(b=>!b.asleep))patch();if(!transit)cat.walk(time,cam)}
+      bodies.run(dt,cam,!transit);shells.tick();if(bodies.list.some(b=>!b.asleep))patch();if(!transit)cat.walk(time,cam)}
   }
 }

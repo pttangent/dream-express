@@ -4,20 +4,20 @@ import {oval} from './webcorePhonePlan.js'
 // as far and as fast. The button on the right puts it down again. With keys there is only the stick.
 const WAYS={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]}
 const CAPS=[[0,.0115,'#f0c83a',0],[-.0115,0,'#f07fae',2],[0,-.0115,'#35c6b4',3],[.0115,0,'#4a7cf0',1]]
+// what every device with keys needs: a plastic, a cap with a rounded rim (dish sinks its middle), a cross, and a spring under each
+export const mat=(c,r=.34)=>new T.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:.35,clearcoatRoughness:.3})
+export const cap=(o,h,dish,at=[.90,.97,1])=>{const n=o.length,P=[],I=[],prof=[[1,0],[1,h*.62],[at[1],h*.88],[at[0],h],[.62,h+dish*.6],[.3,h+dish*.92]];for(const [r,y] of prof)for(const [x,z] of o)P.push(x*r,y,z*r);P.push(0,h+dish,0);for(let j=0;j<prof.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const e=(prof.length-1)*n;for(let i=0;i<n;i++)I.push(e+i,prof.length*n,e+(i+1)%n)
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
+export const plus=(arm,w,deep=.0038,edge=.0007)=>new T.ExtrudeGeometry(new T.Shape([[w,w],[w,arm],[-w,arm],[-w,w],[-arm,w],[-arm,-w],[-w,-w],[-w,-arm],[w,-arm],[w,-w],[arm,-w],[arm,w]].map(([x,z])=>new T.Vector2(x,z))),{depth:deep,bevelEnabled:true,bevelSize:edge,bevelThickness:edge,bevelSegments:3,curveSegments:4}).rotateX(-Math.PI/2)
+// hard while the thumb is on it, softer on the way back, so that it comes home with a little swing
+export const spring=()=>({v:0,s:0}),step=(q,want,dt,on)=>{for(let t=dt;t>1e-6;t-=.004){const d=Math.min(t,.004);q.s+=((want-q.v)*(on?4600:2300)-q.s*(on?105:22))*d;q.v+=q.s*d}return q.v}
 export function gamepad(item,say,still){
   const inside=new T.Group();inside.position.copy(item.model.position);item.root.add(inside)
-  const mat=(c,r=.34)=>new T.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:.35,clearcoatRoughness:.3})
-  // a flat cap with a rounded rim; dish sinks its middle
-  const cap=(o,h,dish,at=[.90,.97,1])=>{const n=o.length,P=[],I=[],prof=[[1,0],[1,h*.62],[at[1],h*.88],[at[0],h],[.62,h+dish*.6],[.3,h+dish*.92]];for(const [r,y] of prof)for(const [x,z] of o)P.push(x*r,y,z*r);P.push(0,h+dish,0);for(let j=0;j<prof.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const e=(prof.length-1)*n;for(let i=0;i<n;i++)I.push(e+i,prof.length*n,e+(i+1)%n)
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
   const put=(g,m,x,y,z,to=inside)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;q.userData.loose=true;to.add(q);return q}
   // the stick turns about a point well inside the shell
   const stick=new T.Group();stick.position.set(-.052,.0290,-.030);inside.add(stick);put(new T.CylinderGeometry(.0048,.0062,.0160,24),mat('#14151b',.6),0,.0080,0,stick);put(new T.SphereGeometry(.0098,28,12,0,7,0,1.25),mat('#1c1e28',.5),0,-.0052,0,stick);put(cap(oval(.0226,.0226,2,44),.0050,-.0013),mat('#ece6d6',.55),0,.0150,0,stick)
-  const arm=.0122,w=.0043,shape=[[w,w],[w,arm],[-w,arm],[-w,w],[-arm,w],[-arm,-w],[-w,-w],[-w,-arm],[w,-arm],[w,-w],[arm,-w],[arm,w]],plate=new T.Shape(shape.map(([x,z])=>new T.Vector2(x,z)))
-  const cross=new T.Group();cross.position.set(-.052,.0342,.010);inside.add(cross);put(new T.ExtrudeGeometry(plate,{depth:.0038,bevelEnabled:true,bevelSize:.0007,bevelThickness:.0007,bevelSegments:3,curveSegments:4}).rotateX(-Math.PI/2),mat('#f1f2f4'),0,.0007,0,cross)
+  const cross=new T.Group();cross.position.set(-.052,.0342,.010);inside.add(cross);put(plus(.0122,.0043),mat('#f1f2f4'),0,.0007,0,cross)
   const caps=CAPS.map(([x,z,c,id])=>{const q=put(cap(oval(.0106,.0106,2,34),.0058,.0006),mat(c,.26),.053+x,.0334,-.020+z);q.userData.id=id;return q})
-  // everything here hangs on a spring: hard while the thumb is on it, softer on the way back, so that it comes home with a little swing
-  const spring=()=>({v:0,s:0}),step=(q,want,dt,on)=>{for(let t=dt;t>1e-6;t-=.004){const d=Math.min(t,.004);q.s+=((want-q.v)*(on?4600:2300)-q.s*(on?105:22))*d;q.v+=q.s*d}return q.v}
   const sx=spring(),sy=spring(),cx=spring(),cy=spring(),deep=CAPS.map(spring),tx=spring(),ty=spring(),held=new Set(),give={x:0,z:0,y:0};let on=false,now=0,was=[],real=[0,0]
   const read=()=>{try{return [...navigator.getGamepads?.()||[]].find(q=>q?.connected&&q.buttons.length>=10)}catch{return null}}
   const up=e=>held.delete(e.code)

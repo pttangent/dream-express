@@ -34,8 +34,8 @@ thing('handheld',t=>{
   const W=.078,H=.134,o=rr(W,H,[.024,.006,.006,.006],8);t.shell(slab(o,.0265,.0042,{n:5}),VIOLET,.09)
   at([0,.0125,.0],0,()=>board(t,.066,.120,{kind:'green',seed:23,chips:6,small:52,clear:(x,z)=>z>-.002}))
   t.solid(slab(rr(.066,.061,.004,4),.0020,.0008,{y:.0255}).translate(0,0,-.031),INK,{rough:.12});lcd(t,.0015,-.032,.0435,.0395,.0280,'lcdgame',INK);t.solid(ball(.0011,.0006,.0011,10).translate(-.0275,.0277,-.036),0xff4a5a,{glow:.8})
-  cross(t,-.0215,.0195,.0108,.0037,.0044,0x23242c,.0245);for(const [x,z] of [[.0265,.0145],[.0135,.0205]])button(t,x,z,.0050,.0042,0x23242c,.0250)
-  for(const x of [-.0085,.0075])t.solid(slab(rr(.0095,.0032,.0016,5),.0022,.0009,{y:.0258}).rotateY(.42).translate(x,0,.0405),0x8f93a4,{rough:.5})
+  // the wells; cross, buttons and the two long keys go down when they are pressed, so they are in src/webcoreHandheld.js
+  t.solid(slab(ring(.0132,.0132,40),.0014,.0005,{y:.0256}).translate(-.0215,0,.0195),0x4a3a78,{rough:.4});for(const [x,z] of [[.0265,.0145],[.0135,.0205]])t.solid(washer(.0053,.0068,.0016,.0005,28).translate(x,.0258,z),0x4a3a78,{rough:.4})
   for(let i=0;i<5;i++)for(let j=0;j<5-(i>3?1:0);j++)t.solid(cyl(.00085,.0004,10).translate(.0165+i*.0037,.0264,.0440+j*.0036),0x0b0b12)
   // two cells, a speaker, a cartridge in its slot
   for(const s of [-1,1])at([s*.0085,.0065,.034],0,()=>{t.solid(cyl(.0052,.043,20).rotateX(Math.PI/2).translate(0,0,-.0215),s>0?0x2a58d8:0x2a58d8,{rough:.3});t.solid(cyl(.00525,.010,20).rotateX(Math.PI/2).translate(0,0,s>0?-.0217:.0117),0xcaa65a,{metal:1,rough:.3})})
@@ -89,9 +89,9 @@ thing('player',t=>{
   // a plate over half of it, and a ring one looks through
   const plate=curve([[.040,-.020],[.036,.014],[.018,.036],[-.012,.040],[-.0395,.034],[-.0395,-.050],[-.012,-.054],[.024,-.046]],6);t.solid(slab(plate,.0040,.0015,{y:.0292}),0xe6e9ef,{rough:.38})
   t.solid(washer(.0165,.0300,.0052,.0016,72).translate(-.002,.0310,-.006),0xc4c8cf,{metal:1,rough:.24,paint:(x,y,z)=>{const q=Math.hypot(x,z);return Math.floor(q*3200)%2?0xb6bac2:0xd2d6dc}});t.solid(cyl(.0166,.0010,48).translate(-.002,.0326,-.006),0x0c0d14,{rough:.10})
-  for(const [x,z] of [[-.0085,-.0060],[.0045,-.0060]]){t.solid(washer(.0030,.0052,.0012,.0003,28).translate(x,.0334,z),WHITE);for(let i=0;i<6;i++){const a=i*Math.PI/3;t.solid(box(.0014,.0010,.0009).rotateY(-a).translate(x+.0026*Math.cos(a),.0339,z+.0026*Math.sin(a)),WHITE)}}
+  // the two hubs turn and the keys at the side go in: src/webcoreStereo.js
   for(let i=0;i<9;i++)t.solid(slab(rr(.012,.0024,.0012,4),.0016,.0006,{y:.0328}).translate(-.0305,0,-.044+i*.0046),0xaab0ba,{metal:1,rough:.3})
-  for(let i=0;i<4;i++)t.solid(slab(rr(.0040,.0125,.0014,3),.010,.0012,{y:.0105}).translate(.0452,0,-.036+i*.0160),i===1?0x2a58d8:0xe6e9ef,{rough:.35});t.solid(washer(.0055,.0085,.0058,.0014,32).rotateZ(Math.PI/2).translate(.0470,.0155,.040),0xaab0ba,{metal:1,rough:.3})
+  t.solid(washer(.0055,.0085,.0058,.0014,32).rotateZ(Math.PI/2).translate(.0470,.0155,.040),0xaab0ba,{metal:1,rough:.3})
   // two ear pieces on a flex
   t.solid(tube([[.020,.016,-.060],[.022,.014,-.070],[.040,.0016,-.082],[.074,.0016,-.066],[.082,.0016,-.020],[.066,.0016,.026],[.076,.0016,.062],[.062,.0016,.084]],.00115,7),0xf0f2f6,{rough:.45});t.solid(tube([[.062,.0016,.084],[.050,.0016,.094],[.028,.0016,.090],[.012,.0050,.078]],.0009,7),0xf0f2f6);t.solid(tube([[.062,.0016,.084],[.060,.0016,.102],[.040,.0016,.114],[.022,.0050,.106]],.0009,7),0xf0f2f6);t.solid(cyl(.0024,.012,14).rotateX(Math.PI/2).translate(.020,.0165,-.071),SILVER,{metal:1})
   for(const [x,z,a] of [[.006,.076,.4],[.016,.104,-.3]])at([x,.0072,z],[0,a,0],()=>{t.solid(slab(ring(.0080,.0080,30),.0050,.0020,{y:-.0030}),0xf0f2f6,{rough:.35});t.solid(slab(ring(.0070,.0070,30),.0034,.0015,{y:.0012,dome:.0012}),0x2b2d38,{rough:.95});t.solid(cyl(.0023,.0170,14).rotateX(Math.PI/2).translate(.0,-.0010,.0040),0xf0f2f6)})

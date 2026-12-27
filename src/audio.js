@@ -389,7 +389,8 @@ export function audioEngine(pulse=()=>{},{spatial=true,reduced=false}={}){
   function device(name,level=1,pan=0,size,where){
     if(!name)return
     const at=point(pan)?pan:where
-    const playback=name==='radio'&&id===5||name==='player'&&id===7
+    const tapes=id===7&&/^player(-\w+)?$/.exec(name),playback=name==='radio'&&id===5||!!tapes
+    if(tapes)name='player'
     pulse(name,level,at&&eye&&!playback?{x:at.x-eye.x,y:at.y-eye.y,z:at.z-eye.z}:undefined)
     if(id===8&&name==='hum')return tube(name,level)
     if(!active)return playback?'請先開啟聲音':undefined
@@ -404,9 +405,9 @@ export function audioEngine(pulse=()=>{},{spatial=true,reduced=false}={}){
     if(id===9&&(name==='grass'||name==='marble'))return effects.turf(name==='marble',level,pan,size)
     const bus=mix.voice(focus[name]?'cues':'objects',at||anchors[name],.85,name==='rubber'||name==='knock'?0:.53)
     if(playback){
-      const on=deck.toggle(name,at)
+      const said=tapes?deck.key(tapes[1]?.slice(1)||'play',at):null,on=tapes?!!said:deck.toggle(name,at)
       burst(bus,[[0,2900,560,1.1,.2,.052,.002],[.054,1310,310,1,.15,.08,.003]])
-      return on?(name==='radio'?'收音機播放中':'隨身聽播放中'):'已停止播放'
+      return tapes?said?'♪ '+said:'已暫停':on?'收音機播放中':'已停止播放'
     }
     if(id===12&&name==='rubber'){
       tone5(bus,0,158,70,.18*level,.135)
@@ -479,7 +480,7 @@ export function audioEngine(pulse=()=>{},{spatial=true,reduced=false}={}){
       mix.spatial=value
       placeMachines()
     },
-    get on(){return active},async toggle(){
+    get on(){return active},get tape(){return deck?.playing||null},async toggle(){
       setEnabled(!active)
       await unlock()
       return active
