@@ -453,6 +453,15 @@ function putDown(e){
   if(rest)rest.leaves=true
 }
 const lights=revealer(cam)
+// a window that is being used, as it lies on the screen: the pointer stays in there
+const corner=new T.Vector3()
+function edges(m){
+  if(!m)return null
+  m.updateWorldMatrix(true,false);cam.updateMatrixWorld();if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+  const {min,max}=m.geometry.boundingBox,r={l:1e9,t:1e9,r:-1e9,b:-1e9}
+  for(const x of [min.x,max.x])for(const y of [min.y,max.y]){corner.set(x,y,max.z).applyMatrix4(m.matrixWorld).project(cam);const a=(corner.x*.5+.5)*innerWidth,b=(.5-corner.y*.5)*innerHeight;r.l=Math.min(r.l,a);r.r=Math.max(r.r,a);r.t=Math.min(r.t,b);r.b=Math.max(r.b,b)}
+  return r
+}
 const hand=input({canvas,ui,
   changed(mode){
     if(mode==='pad')unlockSound()
@@ -514,7 +523,7 @@ canvas.onpointercancel=()=>{drag?.play?.up({cancelled:true});drag=null}
 // what is in the middle of the view can be touched: the mark there opens. Asked a few times a second
 let asked=0,sign=''
 function regard(dt){
-  hand.lend(!trip&&!!world?.gear?.play?.pointer);hand.tick(dt);lights.tick(dt,world)
+  hand.within(trip||ui.panel.open?null:edges(world?.gear?.play?.pane));hand.tick(dt);lights.tick(dt,world)
   const held=!trip&&!!world.gear?.held,arcade=!!world.gear?.play?.on&&!world.gear.play.hand&&held
   const now=(arcade?world.gear.cabinet?.on?'cabinet':'game':held?'held':'')+hand.mode+language
   if(now!==sign){
@@ -597,7 +606,7 @@ async function start(){
     }
   }
   if(query.has('to'))cam.lookAt(...query.get('to').split(',').map(Number))
-  if(query.has('study'))window.study={time:query.has('time')?Number(query.get('time')):null,get camera(){return cam},get player(){return cam},get current(){return world},renderer,samples,get moving(){return !!trip},get eyes(){return eyes},get phase(){return trip?.phase},get shut(){return shut()},journey,diary,ui,jump,go}
+  if(query.has('study'))window.study={time:query.has('time')?Number(query.get('time')):null,get camera(){return cam},get spot(){return hand.spot},edges,get player(){return cam},get current(){return world},renderer,samples,get moving(){return !!trip},get eyes(){return eyes},get phase(){return trip?.phase},get shut(){return shut()},journey,diary,ui,jump,go}
   let frames=0
   renderer.setAnimationLoop(ms=>{
     renderer.info.reset()

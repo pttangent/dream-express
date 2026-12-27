@@ -13,8 +13,9 @@ try{Object.assign(hands,JSON.parse(localStorage[KEY]||'{}'))}catch{}
 export const keep=()=>{try{localStorage[KEY]=JSON.stringify(hands)}catch{}}
 
 export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,travel,game,leaveGame,played=()=>null,changed,catches=true}){
-  const body=document.body,mid=()=>({clientX:innerWidth/2,clientY:innerHeight/2,pointerId:-1,pointerType:'mouse',button:0})
+  const body=document.body,mid=()=>({clientX:spot?spot.x:innerWidth/2,clientY:spot?spot.y:innerHeight/2,pointerId:-1,pointerType:'mouse',button:0})
   let locked=false,letGo=false,loose=0,had=false,mode='',down=null,chosen=-1,until=0
+  let spot=null
   // what one is holding in one's hand right now decides which signs are shown
   function use(m){
     if(m===mode)return
@@ -34,8 +35,19 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   function turn(x,y){if(down&&drag){down.clientX+=x*620;down.clientY+=y*620;if(drag(down))return}look(-x,-y*(hands.upside?-1:1))}
 
   // ---- mouse
-  let lent=false
-  const wanted=()=>!lent&&catches&&hands.lock&&!locked&&!!canvas.requestPointerLock&&mode==='mouse'
+  // While a window is used the caught pointer is an arrow on that window and cannot leave it; the head keeps still
+  const arrow=document.createElement('div');arrow.id='arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 14 20"><path d="M1 1v15.2l3.7-3.5 2.4 5.7 2.7-1.1-2.4-5.6h5z"/></svg>';body.append(arrow)
+  let pane=null
+  function within(r){
+    if(!r||mode!=='mouse'||!locked&&!loose){if(spot){spot=pane=null;body.classList.remove('pointing')}return}
+    if(!spot){spot={x:(r.l+r.r)/2,y:(r.t+r.b)/2};body.classList.add('pointing')}
+    pane=r;point(0,0)
+  }
+  function point(x,y){
+    spot.x=clamp(spot.x+x,Math.max(1,pane.l+2),Math.min(innerWidth-2,pane.r-2));spot.y=clamp(spot.y+y,Math.max(1,pane.t+2),Math.min(innerHeight-2,pane.b-2));arrow.style.transform=`translate(${spot.x}px,${spot.y}px)`
+    if((x||y)&&down&&drag){down.clientX=spot.x;down.clientY=spot.y;drag(down)}
+  }
+  const wanted=()=>catches&&hands.lock&&!locked&&!!canvas.requestPointerLock&&mode==='mouse'
   function grab(){if(!wanted())return;try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}
   // For a good second after Esc a browser does not let a page have the pointer again. Until it does, the pointer is out of
   // sight and turns the head all the same, and it is asked for again and again; nobody has to click for it.
@@ -49,7 +61,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
     if(!locked&&!letGo&&document.hasFocus()&&!ui.panel.open&&!busy()&&!leaveGame?.())ui.ticket()
     letGo=false
   })
-  document.addEventListener('mousemove',e=>{if(!locked&&!loose||!able()||!e.movementX&&!e.movementY)return;use('mouse');const k=.0021*hands.speed;turn(clamp(e.movementX,-180,180)*k,clamp(e.movementY,-180,180)*k)})
+  document.addEventListener('mousemove',e=>{if(!locked&&!loose||!able()||!e.movementX&&!e.movementY)return;use('mouse');if(spot)return point(e.movementX,e.movementY);const k=.0021*hands.speed;turn(clamp(e.movementX,-180,180)*k,clamp(e.movementY,-180,180)*k)})
   document.addEventListener('mousedown',e=>{if(!locked&&!loose||e.target.closest?.('#panel'))return;if(loose)grab();use('mouse');if(e.button===0)hold();else if(e.button===2)putDown(mid())})
   document.addEventListener('mouseup',e=>{if(e.button===0)free()})
   addEventListener('contextmenu',e=>{if(!e.target.closest?.('#panel'))e.preventDefault()})
@@ -168,6 +180,5 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   document.querySelector('#drop').onclick=()=>{if(!leaveGame?.())putDown(mid())}
   addEventListener('blur',()=>{free();last=null})
   // a window in which one writes wants the arrow itself, and gives it back afterwards
-  function lend(on){if(on===lent)return;lent=on;if(on){settle();release();free()}else resume()}
-  return {lend,pad,tick,grab,use,get locked(){return locked||!!loose},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
+  return {within,get spot(){return spot},pad,tick,grab,use,get locked(){return locked||!!loose},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
 }

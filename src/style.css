@@ -142,7 +142,10 @@ body.loose header *,body.loose footer *,body.loose>div:not(#toast) *{pointer-eve
 #aim:after{content:'';position:absolute;inset:-8px;border-radius:50%;border:1.5px solid #ffe3aa;box-shadow:0 0 6px #0006,inset 0 0 6px #0004;opacity:0;transform:scale(.45);transition:transform .16s,opacity .16s}
 body:is(.locked,.loose) #aim,body[data-input=pad] #aim{opacity:.85}
 body.onto #aim:after{opacity:1;transform:none}
-body.travel #aim,body.reading #aim{opacity:0!important}
+body.travel #aim,body.reading #aim,body.pointing #aim{opacity:0!important}
+#arrow{position:fixed;left:0;top:0;width:15px;height:21px;z-index:30;pointer-events:none;display:none}
+#arrow svg{display:block;width:100%;height:100%;fill:#fff;stroke:#101020;stroke-width:1.1;stroke-linejoin:round}
+body.pointing:not(.reading) #arrow{display:block}
 #drop{position:fixed;left:50%;bottom:15%;transform:translateX(-50%);min-height:44px;padding:0 14px;font-size:12px;letter-spacing:.1em;gap:4px}
 #drop,#hint,#toast{color:white;text-shadow:0 1px 3px #000,0 0 8px #000b}
 #drop kbd,#hint kbd{box-shadow:0 1px 3px #0005}

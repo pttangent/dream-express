@@ -97,9 +97,10 @@ export function arcade(scene,monitors,still){
   const point=(g,x,y)=>{g.fillStyle='#000';g.beginPath();[[0,0],[0,15],[3.6,11.6],[6.2,17],[8.6,16],[6,10.6],[11,10.6]].forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1.1;g.stroke()}
   const aim=new T.Raycaster();let on=null,sound=()=>{},press=null,spill=()=>{};const seen=new T.Vector3();let eye=null
   const local=(a,ray)=>{const d=v.set(0,0,1).applyQuaternion(a.m.quaternion);if(ray.ray.direction.dot(d)>-.05)return null;const p=new T.Plane().setFromNormalAndCoplanarPoint(d.clone(),a.m.position.clone().addScaledVector(d,.01)),q=ray.ray.intersectPlane(p,new T.Vector3());if(!q)return null;const e=q.distanceTo(ray.ray.origin);a.m.updateMatrixWorld();a.m.worldToLocal(q);return Math.abs(q.x)<=.5&&Math.abs(q.y)<=.5?{x:(q.x+.5)*a.game.w,y:(.5-q.y)*a.game.h,d:e}:null}
-  const leave=()=>{if(on){arrow=null;on.dir=-1;on=null;press=null}}
+  let face=null;const turned=new T.Object3D()
+  const leave=()=>{if(on){face=null;arrow=null;on.dir=-1;on=null;press=null}}
   return {
-    get on(){return !!on},all,set sound(f){sound=f},games:all.map(a=>a.game),leave,
+    get on(){return !!on},get pane(){return on?.m},all,set sound(f){sound=f},games:all.map(a=>a.game),leave,
     pick(ray){let best=null,d=4;for(const a of all){const h=local(a,ray);if(h&&h.d<d){best=a;d=h.d}}return best},
     set spill(f){spill=f},
     take(a){if(a===on)return null;
@@ -107,7 +108,7 @@ export function arcade(scene,monitors,still){
       // it turns to whoever is asking, but stays over its machine
       {const t=Math.atan2(seen.x-a.at[0],seen.z-a.at[2]);a.face=a.yaw+Math.atan2(Math.sin(t-a.yaw),Math.cos(t-a.yaw))
         const D=Math.max(.6,Math.hypot(seen.x-a.at[0],seen.z-a.at[2])-.36),high=2*D*Math.tan(eye.fov*Math.PI/360);a.W=Math.min(1.05,.84*high*eye.aspect,.62*high*a.ratio)}
-      a.game.start();a.dir=1;return {tone:'piece',message:a.game.tip[matchMedia('(pointer:coarse)').matches?0:1]}},
+      face={t:0,q:eye.quaternion.clone()};a.game.start();a.dir=1;return {tone:'piece',message:a.game.tip[matchMedia('(pointer:coarse)').matches?0:1]}},
     // true if the finger landed on the game; anywhere else it still turns the head
     down(ray,e){const h=on&&local(on,ray);if(!h)return false;press={x:e.clientX,y:e.clientY,h,done:false,alt:e.button===2};if(on.game.grab){on.game.grab(h.x,h.y);return true}
       if(!on.game.swipe)press.timer=setTimeout(()=>{if(press&&!press.done&&on){press.done=true;const s=on.game.tap(h.x,h.y,true);if(s)sound(s)}},380);return true},
@@ -121,7 +122,10 @@ export function arcade(scene,monitors,still){
       if(p.off(0)&&arrow.down){arrow.down=false;const s=arrow.moved?g.drop(arrow.x,arrow.y):g.tap(arrow.x,arrow.y,false);if(s)sound(s);arrow.new=true}
       if(p.x||p.y){const s=g.grab?g.key('Space')&&'key':g.tap(arrow.x,arrow.y,true);if(s)sound(s);arrow.new=true}},
     key(c){if(!on)return false;if(c==='Escape'){leave();return true}return !!on.game.key(c)},
-    tick(time,c){eye=c;seen.copy(c.position);for(const a of all){
+    tick(time,c){eye=c;seen.copy(c.position)
+      // the head turns to the window once and then stays there
+      if(on&&face&&face.t<1){face.t=still?1:Math.min(1,face.t+.045);const k=face.t*face.t*(3-2*face.t);turned.position.copy(c.position);turned.lookAt(c.position.clone().multiplyScalar(2).sub(on.m.position));c.rotation.setFromQuaternion(turned.quaternion.clone().slerp(face.q,1-k),'YXZ')}
+      for(const a of all){
       if(a.s.wall){const up=called(a.air.up,c.position.z-a.at[2]);if(up!==a.air.up){a.air.up=up;a.air.since=time}const k=up?(still?1:jump(time-a.air.since)):0;if(k!==a.air.k){a.air.k=k;a.at[0]=a.s.wall-.115-k*.30;a.put()}}
       if(a===on&&a.m.position.distanceTo(c.position)>3)leave()
       if(a.dir&&time>=a.step){a.step=time+1/15;a.k=still?(a.dir>0?N:0):Math.max(0,Math.min(N,a.k+a.dir));if(a.k===0||a.k===N)a.dir=0;a.put()}

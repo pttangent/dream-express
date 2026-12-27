@@ -62,7 +62,7 @@ const GO=.55
 export function stand(m,game,say,{size=[.452,.392],bring=false,off=new T.Vector3(),lean=0,tip=['左右滑移動，點一下旋轉，往下滑落到底，點螢幕外離開','A D 移動，W 旋轉，S 加速，左鍵落到底，右鍵離開']}={}){
   let on=false,k=0,last=0,eye=null,press=null;const way={};const from={p:new T.Vector3(),q:new T.Quaternion()},to={p:new T.Vector3(),q:new T.Quaternion()},n=new T.Vector3(),aim=new T.Raycaster(),look=new T.Object3D(),spin=new T.Quaternion()
   const coarse=()=>matchMedia('(pointer:coarse)').matches,up=e=>game.up?.(e.code),lost=()=>{press=null;game.release?.()}
-  const it={get on(){return on},all:[],m,game,get pointer(){return on&&!!game.tap},get tip(){return tip[coarse()?0:1]},
+  const it={get on(){return on},all:[],m,game,get pane(){return on&&game.tap?m:null},get tip(){return tip[coarse()?0:1]},
     take(){if(on||!eye)return;for(const q in way)delete way[q];if(!k){from.p.copy(eye.position);from.q.copy(eye.quaternion)}on=true;game.take();addEventListener('keyup',up)},
     leave(){if(!on)return;on=false;press=null;removeEventListener('keyup',up);game.release?.();game.leave()},
     key(c,once){if(!on)return false;if(c==='Escape'){it.leave();return true}const s=game.key(c,once);if(s)say(s);return s!==null||['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft'].includes(c)},

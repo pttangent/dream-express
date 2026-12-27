@@ -39,16 +39,20 @@ export function patience(){
     for(let k=0;k<3;k++){let c=dance.c;if(!c){if(dance.n>=52){if(!dance.rest)dance.rest=time;if(time-dance.rest>2.5){dance=null;leaping=false}return}const s=dance.n%4,r=12-(dance.n>>2);c=dance.c={id:s*13+r,x:X(s+3),y:TOP,vx:(Math.random()<.72?-1:1)*(1.1+Math.random()*2.4),vy:-Math.random()*2.2};if(r)lay(g,s*13+r-1,X(s+3),TOP);dance.n++}
       c.x+=c.vx;c.y+=c.vy;c.vy+=.34;if(c.y>h-CH){c.y=h-CH;c.vy*=-.80}lay(g,c.id,c.x,c.y);if(c.x<-CW||c.x>w)dance.c=null}
   }
-  let leaping=false,last=null
+  let leaping=false,last=null,home7=0
   return {hop:[32,11],first:[22,118],set out(f){out=f},set again(f){again=f},left(n){gone=n},slot:i=>X(i+3),top:TOP,get brisk(){return leaping||won},keeps:p=>!p&&leaping||won,leap(){if(leaping)return false;leaping=true;dance=null;return true},tip:['點牌會自己找位置，也可以拖，點外面離開','點牌會自己找位置，也可以拖，Esc 離開'],get state(){return {stock,waste,home,pile,won}},
     // nothing has moved: the picture may stay as it is
     get sharp(){return 4},same(playing){const n=!playing&&leaping||won?null:[stock.length,...[waste,...home,...pile].map(p=>p.map(c=>c.up?c.id:'-').join()),held&&[held.x,held.y]].join('|'),k=n!==null&&n===last;last=n;return k},
     start(){if(held){from(held.s).push(...held.cards);held=null}leaping=false;dance=null;if(won||!over)deal()},
-    tick(){},key(c){if(c==='Space'){return !!next()}if(c==='Enter'){deal();return true}return c.startsWith('Arrow')},
+    // once every card lies open the rest is only work: they go home by themselves, the lowest first
+    tick(time,playing){if(!playing||won||held||stock.length||waste.length||time<home7||pile.some(p=>p.some(c=>!c.up)))return
+      let from7=-1,to7=-1;for(let i=0;i<7;i++){const c=pile[i].at(-1);if(!c||from7>=0&&rank(c)>=rank(pile[from7].at(-1)))continue;for(let j=0;j<4;j++)if(fits(c,['h',j])){from7=i;to7=j;break}}
+      if(from7<0)return;home7=time+.085;return move([pile[from7].pop()],['p',from7],['h',to7])},
+    key(c){if(c==='Space'){return !!next()}if(c==='Enter'){deal();return true}return c.startsWith('Arrow')},
     grab(x,y){if(won)return;const s=under(x,y);if(!s||s[0]==='s')return;const p=from(s),v=s[0]==='p'?ys(p)[s[2]]:TOP,u=s[0]==='p'?X(s[1]):s[0]==='w'?X(1):X(3+s[1]);held={s,x,y,dx:x-u,dy:y-v,cards:p.splice(s[2])}},
     drag(x,y){if(held){held.x=x;held.y=y}},
     drop(x,y){if(!held)return;const q=held;held=null;const mx=x-q.dx+CW/2,my=y-q.dy+CH/2,i=Math.floor((mx-3)/(CW+GX));let to=null;if(my<Y0-2&&i>=3&&i<7)to=['h',i-3];else if(i>=0&&i<7)to=['p',i];if(to&&!(to[0]===q.s[0]&&to[1]===q.s[1])&&fits(q.cards[0],to,q.cards.length))return move(q.cards,q.s,to);from(q.s).push(...q.cards)},
-    tap(x,y){if(held){from(held.s).push(...held.cards);held=null}if(won){deal();return 'key'}const s=under(x,y);if(!s)return;if(s[0]==='s')return next();const p=from(s),cards=p.slice(s[2]),to=best(cards,s);if(!to)return 'key';p.splice(s[2]);return move(cards,s,to)},
+    tap(x,y){if(held){from(held.s).push(...held.cards);held=null}if(won){deal();return 'key'}const s=under(x,y);if(!s)return;if(s[0]==='s')return next();if(s[0]==='h')return 'key';const p=from(s),cards=p.slice(s[2]),to=best(cards,s);if(!to)return 'key';p.splice(s[2]);return move(cards,s,to)},
     draw(g,time,playing){
       if(won&&out){g.fillStyle='#007a3a';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const n=13-Math.floor((gone+3-i)/4);g.fillStyle='#00602c';g.fillRect(X(i+3),TOP,CW,CH);g.fillStyle='#007a3a';g.fillRect(X(i+3)+1,TOP+1,CW-2,CH-2);if(n>0)lay(g,i*13+n-1,X(i+3),TOP)}return}
       if(!playing&&leaping||won){if(playing!==then2){dance=null;then2=playing}leap(g,time);return}then2=playing
