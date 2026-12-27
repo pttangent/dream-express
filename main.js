@@ -468,7 +468,11 @@ const hand=input({canvas,ui,
   travel:j=>ui.travel(j),
   leaveGame(){
     const play=world?.gear?.play
-    if(!play?.on||!play.key?.('Escape'))return false
+    if(!(play?.on&&play.key?.('Escape'))){
+      // in 07 whatever is before the eyes goes first, also what lies in the hand; the ticket comes with the next one
+      if(at!==7||trip||!world.gear.held)return false
+      answer(world.gear.drop?.(ray))
+    }
     ui.hush()
     return true
   },

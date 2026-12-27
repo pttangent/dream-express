@@ -96,7 +96,7 @@ export function stacks(scene,still){
       if(transit)return;let any=false
       if(shown!==up){shown=up;turned=time;sound('shut')}
       // down together, as when one asks for the empty desk; what comes up waits until they are gone
-      for(const q of moving7){const here=up===!q.far,a=still?1:Math.max(0,Math.min(1,Math.ceil((time-turned-(here?.55:0))*20)/6)),down=here?1-a:a;if(down===1&&!q.k)continue;if(here&&!q.k)sound('pop');q.down=down;q.k=down<1&&!q.away?1:0;q.sway=still||down?0:.010*Math.sin(time*.9-q.i*.8);put(list.indexOf(q));any=true}
+      for(const q of moving7){const here=up===!q.far,a=still?1:Math.max(0,Math.min(1,Math.ceil((time-turned-(here?.55:0))*20)/6)),down=here?1-a:a;if(down===1&&!q.k){q.down=1;continue}if(here&&q.down===1)sound('pop');q.down=down;q.k=down<1&&!q.away?1:0;q.sway=still||down?0:.010*Math.sin(time*.9-q.i*.8);put(list.indexOf(q));any=true}
       const {z}=cam.position
       for(const h of heaps){const q0=h.of[0],n=h.of.length;h.goal=called(h.goal>0,z-q0.z-(h.wall==='T'?1.6:0))?n:0
         if(h.up!==h.goal&&time>=h.next){if(h.goal>h.up){h.of[h.up].since=time;h.up++;h.next=time+BEAT;if(h.wall!=='T'||n>0)sound('pop')}else{h.up--;h.of[h.up].since=-9;h.next=time+BEAT*.5}}
