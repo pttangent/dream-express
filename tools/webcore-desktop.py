@@ -31,6 +31,7 @@ def icon(k,s=36):   # 40 by 40, drawn large and brought down
         elif k=='sys':poly([(12,19),(26,19),(26,29),(12,29)],(232,234,242,255),q=4);d.rectangle([14*K,21*K,24*K,26.4*K],fill=(60,100,200,255));d.line(P((16,31),(22,31)),fill=O,width=8)
     return i.resize((s,s),Image.LANCZOS)
 G=lambda v:(v,v,v)
+TIME={}
 for lang,(fn,ix,size,menu,clock,app,desk,names,foot) in T.items():
     im=base.copy();d=ImageDraw.Draw(im);d.fontmode='1';F=ImageFont.truetype('C:/Windows/Fonts/'+fn,size,index=ix);L=lambda s:int(d.textlength(s,font=F))
     bold=lambda x,y,s,c:[d.text((x+e,y),s,font=F,fill=c) for e in(0,1)]
@@ -38,7 +39,11 @@ for lang,(fn,ix,size,menu,clock,app,desk,names,foot) in T.items():
     # along the top
     d.rectangle([0,0,W,21],fill=G(221));d.line([0,0,W,0],fill='white');d.line([0,20,W,20],fill=G(153));d.line([0,21,W,21],fill='black');put(icon('violet',17),12,2);x=42
     for m in menu:bold(x,5,m,'black');x+=L(m)+22
-    x=W-24-L(app);put(icon('violet',15),x-20,3);bold(x,5,app,'black');d.line([x-30,3,x-30,18],fill=G(150));d.line([x-29,3,x-29,18],fill='white');bold(x-44-L(clock),5,clock,'black')
+    x=W-24-L(app);put(icon('violet',15),x-20,3);bold(x,5,app,'black');d.line([x-30,3,x-30,18],fill=G(150));d.line([x-29,3,x-29,18],fill='white');# the time is put there by the page (src/clock.js); here only its letters are cut, a row of bits to a line, and where it ends
+    cut={}
+    for ch in sorted(set({'':'上下午','-en':'APM','-ja':''}[lang]+'0123456789: ')):
+        q=Image.new('1',(L(ch)+2,16));e=ImageDraw.Draw(q);e.fontmode='1';[e.text((z,2),ch,font=F,fill=1) for z in(0,1)];cut[ch]=[L(ch),[sum(1<<z for z in range(q.width) if q.getpixel((z,r))) for r in range(16)]]
+    TIME[lang[1:] or 'zh-Hant']={'end':x-44,'y':3,'glyphs':cut}
     # icons down the right side; a name stands on a plain ground
     for j,(ic,n) in enumerate(zip(('disk','violet','folder','trash'),desk)):
         cx=W-58;y=36+j*78 if j<3 else H-84;put(icon(ic,40),cx-20,y);w=L(n);d.rectangle([cx-w//2-3,y+42,cx-w//2+w+3,y+56],fill=(206,218,240));d.text((cx-w//2,y+43),n,font=F,fill='black')
@@ -79,3 +84,4 @@ for lang,(fn,ix,size,menu,clock,app,desk,names,foot) in T.items():
     A=[(0,0),(0,16),(4,12),(7,18),(9,17),(6,11),(12,11)];d.polygon([(430+a,470+b) for a,b in A],fill='black',outline='white')
     q=os.path.join(OUT,'desktop'+lang+'.webp');im.save(q,quality=92,method=6);print(lang,os.path.getsize(q))
 Image.open(os.path.join(OUT,'desktop.webp')).save('.work/platform/desktop.png')
+import json;json.dump(TIME,open(os.path.join(OUT,'../../src/webcoreTime.json'),'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))

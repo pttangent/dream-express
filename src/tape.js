@@ -52,8 +52,8 @@ export const tape={
     return {canvas:c,mean:m}
   }
 }
-// One's own eyes, a few seconds late
+// One's own eyes, a little late
 export function delay(seconds=6,rate=8){
-  const n=seconds*rate,ring=Array.from({length:n},()=>canvas(W,H)),out=canvas(W,H),o=out.getContext('2d');let i=0,filled=0,last=0
+  const n=Math.max(1,Math.round(seconds*rate)),ring=Array.from({length:n},()=>canvas(W,H)),out=canvas(W,H),o=out.getContext('2d');let i=0,filled=0,last=0
   return {canvas:out,push(src,ms){if(ms-last<1000/rate)return false;last=ms;if(filled>=n)o.drawImage(ring[i],0,0);crop(ring[i].getContext('2d'),src,0,0);i=(i+1)%n;filled=Math.min(n,filled+1);return filled>=n},get ready(){return filled>=n}}
 }

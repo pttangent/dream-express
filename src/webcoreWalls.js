@@ -2,6 +2,7 @@ import * as T from 'three'
 import {language} from './language.js'
 import {WIDTH} from './webcorePlan.js'
 import {AT} from './webcorePixel.js'
+import {menuBar,digital} from './clock.js'
 import {framed,pinball} from './webcoreGames.js'
 import {maze} from './webcoreMaze.js'
 import {stand} from './webcoreToys.js'
@@ -24,8 +25,9 @@ let now=0
 export function desktop(scene,s){
   const g=new T.PlaneGeometry(s.w*.96,s.h*.95,16,14),a=g.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,s.bulge*(1-(2*a.getX(i)/s.w)**2*.6-(2*a.getY(i)/s.h)**2*.4))
   g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshPhysicalMaterial({color:0x04050a,roughness:.12,specularIntensity:.5,emissive:0xffffff,emissiveIntensity:0}));m.name='電腦的桌面';m.position.set(...s.at);m.rotation.set(s.pitch||0,s.yaw,0,'YXZ');scene.add(m)
-  let gone=false;const show=async()=>{const lang=language,x=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/desktop'+(lang==='zh-Hant'?'':'-'+lang)+'.webp');if(gone||lang!==language)return x.dispose();Object.assign(x,{colorSpace:T.SRGBColorSpace,anisotropy:8});m.material.emissiveMap?.dispose();m.material.emissiveMap=x;m.material.emissiveIntensity=.95;m.material.needsUpdate=true}
-  show();document.addEventListener('dreamlanguage',show);return {mesh:m,dispose(){gone=true;document.removeEventListener('dreamlanguage',show);m.material.emissiveMap?.dispose()}}
+  let gone=false,shown='',said=null;const show=async()=>{const lang=language,x=await new T.TextureLoader().loadAsync(import.meta.env.BASE_URL+'webcore/desktop'+(lang==='zh-Hant'?'':'-'+lang)+'.webp');if(gone||lang!==language)return x.dispose();const c=document.createElement('canvas');c.width=x.image.width;c.height=x.image.height;c.getContext('2d').drawImage(x.image,0,0);x.dispose();const y=new T.CanvasTexture(c);Object.assign(y,{colorSpace:T.SRGBColorSpace,anisotropy:8});m.material.emissiveMap?.dispose();m.material.emissiveMap=y;said=lang;shown='';time();m.material.emissiveIntensity=.95;m.material.needsUpdate=true}
+  const time=()=>{const t=digital();if(!said||t===shown)return;shown=t;const y=m.material.emissiveMap;menuBar(y.image.getContext('2d'),said);y.needsUpdate=true}
+  show();document.addEventListener('dreamlanguage',show);return {mesh:m,tick:time,dispose(){gone=true;document.removeEventListener('dreamlanguage',show);m.material.emissiveMap?.dispose()}}
 }
 export function walls(scene,say){
   const all=[

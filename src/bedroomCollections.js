@@ -1,3 +1,4 @@
+import {figures} from './clock.js'
 import {dieCast,detail} from './toys.js'
 import * as T from 'three'
 import {canvasMap,objects} from './objects.js'
@@ -88,29 +89,29 @@ export function carton(b,center,size,col,rim=ivory){
   for(let j=0;j<3;j++)b.box(0x8b6751,x,y+h*(.39+j*.053),z+d*.5+.0046,w*(.216-j*.03),h*.018,.0008,0,'fabric')
 }
 function radioClock(b,p){
+  let tick
   b.at(p,-.14,1,()=>{
     b.box(0x9f6441,0,.062,0,.256,.118,.14,.019,'wood')
     b.box(ebony,0,.072,.071,.226,.078,.01,.009,'polish')
-    for(const [x,active] of [[-.073,'adfcbe'],[-.032,'fgbc'],[.023,'fgbc'],[.068,'abdeg']]){
-      for(const [i,k] of ['a','g','d'].entries())if(active.includes(k))b.box(0xe76d41,x,.093-.021*i,.0765,.025,.003,.002,0,'lit')
-      for(const [i,k] of ['f','b','e','c'].entries())if(active.includes(k))b.box(0xe76d41,x+(i%2?.014:-.014),.083-.021*Math.floor(i/2),.0765,.004,.0175,.002,0,'lit')
-    }
-    for(const y of [.064,.08])b.box(0xe76d41,-.003,y,.077,.004,.004,.002,0,'lit')
+    const face=figures({at:[-.073,-.032,.023,.068],colon:-.003,y:.072,z:.0776,flat:[.025,.003],up:[.004,.0175],wide:.014,high:.021,dot:.004,apart:.008})
+    // its own strokes stand a hair before the glass and give light, as the lamps do that are drawn with the rest
+    b.add(face.geometry,new T.MeshBasicMaterial({color:0xe76d41})).name='Radio clock · time';tick=face.tick
     for(let j=0;j<4;j++)b.box(brass,-.044+j*.033,.123,.011,.025,.008,.042,0,'steel')
   })
+  return tick
 }
 export async function collections(scene,tex){
   const land=await json('bedroom/globe.json')
   const shelf=bookcases[0],b=objects(scene,'Boyhood objects · display shelves')
   const slot=(j,x,z=.034)=>[x,.716+j*(2.763-.702)/6,z]
-  const globeBall=globe(scene,b,local(shelf,...slot(2,1.224,.017)),land)
+  let time;globe(scene,b,local(shelf,...slot(2,1.224,.017)),land)
   b.at(shelf.slice(0,3),shelf[3],1,()=>{
     rocket(b,slot(2,.923,.05),.986,wine,-.38)
     cube(b,slot(2,.776,.061),.265)
     race(b,slot(2,1.171,.131),wine,.706,.043)
     race(b,slot(2,.519,.119),0xe8a823,.723,-.09)
     race(b,slot(2,.367,.119),ivory,.736,.07)
-    radioClock(b,slot(1,-.952,.052))
+    time=radioClock(b,slot(1,-.952,.052))
     rocket(b,slot(1,-.525,.028),.78,navy,.2)
     cube(b,slot(1,-.701,.095),-.198)
     carton(b,slot(1,.843,.038),[.391,.18,.228],navy,0x945242)
@@ -177,5 +178,5 @@ export async function collections(scene,tex){
     })
   })
   b.finish()
-  return globeBall
+  return time
 }

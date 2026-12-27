@@ -41,7 +41,8 @@ export function talk(scene,moving,say){
   const field=document.createElement('input');Object.assign(field,{id:'talk',type:'text',maxLength:LONG,autocomplete:'off',tabIndex:-1});field.setAttribute('aria-label','對話');field.setAttribute('enterkeyhint','send');field.style.cssText='position:fixed;left:50%;bottom:12%;width:2px;height:20px;padding:0;border:0;opacity:0;pointer-events:none;font-size:16px;z-index:-1';document.body.append(field)
   let open=null
   field.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'){e.preventDefault();const s=open?.game.send();if(s)say(s)}else if(e.key==='Escape'){e.preventDefault();open?.stand.leave()}});for(const n of ['keyup','keypress'])field.addEventListener(n,e=>e.stopPropagation())
-  addEventListener('wheel',e=>{open?.game.scroll(e.deltaY*(e.deltaMode===1?16:.5))},{passive:true})
+  // taken off again on leaving: whatever the page still listens with keeps the whole carriage in memory
+  const roll=e=>{open?.game.scroll(e.deltaY*(e.deltaMode===1?16:.5))};addEventListener('wheel',roll,{passive:true})
   const all=[['him',0],['him2',1]].map(([n,which])=>{
     const q=moving.find(q=>q.n===n),[ax,ay,W,H]=AT[n],R=W-26-BIG,B=H-108,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);g.imageSmoothingQuality='high'
     const map=new T.CanvasTexture(c);Object.assign(map,{colorSpace:T.SRGBColorSpace,anisotropy:8,minFilter:T.LinearMipmapLinearFilter})
@@ -99,5 +100,5 @@ export function talk(scene,moving,say){
       const here=q.down===0&&!q.far===false&&q.k_!==false&&moving.some(w=>w===q)&&(q.k||q.away);if(!s.on&&!s.busy){m.position.set(q.at[0]-q.side*.006,q.at[1]+(q.sway||0),q.at[2])}
       if(!!here!==m.visible){m.visible=d.visible=!!here;q.away=!!here;dirty=true}if(!here&&s.on)s.leave();d.position.set(q.side*(Math.abs(q.at[0])+q.side*0+.17),q.at[1]-.05,q.at[2]-.05);s.tick(time,cam,transit)
       const key=language+field_()+(s.on?Math.floor(time*1.8)%2:'');if(m.visible&&(dirty||key!==drawn)){dirty=false;drawn=key;paint(s.on,time)}}})})
-  return {all,pick(ray){let best=null,d=3.8;for(const s of all){if(!s.m.visible)continue;const h=ray.intersectObject(s.m)[0];if(h&&h.distance<d){best=s;d=h.distance}}return best},tick(time,cam,transit){for(const s of all)s.frame(time,cam,transit)},dispose(){field.remove();open=null}}
+  return {all,pick(ray){let best=null,d=3.8;for(const s of all){if(!s.m.visible)continue;const h=ray.intersectObject(s.m)[0];if(h&&h.distance<d){best=s;d=h.distance}}return best},tick(time,cam,transit){for(const s of all)s.frame(time,cam,transit)},dispose(){removeEventListener('wheel',roll);field.remove();open=null}}
 }

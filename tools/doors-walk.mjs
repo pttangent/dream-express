@@ -80,7 +80,7 @@ const walks={
   // nothing to do in the empty one but cross it
   async 10(){const p=await open(10);await go(p,12);
     await hidden(p);assert.equal(await shut(p),true,'the last carriage is seen through');for(const k of ['ArrowLeft','ArrowRight','Home'])await p.keyboard.press(k);await p.mouse.wheel(0,-300);await p.waitForTimeout(300);assert.equal(await at(p),12);assert.equal(await p.evaluate(()=>study.moving),false)
-    assert.equal(await p.locator('nav button[aria-disabled=false]').count(),0,'and the map leads nowhere')},
+    assert.ok(await p.locator('nav button[aria-disabled=false]').count()>0,'whoever has been to the end goes where they like')},
   // whoever has not been anywhere cannot start in the middle
   async 0(){const p=await browser.newPage({viewport:{width:1200,height:740}});await p.goto(HOST+'?room=6',{waitUntil:'commit'});await p.waitForSelector('body[data-drawn=true]',{state:'attached',timeout:60000});assert.equal(await at(p),0,'an address alone leads to the platform');await p.waitForTimeout(5400);await p.locator('nav button').nth(3).click({force:true});await p.waitForTimeout(300);assert.equal(await at(p),0);await p.close()
     // and into the train one walks

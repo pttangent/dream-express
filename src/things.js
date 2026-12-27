@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {model,kept} from './download.js'
+import {model,kept,picture} from './download.js'
 
 // What stands about in the hut, down to the rust. Modelled by Tripo from pictures made for it, and
 // brought from five million triangles each to a few thousand by tools/slim.py. They stay for as long
@@ -15,7 +15,8 @@ export const one=file=>(had[file]??=kept(async()=>{
   const {map,normalMap,roughnessMap}=o.material;for(const t of [map,normalMap,roughnessMap]){t.channel=1;t.anisotropy=8;t.userData.permanent=true}
   return {p,q,u,index:Array.from(o.geometry.index.array),map,normalMap,roughnessMap}
 }))()
-export const belongings=()=>Promise.all(NAMES.map(async name=>[name,await one('platform/'+name+'.glb')])).then(Object.fromEntries)
+const dial=kept(async()=>{const t=new T.Texture(await picture('platform/dial.webp'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.channel=1;t.userData.permanent=true;t.needsUpdate=true;return t})
+export const belongings=()=>Promise.all([...NAMES.map(async name=>[name,await one('platform/'+name+'.glb')]),dial().then(t=>['dial',t])]).then(Object.fromEntries)
 
 // uv is where the baked light of a flat panel would be found; -1 says to ask the volume instead
 export function thing(k){

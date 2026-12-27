@@ -11,6 +11,8 @@ import {nudges} from './nudge.js'
 // The sets were stacked by their own weight and the light was traced beforehand. Here is what they do.
 const {clamp,lerp,smoothstep,damp}=T.MathUtils,PI=Math.PI
 const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches
+// a small yellow set at the foot of the heap, by the way in on the left
+const NEAR=112
 const W=7.2,H=5.2,BACK=4,FRONT=-14.5
 // the machine all the lines come from, the hole its light comes through, and the switch
 export const MACHINE=[1.95,1.22,-10.9],HOLE=[1.95,1.30],LEVER=[W/2-.06,1.42,-10.4]
@@ -38,12 +40,14 @@ export async function analog(renderer,{mobile}){
   put(new T.PlaneGeometry(dw,dh),new T.MeshBasicMaterial({color:0x010101}),0,dh/2,FRONT-.12)
   const bulbM=new T.MeshBasicMaterial({color:0xffc98a}),bulb=put(new T.SphereGeometry(.043,24,16),bulbM,1.0,2.44,-8.9),signM=new T.MeshBasicMaterial({color:0xffd9a0});put(new T.BoxGeometry(.34,.06,.01),signM,0,dh+.345,FRONT+.134)
   // three knobs on the set with the camera; each does one thing to the picture, and then the same thing to everything
+  // what one's own eyes see is on two sets already where the way past the heap begins
+  list[NEAR].feed=2
   const front=list.find(q=>q.feed===1),turned=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(front.at)),LENS=new T.Matrix4().fromArray(all.H.cam)
   const knobs=all.H.kinds[front.key].knobs.map((k,i)=>{const g=pieces['knob'+i]??new T.Group(),v=new T.Vector3(...k).applyMatrix4(front.at),o=new T.Group();o.position.copy(v);o.quaternion.copy(turned);o.scale.setScalar(front.size);o.add(g);scene.add(o)
     const sign=canvasMap(64,64,(c)=>{c.strokeStyle=c.fillStyle='#d9c79a';c.lineWidth=4;c.translate(32,32);if(i===0){c.beginPath();c.arc(0,0,8,0,7);c.fill();for(let a=0;a<8;a++){c.rotate(PI/4);c.beginPath();c.moveTo(0,14);c.lineTo(0,23);c.stroke()}}else if(i===1){c.beginPath();c.arc(0,0,17,0,7);c.stroke();c.beginPath();c.arc(0,0,17,-PI/2,PI/2);c.fill()}else for(const s of [-1,1]){c.beginPath();c.moveTo(0,s*24);c.lineTo(-10,s*10);c.lineTo(10,s*10);c.fill();c.fillRect(-2,s>0?0:-12,4,12)}}),p_=new T.Mesh(new T.PlaneGeometry(.030,.030),new T.MeshBasicMaterial({map:sign,transparent:true,color:0x55534a}));p_.position.set(.066,0,.0012);o.add(p_);return {g,at:v.clone(),n:0,turn:0,sign:p_}})
 
   // --- what they show
-  const late=delay(6),lateMap=new T.CanvasTexture(late.canvas);lateMap.colorSpace=T.SRGBColorSpace;lateMap.generateMipmaps=false;lateMap.minFilter=T.LinearFilter
+  const late=delay(.2,mobile?10:15),lateMap=new T.CanvasTexture(late.canvas);lateMap.colorSpace=T.SRGBColorSpace;lateMap.generateMipmaps=false;lateMap.minFilter=T.LinearFilter
   // two, by turns: the camera sees the very set its picture is on, and what is drawn into cannot be looked at
   const lives=[0,1].map(()=>new T.WebGLRenderTarget(mobile?256:400,mobile?192:300,{type:T.HalfFloatType})),lens=new T.PerspectiveCamera(64,4/3,.03,40);lens.position.set(0,.070,.20).applyMatrix4(LENS);lens.lookAt(SEAT[0]*.5,1.22,BACK)
   // This one has a good line. It stands at the back of the heap and looks towards the switch and the door. It shows what one would
@@ -137,7 +141,7 @@ export async function analog(renderer,{mobile}){
     pictures.u.t.value=t;sky.u.t.value=t;beam.material.uniforms.t.value=t
     // when one gets up out of the chair they all stop for a moment
     if(sat&&c.y<1.3)low=true;if(low&&c.y>1.45&&!transit){sat=low=false;pictures.u.jolt.value=1;pictures.u.still.value=1.6;if(!dead)sound('hiss')}
-    flicker(t,dt)
+    flicker(t,dt);all_.time()
     pictures.u.jolt.value=Math.max(0,pictures.u.jolt.value-dt*2.2)
     let fading=null,live_=0,all=0;power.fill(0);list.forEach((q,i)=>{if(!q.back)all++;if((q.wait-=dt)<=0){const v=q.life+clamp(q.want-q.life,-dt*3.4,dt*2.8);if(v!==q.life||q.fresh){if(!q.back&&q.life>v)fading=q.place;q.life=v;q.fresh=false;pictures.set(i,v,q.mode||0)}}if(!q.back)live_+=q.life;power[q.band]+=q.life*q.power*(q===fond&&dead?1+1.5*smoothstep(cut,3,5.5):1)});spill.intensity=.75*fond.life+.5*facing.reduce((k,q)=>k+(q.turned?q.life:0),0)/Math.max(1,TURNED.length-1);if(!last_&&fond.wait<=0){last_=true;sound('pop',1.5,fond.place)}wind(dt)
     const k=live_/all;seen=damp(seen,k,8,dt);if(Math.abs(seen-heard)>.03||(seen<.01&&heard)){heard=seen<.01?0:seen;sound('hum',heard)}

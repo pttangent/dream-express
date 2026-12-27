@@ -1,3 +1,4 @@
+import {figures} from './clock.js'
 import * as T from 'three'
 import {blob,json,picture} from './download.js'
 import {TURNED} from './analogTurned.js'
@@ -12,6 +13,8 @@ async function unpack(file){
     return new K(out.buffer)}
   return [H,get]
 }
+// the green figures on the front of a recorder, where the model has them
+const DECK={at:[.0880,.1015,.1330,.1465],colon:.1173,y:.0720,z:.1777,flat:[.0065,.0014],up:[.0014,.0062],wide:.0036,high:.0075,dot:.0022,apart:.0040}
 const NAMES=['veneer','wood','wall','metal','paint','cloth','pile'],tiles=new Map()
 async function tile(name,colour){const f=name+(colour?'':'_n');if(!tiles.has(f))tiles.set(f,(async()=>{const t=new T.Texture(await picture('analog/tex/'+f+'.webp'));t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(colour)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t})());return tiles.get(f)}
 // what it is made of: [picture, relief, times to the metre, roughness, metal, depth of the relief, how much dust it keeps, fibres]
@@ -166,8 +169,8 @@ export async function heap(renderer,{paper,mobile}){
           for(let e=0;e<G;e++){const v=l[(f0*S+s)*G+e];light[z*G+e]=g?v+(l[(f1*S+s)*G+e]-v)*g:v}
           if(j<n-1){const s2=(s+1)%S;I.push(z,i*S+s2,(i+1)*S+s2,z,(i+1)*S+s2,(i+1)*S+s)}}}}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Q,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(I);const m=new T.Mesh(lit(g,light),await material('line'));m.name='lines';root.add(m)}
-  const jobs=[];for(const [key,k] of Object.entries(H.kinds)){const all=list.filter(q=>q.key===key);for(const rear of [false,true]){const some=all.filter(q=>(q.place.z<-4.4)===rear);if(!some.length)continue;jobs.push((async()=>{const g=geo(k);k.groups.forEach(([n,a,c],i)=>g.addGroup(a,c,i));g.setAttribute('aBase',new T.InstancedBufferAttribute(new Float32Array(some.map(q=>q.base)),1));g.setAttribute('aTone',new T.InstancedBufferAttribute(new Float32Array(some.flatMap(q=>q.tone)),3))
-    const m=new T.InstancedMesh(g,await Promise.all(k.groups.map(([n])=>material(n,{sets:n!=='lit',rear}))),some.length);some.forEach((q,i)=>m.setMatrixAt(i,q.at));m.name='sets '+key;m.computeBoundingSphere();root.add(m)})())}}
+  const jobs=[],times=[];for(const [key,k] of Object.entries(H.kinds)){const all=list.filter(q=>q.key===key);for(const rear of [false,true]){const some=all.filter(q=>(q.place.z<-4.4)===rear);if(!some.length)continue;jobs.push((async()=>{const g=geo(k);const time=key==='deck'?figures(DECK):null;k.groups.forEach(([n,a,c],i)=>{if(!(time&&n==='lit'))g.addGroup(a,c,i)});g.setAttribute('aBase',new T.InstancedBufferAttribute(new Float32Array(some.map(q=>q.base)),1));g.setAttribute('aTone',new T.InstancedBufferAttribute(new Float32Array(some.flatMap(q=>q.tone)),3))
+    const m=new T.InstancedMesh(g,await Promise.all(k.groups.map(([n])=>material(n,{sets:n!=='lit',rear}))),some.length);some.forEach((q,i)=>m.setMatrixAt(i,q.at));m.name='sets '+key;m.computeBoundingSphere();root.add(m);if(time){const o=new T.InstancedMesh(time.geometry,new T.MeshBasicMaterial({color:new T.Color(.17,2.09,1.27)}),some.length);some.forEach((q,i)=>o.setMatrixAt(i,q.at));o.name='the time';o.computeBoundingSphere();root.add(o);times.push(time.tick)}})())}}
   await Promise.all(jobs)
   function look(scene,glasses=[]){   // see what there is to be reflected; meanwhile the glass itself shows the other half of the room
     const old=renderer.getRenderTarget(),hide=[];scene.traverse(o=>{if(o.visible&&o.userData.excludeProbe){o.visible=false;hide.push(o)}})
@@ -175,5 +178,5 @@ export async function heap(renderer,{paper,mobile}){
       c.c.update(renderer,scene);for(const g of glasses){if(g.room)g.room.value=cubes.front.t.texture;if(g.rear)g.rear.value=cubes.back.t.texture}
       const p=pm.fromCubemap(c.t.texture);c.probe?.dispose();c.probe=p;for(const m of mats)if(m.userData.rear===(k==='back'))m.envMap=p.texture}
     for(const o of hide)o.visible=true;renderer.setRenderTarget(old)}
-  return {root,H,list,pieces,lamps,update,look,material,glass:{front:cubes.front.t.texture,back:cubes.back.t.texture},dispose(){charts.forEach(t=>t.dispose());light.forEach(t=>t.value.dispose());black.dispose();pm.dispose();for(const k in cubes){cubes[k].t.dispose();cubes[k].probe?.dispose()}}}
+  return {root,H,list,pieces,lamps,update,time(){for(const t of times)t()},look,material,glass:{front:cubes.front.t.texture,back:cubes.back.t.texture},dispose(){charts.forEach(t=>t.dispose());light.forEach(t=>t.value.dispose());black.dispose();pm.dispose();for(const k in cubes){cubes[k].t.dispose();cubes[k].probe?.dispose()}}}
 }

@@ -1,3 +1,4 @@
+import {digital} from './clock.js'
 import {tubeMaterial} from './bedroomRaster.js'
 import * as T from 'three'
 import {canvasMap} from './objects.js'
@@ -109,7 +110,7 @@ function computer(g,t,page){
     return
   }
   g.fillStyle='#84ffc8';g.font='bold 12px monospace'
-  const lines=['HOME PC 486DX2   66MHz','8192K RAM   OK','','A:  1.44M   3.5"','D:  CD-ROM        READY','','08-31-96          16:42','', 'C:> CD FLIGHT','C:> DIR','  SKY      EXE   46352','  PILOT    DAT    1280','', 'C:> SKY'+(Math.sin(t*5.4)>0?'_':'')]
+  const lines=['HOME PC 486DX2   66MHz','8192K RAM   OK','','A:  1.44M   3.5"','D:  CD-ROM        READY','','08-31-96          '+digital(),'', 'C:> CD FLIGHT','C:> DIR','  SKY      EXE   46352','  PILOT    DAT    1280','', 'C:> SKY'+(Math.sin(t*5.4)>0?'_':'')]
   for(let i=0;i<lines.length;i++)g.fillText(lines[i],17,21+13.5*i)
 }
 function convex(w,h,r,bulge){

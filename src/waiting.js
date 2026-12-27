@@ -6,6 +6,7 @@ import {STOVE,SEATS,SIDE,HUT,LAMP} from './stationPlan.js'
 import {hearth,spoutSteam,pulse} from './fire.js'
 import {thing,skin,relief,drape} from './things.js'
 import {aged} from './patina.js'
+import {turn} from './clock.js'
 
 // Inside the hut of 00: two rows of seats, a stove, and something to eat. Two people were here all night. A bow to one scene in a film about trains, distance and the
 // speed at which petals fall; it is not explained anywhere.
@@ -150,8 +151,15 @@ export function waiting(root,{wear,of,time,lamp,mobile,things}){
   put('kettle',kettle,.300,[-.015,0,0])
   const wisp=spoutSteam(time,lamp,LAMP,mobile);wisp.rotation.y=Math.PI;wisp.position.set(-.152,.158,.004);kettle.add(wisp)
 
-  // On the wall it is ten past ten. One hand of the clock still goes round.
-  const clock=put('clock',group,.315,[.005,1.67,HUT.z1-.018],[0,Math.PI,0]),second=add([box(.0055,.36,.004,.0015,0,.115,0),new T.CylinderGeometry(.017,.017,.008,20).rotateX(Math.PI/2)],plain('second hand',0x7c1d14,.4),'second hand',clock);second.position.set(0,.502,.026)
+  // On the wall it is as late as it is. The clock was modelled in one piece, with its hands at ten past ten: its face is cut
+  // out, and a picture of the same face without them laid in (tools/clock-dial.py)
+  const bezel=thing(things.clock);{const P=bezel.attributes.position,I=bezel.index.array,keep=[];for(let i=0;i<I.length;i+=3){const q=[0,1,2].map(k=>I[i+k]),mid=f=>q.reduce((n,a)=>n+f(a)/3,0),in_=Math.hypot(mid(a=>P.getX(a)),mid(a=>P.getY(a)-.5))<.390&&mid(a=>P.getZ(a))>.003;if(!in_)keep.push(...q)}bezel.setIndex(keep)}
+  const clock=put('clock',group,.315,[.005,1.67,HUT.z1-.018],[0,Math.PI,0],bezel)
+  const paper=new T.CircleGeometry(.398,72);{const u=paper.attributes.uv.array;for(let i=0;i<u.length;i++)u[i]=.5+(u[i]-.5)*.398/.40;paper.setAttribute('uv1',paper.attributes.uv);paper.setAttribute('uv',new T.BufferAttribute(new Float32Array(u.length).fill(-1),2))}
+  add(paper,wear(new T.MeshStandardMaterial({name:'dial',map:things.dial,roughness:.55}),null,true),'dial',clock).position.set(0,.5,.0112)
+  const black=plain('clock hands',0x15130f,.42),arm=(pts,z,m,name)=>{const g=new T.ExtrudeGeometry(new T.Shape(pts.map(q=>new T.Vector2(...q))),{depth:.004,bevelEnabled:true,bevelThickness:.0014,bevelSize:.0014,bevelSegments:2}),o=add(g,m,name,clock);o.position.set(0,.5,z);return o}
+  const hour=arm([[-.007,-.02],[.007,-.02],[.009,.09],[.020,.150],[0,.222],[-.020,.150],[-.009,.09]],.017,black,'hour hand'),minute=arm([[-.007,-.03],[.007,-.03],[.0115,.10],[.0020,.335],[-.0020,.335],[-.0115,.10]],.025,black,'minute hand')
+  const second=add([box(.0055,.36,.004,.0015,0,.115,0),new T.CylinderGeometry(.017,.017,.008,20).rotateX(Math.PI/2)],plain('second hand',0x7c1d14,.4),'second hand',clock);second.position.set(0,.5,.035)
   // and somebody sweeps the petals out
   put('broom',group,1.22,[HUT.x1-.290,.006,2.36],[0,.22,-.205])
   group.add(flurry(time))
@@ -176,7 +184,7 @@ export function waiting(root,{wear,of,time,lamp,mobile,things}){
     },
     tick(t){
       now=t
-      const burn=pulse(t);fire.material.uniforms.power.value=burn;blaze.intensity=4.2*burn*burn;blaze.position.x=.012*Math.sin(t*7.3)+.008*Math.sin(t*11.9);blaze.position.y=.57+.010*Math.sin(t*9.1);second.rotation.z=-Math.floor(t)*Math.PI/30-.105*Math.min(1,(t%1)*9)
+      const burn=pulse(t);fire.material.uniforms.power.value=burn;blaze.intensity=4.2*burn*burn;blaze.position.x=.012*Math.sin(t*7.3)+.008*Math.sin(t*11.9);blaze.position.y=.57+.010*Math.sin(t*9.1);turn(hour,minute,second)
       if(due!==null&&t>=due){due=null;take(left().at(-1))}
       for(const [o,s] of gone){const k=Math.min(1,(t-s)/.42);o.scale.setScalar(.0605*Math.max(.0001,1-k*k));o.position.y=.004+.05*k;o.visible=k<1}
     },

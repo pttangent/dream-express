@@ -208,6 +208,9 @@ export async function buildWorld(id,bounce,mobile,renderer,samples=0,late=false)
       if(o.userData.signal)resources.add(o.material.uniforms.feed.value)
       if(o.material)for(const m of [o.material].flat()){
         for(const mval of Object.values(m))if(mval?.isTexture&&!mval.userData.permanent)resources.add(mval)
+        // what a shader of our own looks at hangs on its uniforms and not on the material; what was added to one of three's
+        // is known to the renderer only. Left alone it stays on the card for as long as the page is open
+        for(const u of Object.values(m.uniforms||renderer?.properties.get(m).uniforms||{}))if(u?.value?.isTexture&&!u.value.isRenderTargetTexture&&!u.value.userData.permanent)resources.add(u.value)
         resources.add(m)
       }
     })

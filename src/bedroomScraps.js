@@ -1,3 +1,4 @@
+import {turn} from './clock.js'
 import * as T from 'three'
 import {canvasMap,objects} from './objects.js'
 import {random} from './plan.js'
@@ -135,8 +136,9 @@ function faceClock(scene,b){
   const dial=canvasMap(512,512,g=>{
     g.fillStyle='#e8d8b8';g.fillRect(0,0,512,512)
     g.translate(256,256);g.textAlign='center';g.textBaseline='middle';g.font='bold 47px Georgia'
+    g.fillStyle='#443124'
     for(let i=0;i<60;i++){
-      g.save();g.rotate(Math.PI*i/30);g.fillStyle='#443124'
+      g.save();g.rotate(Math.PI*i/30)
       g.fillRect(-2,-246,i%5===0?6:3,i%5===0?22:9);g.restore()
       if(i%5===0)g.fillText(i/5||12,195*Math.sin(i*Math.PI/30),-195*Math.cos(i*Math.PI/30))
     }
@@ -158,12 +160,7 @@ function faceClock(scene,b){
     return hand
   })
   b.bulb(0x9b6431,[x+.088,y,z],[.004,.009,.009],'steel')
-  return t=>{
-    const sec=16920+t
-    hands[0].rotation.z=-Math.PI*sec/21600
-    hands[1].rotation.z=-Math.PI*sec/1800
-    hands[2].rotation.z=-Math.PI*Math.floor(sec)/30
-  }
+  return ()=>turn(...hands)
 }
 
 export async function clippings(scene,tex,air){

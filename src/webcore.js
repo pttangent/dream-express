@@ -75,7 +75,7 @@ export async function webcore(scene,p,mobile,renderer){
     if(b!==beat){beat=b;const s=(still?0:b/12);bars(s);mice(s)}pipe(time,still)
     metal(still?0:time,cam);globe.rotation.y=time*(still?.1:.5)
     hall.tick(time,cam,transit);court(hall.blue,time,transit);
-    pop.tick(time,cam,transit);heap.tick(time,cam,transit,hall.blue);door.tick(time,cam,transit);read.tick(time,cam);games.tick(time,cam);hung.tick(time,cam,transit);chat.tick(time,cam,transit);loose.tick(time);bell.tick(time,cam,transit);toy.tick(time,cam,transit);home(time,cam);nap?.userData.thin(cam,2.6,4.5);green(time,cam);head.tick(time,cam);signs(time);clock=time;moving(time)
+    screen.tick();pop.tick(time,cam,transit);heap.tick(time,cam,transit,hall.blue);door.tick(time,cam,transit);read.tick(time,cam);games.tick(time,cam);hung.tick(time,cam,transit);chat.tick(time,cam,transit);loose.tick(time);bell.tick(time,cam,transit);toy.tick(time,cam,transit);home(time,cam);nap?.userData.thin(cam,2.6,4.5);green(time,cam);head.tick(time,cam);signs(time);clock=time;moving(time)
     if(!solid){solid=true;build()}
   }
   step.popups=pop;step.reader=read;step.gear={speaks:true,anchors:{tv:new T.Vector3(FURNITURE.desk[0],1.1,FURNITURE.desk[1])},lock:door.lock,get held(){return games.on||!!at()||toy.items.held},holds:()=>games.on||!!at()||toy.items.held,inspect:toy.items,toys:toy,drop(){if(toy.items.held)return toy.items.drop();{const s=at();if(s){s.leave();return {tone:'key'}}}if(!games.on)return null;games.leave();return {tone:'key'}},before:door.before,get play(){return at()||(toy.items.play||games)},get cabinet(){return at()||toy.cabinet},hung,loose,chat,heaps:heap,set sound(f){heap.sound=door.sound=hall.sound=f;games.sound=f;heard=f;loose.sound=f;bell.sound=f;toy.sound=f},hit(ray,hover){
@@ -86,7 +86,7 @@ export async function webcore(scene,p,mobile,renderer){
     const g=games.pick(ray);if(g){if(hover)return {tone:'key'};const r=games.take(g);if(r)return r}
     if(games.on&&!hover){games.leave();return {tone:'key'}}
     return bell.hit(ray,hover)||toy.hit(ray,hover)||heap.hit(ray,hover)||read.hit(ray,hover)}}
-  step.door=door;step.gear.hall=hall;step.dispose=()=>{door.dispose();chat.dispose();loose.dispose();screen.dispose();violets.map?.dispose();hers.map?.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
+  step.door=door;step.gear.hall=hall;step.dispose=()=>{if(import.meta.env.DEV)delete window.webcoreBodies;door.dispose();chat.dispose();loose.dispose();screen.dispose();violets.map?.dispose();hers.map?.dispose();hall.dispose();closeDesk();walk.dispose();film.dispose();light.occ.value?.dispose();pop.reset();atlas.dispose();atlas.image.close?.()}
   // the pictures go to the graphics card one by one, and not all at once with the first look
   {const seen=new Set();scene.traverse(o=>{for(const m of [o.material||[]].flat())for(const v of Object.values(m))if(v?.isTexture&&!v.isRenderTargetTexture&&!v.isDataTexture&&v.image)seen.add(v)});for(const v of seen){renderer.initTexture(v);await breath()}}
   return step

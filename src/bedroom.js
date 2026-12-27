@@ -26,7 +26,7 @@ export async function bedroom(scene,p,gi){
   const air=airFlow(),fan=roomFan(scene,air)
   await breath()
   const clock=await clippings(scene,tex,air)
-  await collections(scene,tex)
+  const radio=await collections(scene,tex)
   await breath()
   library(scene)
   await breath()
@@ -59,7 +59,7 @@ export async function bedroom(scene,p,gi){
   let sun,disposeContact
   const tick=(t,cam)=>{
     air.tick(t);fan.tick();voile.tick(t,cam)
-    clock(t);toys(t);gear.tick(t);dust(t);lamp.tick(t);boy.tick(t,cam);sun?.update(t)
+    clock();radio();toys(t);gear.tick(t);dust(t);lamp.tick(t);boy.tick(t,cam);sun?.update(t)
   }
   tick.attach=async(renderer,mobile)=>{
     disposeContact=await detailLighting(scene,p)

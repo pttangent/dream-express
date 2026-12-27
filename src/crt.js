@@ -31,7 +31,7 @@ export function screens(list,{atlas,feeds,glass,mobile}){
       bool snow(){return more.y<.5&&(mode>.5&&mode<1.5||more.x>.955||since<.15&&mode>1.5);}   // between two pictures there is a little snow
       vec3 pic(vec2 q){
         if(more.y>2.5)return texture2D(fond,clamp(q,.004,.996)).rgb;
-        if(more.y>1.5)return lateOn>.5?texture2D(late,clamp(q,.004,.996)).rgb:vec3(.02,.03,.05);
+        if(more.y>1.5)return lateOn>.5?texture2D(late,clamp(q,.004,.996)).rgb*1.6:vec3(.02,.03,.05);
         // the one with the camera: its three knobs
         if(more.y>.5){float y=fract(q.y+tune.z);vec3 a=texture2D(live,vec2(q.x,y)).rgb*.95*tune.x;a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,tune.y);return a*(1.-smoothstep(.035,.02,abs(y))*step(.001,abs(tune.z)))+vec3(.02)*(tune.x-1.);}
         if(snow())return other(q,8.,.5,t);
