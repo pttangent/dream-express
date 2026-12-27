@@ -426,7 +426,7 @@ export function audioEngine(pulse=()=>{},{spatial=true,reduced=false}={}){
     }
     if(id===8)return tube(name,level,bus)
     if(id===0)return name==='bite'?bite(bus):cord(bus)
-    if(id===11)return car(bus,name)
+    if(id===11||id===0&&name==='seat')return car(bus,name)
     if(id===1)return garden(bus,name,level)
     if(id===9)return aloft(bus,name,level)
     if(id===7){

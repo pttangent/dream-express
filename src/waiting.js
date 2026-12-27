@@ -158,12 +158,18 @@ export function waiting(root,{wear,of,time,lamp,mobile,things}){
 
   // One for you. A little later there is one less on the other side as well.
   const reach=new T.Mesh(new T.BoxGeometry(.46,.24,.46).translate(.30,.50,0),new T.MeshBasicMaterial());reach.visible=false;row.add(reach)
+  // Six of the nine have nothing on them. From the row at the back one looks out at the train, from the other at the stove, and past it
+  const seats=[],free=(x,z,sit)=>{const o=new T.Mesh(new T.BoxGeometry(.46,.66,.46).translate(x,.62,z),new T.MeshBasicMaterial());o.visible=false;o.name='free seat';o.userData.sit=sit;group.add(o);seats.push(o)}
+  for(let i=0;i<SEATS.n;i++){if(i>0&&i<SEATS.n-1)continue;const x=SEATS.x+(i-(SEATS.n-1)/2)*SEATS.pitch;free(x,SEATS.z-.27,{at:[x,1.16,SEATS.z-.34],to:[x*.6,1.28,-1.2],up:[x,1.55,SEATS.z-.80]})}
+  for(let i=0;i<SIDE.n;i++){const z=SIDE.z+(i-(SIDE.n-1)/2)*SEATS.pitch;free(SIDE.x+.27,z,{at:[SIDE.x+.34,1.16,z],to:[-.20,1.02,z*.55],up:[SIDE.x+.82,1.55,z]})}
   let now=0,due=null
   const gone=new Map(),take=o=>o&&gone.set(o,now),left=()=>rice.filter(o=>!gone.has(o))
   return {
     hit(ray,peek){
       reach.updateWorldMatrix(true,false)
       const [at]=ray.intersectObject(reach,false)
+      const seat=ray.intersectObjects(seats,false)[0]
+      if(seat&&seat.distance<2.8&&(!at||seat.distance<at.distance))return {tone:'seat',source:seat.point,sit:seat.object.userData.sit}
       if(!at||at.distance>2.6||due!==null||!left().length)return null
       if(!peek){take(left()[0]);due=now+2.8}
       return {tone:'bite'}
