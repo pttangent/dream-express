@@ -261,7 +261,8 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     card.style.minHeight=most+'px';show(stop)
   }
   addEventListener('resize',settle);document.fonts?.addEventListener?.('loadingdone',settle)
-  const first=()=>STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
+  // whoever has been everywhere finds what was said last
+  const first=()=>visited.size===total?WAKE:STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
   function ticket(){
     const complete=visited.size===total,open=STOPS.filter(isOpen),left=open.filter(n=>!visited.has(n)).length,some=open.length<total
     const check=(id,label,key)=>`<label>
@@ -271,7 +272,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
       '<div class="ticket-help"><output id="switchResult" aria-live="polite"></output></div>'
     if(refresh!==ticket||!panel.open)stop=null
     refresh=ticket
-    content('<div class="ticket"><div class="ticketHead"><small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'</div><div class="ticketList"><div id="ledger">'+STOPS.map((n,j)=>'<div class="row"><button data-n="'+n+'" aria-pressed="false" class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button></div>').join('')+(may(WAKE)?'<div class="row"><button data-n="'+WAKE+'" aria-pressed="false" class="done" id="end"><b>—</b>夢醒</button></div>':'')+'</div>'+'</div><div id="ticketSide"><div id="stop"></div></div></div>')
+    content('<div class="ticket"><div class="ticketHead"><small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'</div><div class="ticketList"><div id="ledger">'+STOPS.map((n,j)=>'<div class="row"><button data-n="'+n+'" aria-pressed="false" class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button></div>').join('')+(complete||may(WAKE)?'<div class="row"><button data-n="'+WAKE+'" aria-pressed="false" class="done" id="end"><b>—</b>夢醒</button></div>':'')+'</div>'+'</div><div id="ticketSide"><div id="stop"></div></div></div>')
     stop??=first();settle()
     if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
     $('#report').onclick=()=>report()
