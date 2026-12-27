@@ -119,11 +119,25 @@ export async function analog(renderer,{mobile}){
     // those one has before one's eyes at the switch go slowly, one after the other, and the good one after all of them
     if(!reduced)facing.forEach((q,i)=>q.wait=.9+i*.47)
     if(film){fond.wait=reduced?.2:6.5;last_=false}}
+  // Whoever sits down sees them change by themselves, each between how it was and how it was not. Every set has a time of its own to begin with.
+  // They pull at one another, a little and then more (as clocks do that hang on one wall), until all of them change at once.
+  // Then that is once in a second and a half: slow enough for anybody's eyes
+  const crowd=list.map((q,i)=>({q,i})).filter(o=>!o.q.back&&!o.q.feed),TURN=reduced?.8:2*PI/3,rnd=random(41);let low=false, swap=null
+  function flicker(t,dt){
+    if(low&&!dead&&!swap)swap={t:-1.6,kept:crowd.map(o=>o.q.mode||0),heard:-1,o:crowd.map(o=>({a:rnd()*2*PI,w:TURN*(.35+1.9*rnd()),side:-1}))}
+    if(!swap)return
+    if(!low||dead){crowd.forEach((o,k)=>{o.q.mode=swap.kept[k];o.q.fresh=true});swap=null;return}
+    if((swap.t+=dt)<0)return
+    const pull=clamp(swap.t/13.4,0,1);let x=0,y=0,n=0;for(const o of swap.o){x+=Math.cos(o.a);y+=Math.sin(o.a)}x/=crowd.length;y/=crowd.length;const r=Math.hypot(x,y),mean=Math.atan2(y,x)
+    swap.together=r;swap.o.forEach((o,k)=>{o.a+=dt*(lerp(o.w,TURN,pull)+pull*pull*3.4*r*Math.sin(mean-o.a));if(swap.t<k%23*.12)return;const s=Math.cos(o.a)<0?1:0;if(s===o.side)return;o.side=s;n++;const {q,i}=crowd[k];q.mode=s?2:3;pictures.set(i,q.life,q.mode,reduced?t-1:t)})
+    if(n&&t-swap.heard>.09){swap.heard=t;sound('knob',clamp(.12+.9*n/crowd.length,0,.8),front.place)}
+  }
   function tick(t,cam,transit){
     const dt=clamp(t-(t0??t),0,.1);t0=t;const c=cam.position,was=tune.roll;if(cut!=null)cut+=dt
     pictures.u.t.value=t;sky.u.t.value=t;beam.material.uniforms.t.value=t
     // when one gets up out of the chair they all stop for a moment
-    if(sat&&c.y>1.45&&!transit){sat=false;pictures.u.jolt.value=1;pictures.u.still.value=1.6;if(!dead)sound('hiss')}
+    if(sat&&c.y<1.3)low=true;if(low&&c.y>1.45&&!transit){sat=low=false;pictures.u.jolt.value=1;pictures.u.still.value=1.6;if(!dead)sound('hiss')}
+    flicker(t,dt)
     pictures.u.jolt.value=Math.max(0,pictures.u.jolt.value-dt*2.2)
     let fading=null,live_=0,all=0;power.fill(0);list.forEach((q,i)=>{if(!q.back)all++;if((q.wait-=dt)<=0){const v=q.life+clamp(q.want-q.life,-dt*3.4,dt*2.8);if(v!==q.life||q.fresh){if(!q.back&&q.life>v)fading=q.place;q.life=v;q.fresh=false;pictures.set(i,v,q.mode||0)}}if(!q.back)live_+=q.life;power[q.band]+=q.life*q.power*(q===fond&&dead?1+1.5*smoothstep(cut,3,5.5):1)});spill.intensity=.75*fond.life+.5*facing.reduce((k,q)=>k+(q.turned?q.life:0),0)/Math.max(1,TURNED.length-1);if(!last_&&fond.wait<=0){last_=true;sound('pop',1.5,fond.place)}wind(dt)
     const k=live_/all;seen=damp(seen,k,8,dt);if(Math.abs(seen-heard)>.03||(seen<.01&&heard)){heard=seen<.01?0:seen;sound('hum',heard)}
@@ -168,7 +182,7 @@ export async function analog(renderer,{mobile}){
   const near_=ray=>{let best=null,d=1e9,e=9;for(const q of things_){const o=ray.ray.origin,l=q.at.clone().sub(o),a=l.dot(ray.ray.direction);if(a<0||a>q.reach)continue;const h=l.addScaledVector(ray.ray.direction,-a).length();const k=h/q.r+a*.02;if(h<q.r&&k<e){e=k;d=a;best=q}}return best&&{q:best,d}}
   let veil=null
   const gear={
-    speaks:true,listen:true,anchors:{tv:new T.Vector3(HEAP.x,HEAP.h*.45,HEAP.z)},lock,set sound(f){sound=f},
+    speaks:true,listen:true,get crowd(){return swap&&{t:swap.t,together:swap.together,fake:swap.o.filter(o=>o.side===1).length,of:crowd.length}},anchors:{tv:new T.Vector3(HEAP.x,HEAP.h*.45,HEAP.z)},lock,set sound(f){sound=f},
     hit(ray,only){
       const a=near_(ray),b=meet(ray);if(a&&(!b||a.d<b.d+.35||b.q===front)){
         if(only)return a.q

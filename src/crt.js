@@ -19,7 +19,7 @@ export function screens(list,{atlas,feeds,glass,mobile}){
   const m=new T.ShaderMaterial({name:'all the pictures',uniforms:u,defines:mobile?{TAPS:5,STEP:'.3333'}:{TAPS:8,STEP:'.25'},
     vertexShader:`attribute vec4 aSet;attribute vec2 aMore;attribute float aWide;varying vec2 v;varying vec4 s;varying vec3 more;varying vec3 at,n;void main(){v=uv;s=aSet;more=vec3(aMore,aWide);vec4 w=modelMatrix*vec4(position,1.);at=w.xyz;n=normal;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`precision highp float;float sq(float x){return x*x;}varying vec2 v;varying vec4 s;varying vec3 more;varying vec3 at,n;uniform sampler2D sheet,life,live,late,fond;uniform float back;uniform samplerCube room,rear;uniform float t,still,lateOn,gain,jolt;uniform vec3 tune;uniform vec2 shine;
-      float mode,hold,moment;vec3 pic(vec2 q);
+      float mode,hold,moment,since;vec3 pic(vec2 q);
       ${wave}
       vec3 hue(float h){return clamp(abs(fract(h+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);}
       // a set that has nothing of one's own to show has something else on; no two alike
@@ -28,7 +28,7 @@ export function screens(list,{atlas,feeds,glass,mobile}){
         if(w<1.){float b=floor(q.x*7.);vec3 a=b<1.?vec3(.75):b<2.?vec3(.75,.7,.02):b<3.?vec3(.02,.7,.7):b<4.?vec3(.03,.65,.05):b<5.?vec3(.65,.03,.6):b<6.?vec3(.65,.02,.02):vec3(.03,.04,.6);return q.y<.28?vec3(floor(q.x*9.)/11.):a;}
         if(w<6.){float o=length(c*vec2(1.33,1.)),a=fract(atan(c.x,c.y)/6.2832-t*.12+d);vec3 z=vec3(.50,.49,.44)*(.55+.45*step(a,.5));z*=1.-.85*smoothstep(.02,.0,abs(o-.72));z*=1.-.85*smoothstep(.02,.0,abs(o-.58));z*=1.-.85*step(min(abs(c.x),abs(c.y)),.008);return z;}
         return vec3(.60,.66,.72)*pow(rnd(floor(q*vec2(300.,220.))+floor(t*30.)*vec2(17.,31.)),1.7)*1.6;}
-      bool snow(){return more.y<.5&&(mode>.5&&mode<1.5||more.x>.955);}
+      bool snow(){return more.y<.5&&(mode>.5&&mode<1.5||more.x>.955||since<.15&&mode>1.5);}   // between two pictures there is a little snow
       vec3 pic(vec2 q){
         if(more.y>2.5)return texture2D(fond,clamp(q,.004,.996)).rgb;
         if(more.y>1.5)return lateOn>.5?texture2D(late,clamp(q,.004,.996)).rgb:vec3(.02,.03,.05);
@@ -37,9 +37,9 @@ export function screens(list,{atlas,feeds,glass,mobile}){
         if(snow())return other(q,8.,.5,t);
         float line=s.y+(mode>2.5?${ORDER.length}.:mode>1.5?${2*ORDER.length}.:0.);vec2 p=(vec2(moment,${3*ORDER.length-1}.-line)+clamp(q,.004,.996))/vec2(16.,${3*ORDER.length}.);return texture2D(sheet,p).rgb;}
       void main(){
-        vec4 l=texture2D(life,vec2((s.x+.5)/${list.length}.,.5));float on=l.r;mode=l.g;float ill=step(.86,more.x)*step(more.x,.955)*step(more.y,.5);
+        vec4 l=texture2D(life,vec2((s.x+.5)/${list.length}.,.5));float on=l.r;mode=l.g;since=t-l.b;float ill=step(.86,more.x)*step(more.x,.955)*step(more.y,.5);
         // each keeps to its own moment, and now and then to the one after it; one that has been turned stays where it is
-        hold=(t-still)*.22+more.x*9.;moment=mod(s.z+(mode<.5&&rnd(vec2(floor(hold),s.x))<.30?1.:0.),16.);float cut=mode<.5?fract(hold)/.22:9.;   // seconds since it last changed
+        hold=(t-still)*.22+more.x*9.;moment=mod(s.z+(mode<.5&&rnd(vec2(floor(hold),s.x))<.30?1.:0.),16.);float cut=mode<.5?fract(hold)/.22:since;   // seconds since it last changed
         // when it is switched off the picture falls in to a line, and the line to a point
         vec2 c=v*2.-1.,fit=vec2(mix(.012,1.,smoothstep(.0,.42,on)),mix(.007,1.,smoothstep(.34,1.,on)));vec2 k=c/fit;float inside=step(abs(k.x),1.)*step(abs(k.y),1.)*step(.001,on);
         // tape, or aerial, or a good line: what sort of trouble it has
@@ -66,7 +66,7 @@ export function screens(list,{atlas,feeds,glass,mobile}){
         vec3 dust=vec3(.0024,.0025,.0026)*(.4+.6*soft(v*vec2(7.,5.)+s.x));
         gl_FragColor=vec4(mix(glow*(1.-F),vec3(.0016),edge)+back*F+dust*gain,1.);}`})
   const mesh=new T.Mesh(g,m);mesh.name='pictures';mesh.frustumCulled=false
-  return {mesh,u,life,set(k,x,m){life.image.data[4*k]=x;life.image.data[4*k+1]=m;life.needsUpdate=true}}
+  return {mesh,u,life,set(k,x,m,since=-9){life.image.data[4*k]=x;life.image.data[4*k+1]=m;life.image.data[4*k+2]=since;life.needsUpdate=true}}
 }
 // The great one. What is on it is drawn small, as it would have come over the air, and then shown like all the others
 export function great({w,h,y,z,bulge,glass,mobile}){
