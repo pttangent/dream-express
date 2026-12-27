@@ -50,7 +50,8 @@ footer{bottom:max(34px,env(safe-area-inset-bottom),6.2vh);align-items:end}
 .heading{gap:13px;margin-top:12px}
 h1,h2{font:500 clamp(32px,3.5vw,60px)/1.13 var(--display);letter-spacing:.13em;margin:0}
 #info{width:32px;height:40px;opacity:.87}
-#info:hover,.tools button:hover,#home:hover{color:#ffdfa1;opacity:1}
+/* a finger leaves the hover behind on what it touched, and that would look as if it were switched on */
+body:not([data-input=touch]) :is(#info,.tools button,#home):hover{color:#ffdfa1;opacity:1}
 .actions{gap:14px}
 .actions button{height:47px;letter-spacing:.14em;border-radius:999px}
 #previous{width:47px;border:1px solid #ffffff91;background:#17222a21;backdrop-filter:blur(12px)}
