@@ -154,7 +154,7 @@ HOST=http://127.0.0.1:5173/ node tools/input-walk.mjs mixed mouse pad
 | 桌面與視窗 | `online`、`pop`、`shut`、`message` | 短促提示和機箱風聲 |
 | 敲窗、震動、鈴響 | `anyone`、`nudge`、`chime` | 三下敲擊後接桌面震動，門鈴留尾音 |
 | 玩具落地 | `knock` | 用材質、大小與撞擊力度控制共鳴 |
-| 隨身聽 | `player` | 聲源跟著物件移動 |
+| 隨身聽 | `player` | 三首 CC0 曲子輪流放，聲源跟著物件移動 |
 
 ### 08 怪核
 

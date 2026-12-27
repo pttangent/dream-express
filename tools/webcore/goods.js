@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {KEYS,crown,oval} from '../../src/webcorePhonePlan.js'
 import {Thing,at,rr,ring,curve,slab,loft,box,cyl,washer,turned,tube,ball,board,screw,wire,random} from './kit.js'
 
 // Ten things and a computer one could see into, around the year 2000. No maker's names.
@@ -20,10 +21,10 @@ thing('gamepad',t=>{
   const mid=curve([[0,-.060],[.022,-.056],[.030,-.034],[.029,-.006],[.018,.016],[0,.021],[-.018,.016],[-.029,-.006],[-.030,-.034],[-.022,-.056]],5);t.solid(slab(mid,.010,.0030,{y:.0275,n:5}),CREAM,{rough:.36})
   lcd(t,0,-.030,.036,.030,.0382,'lcdpet',0x30323a)
   t.solid(slab([[0,-.0055],[.0052,.0040],[-.0052,.0040]],.0040,.0012,{y:.0366}).translate(0,0,.0075),WHITE,{rough:.3})
-  // stick, cross, four buttons
-  t.solid(washer(.0125,.0165,.0050,.0016).translate(-.052,.0320,-.030),0x9fb6d8,{rough:.3});t.solid(cyl(.0060,.012,20).translate(-.052,.030,-.030),INK);t.solid(slab(ring(.0112,.0112,36),.0052,.0022,{y:.0405,n:5,dome:-.0012}).translate(-.052,0,-.030),CREAM,{rough:.5})
-  cross(t,-.052,.010,.0122,.0043,.0050,WHITE,.0335)
-  for(const [x,z,c] of [[0,-.0115,0x35c6b4],[.0115,0,0x4a7cf0],[0,.0115,0xf0c83a],[-.0115,0,0xf07fae]]){t.solid(washer(.0056,.0070,.0016,.0005,28).translate(.053+x,.0332,-.020+z),0x23356c,{rough:.4});button(t,.053+x,-.020+z,.0053,.0052,c,.0335)}
+  // where stick, cross and the four buttons sit; those themselves give way under the thumb, so they are in src/webcorePad.js
+  t.solid(washer(.0125,.0165,.0050,.0016).translate(-.052,.0320,-.030),0x9fb6d8,{rough:.3});t.solid(cyl(.0122,.0010,24).translate(-.052,.0318,-.030),INK)
+  t.solid(slab(ring(.0150,.0150,36),.0016,.0006,{y:.0326}).translate(-.052,0,.010),0x23356c,{rough:.4})
+  for(const [x,z,c] of [[0,-.0115,0x35c6b4],[.0115,0,0x4a7cf0],[0,.0115,0xf0c83a],[-.0115,0,0xf07fae]]){t.solid(washer(.0056,.0070,.0016,.0005,28).translate(.053+x,.0332,-.020+z),0x23356c,{rough:.4});t.solid(cyl(.0056,.0008,20).translate(.053+x,.0330,-.020+z),INK)}
   // what the triggers push on, and two motors down in the grips
   for(const s of [-1,1]){t.solid(slab(rr(.030,.014,.004,4),.010,.002,{y:.010}).translate(s*.056,0,-.054),0x2b4486,{rough:.4});at([s*.058,.010,.044],[0,s*.15,0],()=>{t.solid(cyl(.0085,.020,24).rotateX(Math.PI/2).translate(0,.006,-.010),SILVER,{metal:1,rough:.28});t.solid(cyl(.0070,.006,24).rotateX(Math.PI/2).translate(0,.004,.011),0x8a8d94,{metal:1,rough:.4})});wire(t,[[s*.058,.016,.034],[s*.054,.020,.022],[s*.048,.014,.012]],0xc83a3a);wire(t,[[s*.060,.015,.034],[s*.057,.021,.020],[s*.044,.014,.010]],0x202020);for(const [x,z] of [[.074,-.02],[.030,.026],[.062,.060]])screw(t,s*x,.0035,z)}
   t.solid(tube([[0,.012,-.060],[.002,.010,-.080],[.030,.0032,-.104],[.076,.0032,-.098],[.112,.0032,-.070],[.108,.0032,-.030],[.114,.0032,.012]],.0026,10),0xb9c2d6,{rough:.5});for(let i=0;i<5;i++)t.solid(cyl(.0046-.0004*i,.0016,18).rotateX(Math.PI/2).translate(.0004*i,.0115-.0003*i,-.062-.0030*i),0xaab4cc,{rough:.5})
@@ -149,5 +150,30 @@ thing('computer',t=>{
   // a handle one could carry it by, louvres under it, and a foot
   {const n=26,H=[];for(let i=0;i<=n;i++){const u=i/n*2-1,x=u*.086,y=.378+.050*(1-Math.abs(u)**2.6),z=-.060,s=1+.5*Math.abs(u)**5,dy=-.050*2.6*Math.abs(u)**1.6*Math.sign(u)/.086,l=Math.hypot(1,dy),nx=-dy/l,ny=1/l;H.push(rr(.044*s,.0125*s,.0060*s,5).map(([b,a])=>[x+nx*a,y+ny*a,z+b]))}t.shell(loft(H),[.40,.72,.98],.18)}
   t.shell(loft([oval(.130,.120,.022,.0,3,0),oval(.060,.130,.022,.0,3,0),oval(-.060,.105,.034,.0,3,0),oval(-.110,.070,.050,.0,3,0)]),[.62,.84,.98],.16);for(const s of [-1,1])t.solid(slab(ring(.011,.011,24),.004,.001).translate(s*.090,0,.105),0x3a3c48,{rough:.9})
+})
+// ---- a telephone for the pocket, 48 by 113 by 21 mm: two covers with a metal band between them, one curved window over earpiece and
+// screen, a place for every key. The keys themselves go down when they are pressed, so they are not in here (src/webcorePhone.js)
+thing('mobile',t=>{
+  const o=curve([[0,-.0565],[.0140,-.0560],[.0222,-.0500],[.0240,-.0400],[.0236,-.0180],[.0224,.0040],[.0226,.0260],[.0222,.0420],[.0170,.0535],[0,.0565],[-.0170,.0535],[-.0222,.0420],[-.0226,.0260],[-.0224,.0040],[-.0236,-.0180],[-.0240,-.0400],[-.0222,-.0500],[-.0140,-.0560]],7)
+  const ringAt=(y,d,lift=0)=>o.map(([x,z])=>{const l=Math.hypot(x*2.3,z),k=1-d/Math.hypot(x,z);return [x*k,y+lift*(1-(x*k/.024)**2),z*k]})
+  // the back cover, deeper in colour, swells for the palm; the front one is crowned from side to side
+  t.shell(loft([ringAt(.0004,.0075),ringAt(.0010,.0040),ringAt(.0026,.0017),ringAt(.0050,.0005),ringAt(.0092,.0001)],[true,false]),DEEP,.20)
+  t.shell(loft([ringAt(.0112,.0001),ringAt(.0140,.0004),ringAt(.0158,.0016),ringAt(.0166,.0034,.0006),ringAt(.0170,.0062,.0013),ringAt(.0171,.0110,.0017),ringAt(.0171,.0170,.0018)],[false,true]),BLUE,.30)
+  t.solid(loft([ringAt(.0090,.0003),ringAt(.0091,-.0004),ringAt(.0097,-.0007),ringAt(.0107,-.0007),ringAt(.0113,-.0004),ringAt(.0114,.0003)],[false,false]),0xdfe4ee,{metal:1,rough:.16})
+  // inside: board, cell, the motor with half a weight on it, the coil that rings, a spring contact or two
+  at([0,.0090,.002],0,()=>board(t,.037,.092,{kind:'green',seed:31,chips:6,small:60,tall:.0018,clear:(x,z)=>z>-.044}));t.solid(slab(rr(.033,.048,.002,3),.0050,.0010,{y:.0030}).translate(0,0,.022),0x3158c8,{rough:.38});t.solid(slab(rr(.030,.014,.001,2),.0002,.0001,{y:.0029,n:1}).translate(0,0,.022),0xf1f2f4)
+  at([.0130,.0060,-.0470],0,()=>{t.solid(cyl(.0022,.0085,18).rotateZ(Math.PI/2).translate(.004,0,0),SILVER,{metal:1,rough:.28});t.solid(cyl(.0022,.0022,18,0).rotateZ(Math.PI/2).translate(-.0060,.0010,0),0xcaa65a,{metal:1,rough:.3})})
+  // the window: a satin frame with a bright edge, black behind the glass, the slot one listens at
+  const lens=(d,dy)=>curve([[0,-.0535+d],[.0130-d*.6,-.0528+d],[.0196-d,-.0470+d*.6],[.0206-d,-.0380],[.0200-d,-.0200],[.0182-d,-.0105-d*.5],[.0100,-.0070-d],[0,-.0058-d],[-.0100,-.0070-d],[-.0182+d,-.0105-d*.5],[-.0200+d,-.0200],[-.0206+d,-.0380],[-.0196+d,-.0470+d*.6],[-.0130+d*.6,-.0528+d]],7)
+  t.solid(slab(lens(0),.0022,.0009,{y:.0168,n:5,dome:.0008}),0xc3cad8,{metal:.85,rough:.30});t.solid(slab(lens(.0011),.0006,.0003,{y:.0188,n:3,dome:.0008}),0xf4f6fa,{metal:1,rough:.10});t.solid(slab(lens(.0016),.0004,.0002,{y:.0193,n:3,dome:.0008}),0x0a0c16,{rough:.12})
+  for(let i=0;i<3;i++){const w=[.0085,.0110,.0085][i];t.solid(slab(rr(w,.0010,.0005,4),.0005,.0002,{y:.0199}).translate(0,0,-.0492+i*.0019),0x3c4256,{metal:.8,rough:.35})}
+  // a well round every key: a dark seat and a thin bright lip
+  for(const k of KEYS){const y=crown(k.x);at([k.x,y,k.z],[0,k.turn||0,0],()=>{t.solid(slab(oval(k.w+.0017,k.d+.0017,k.e),.0009,.0004,{y:-.0002,n:3}),k.kind==='way'?0xe8ecf4:0x8fa0cc,{metal:k.kind==='way'?1:.7,rough:k.kind==='way'?.12:.28});t.solid(slab(oval(k.w+.0008,k.d+.0008,k.e),.0004,.0001,{y:.0005,n:2}),0x0b1026,{rough:.7})})}
+  // sides and ends: volume, the loop for a strap, sockets, the hole one speaks into
+  for(const z of [-.0300,-.0215])at([-.0243,.0102,z],[0,0,Math.PI/2],()=>t.solid(slab(rr(.0032,.0074,.0014,5),.0011,.0005,{y:0,n:4,dome:.0003}),0xe6ebf5,{rough:.3}));at([.0232,.0102,-.0462],[0,0,0],()=>t.solid(tube([[-.001,0,-.0032],[.0022,0,-.0030],[.0036,0,0],[.0022,0,.0030],[-.001,0,.0032]],.0006,8),0xdfe4ee,{metal:1,rough:.2}))
+  t.solid(slab(rr(.0115,.0024,.0008,3),.0010,.0003,{y:-.0005}).rotateX(Math.PI/2).translate(0,.0070,.0560),0x14161e,{rough:.6});for(const x of [-.0100,.0100])t.solid(cyl(.0013,.0008,16).rotateX(Math.PI/2).translate(x,.0070,.0552),0x14161e);for(const x of [-.0016,0,.0016])t.solid(cyl(.0004,.0004,8).translate(x,crown(0)-.0002,.0512),0x0b0d14)
+  // the aerial: a ribbed rubber stub in a bright collar
+  t.solid(cyl(.0041,.0030,26).rotateX(-Math.PI/2).translate(.0142,.0102,-.0530),0xdfe4ee,{metal:1,rough:.18});for(let i=0;i<7;i++)t.solid(cyl(.0034-.0001*i,.0019,22).rotateX(-Math.PI/2).translate(.0142,.0102,-.0556-i*.0019),0x1b2a62,{rough:.55});t.solid(ball(.0029,.0029,.0026,18).translate(.0142,.0102,-.0690),0x1b2a62,{rough:.5})
+  for(const [x,z] of [[-.0175,-.0440],[.0165,.0440],[-.0165,.0440]])screw(t,x,.0016,z,.0013)
 })
 export default all

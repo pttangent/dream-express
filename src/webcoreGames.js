@@ -1,4 +1,4 @@
-import {AT,INSIDE,stamp,digits,deal as deal52} from './webcorePixel.js'
+import {AT,INSIDE,desk,stamp,digits,deal as deal52} from './webcorePixel.js'
 
 // Games that came with the machine, each in its own old window. Alone they play by themselves (webcoreArcade.js).
 // framed(): the window round a game; what is inside only knows its own corner.
@@ -12,13 +12,18 @@ export function framed(name,game){
 // ---- patience: seven piles, four homes, one card at a time
 export function patience(){
   const [,,w,h]=INSIDE['g-cards'],CW=28,CH=38,GX=4,X=i=>5+i*(CW+GX),TOP=5,Y0=50,OPEN=11,SHUT=4
-  let stock,waste,home,pile,held=null,won=false,then=0,dance=null,then2=0,over=false
+  let gone=0,out=null,again=null;let stock,waste,home,pile,held=null,won=false,then=0,dance=null,then2=0,over=false
   const suit=c=>c.id/13|0,rank=c=>c.id%13,red=c=>suit(c)%2===0
-  const deal=()=>{const d=Array.from({length:52},(_,id)=>({id,up:false}));for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}pile=Array.from({length:7},(_,i)=>d.splice(0,i+1));for(const p of pile)p.at(-1).up=true;stock=d;waste=[];home=[[],[],[],[]];held=null;won=false;dance=null;over=true}
+  // It is dealt as it stands shortly before the end: everything up to the jack is home. The rest hangs in good order from four kings,
+  // and two of the queens have gone back into the stock. The lowest card left can always be got at, so nobody can be stuck
+  const deal=()=>{again?.();const c=id=>({id,up:true}),flip=()=>Math.random()<.5?[0,1]:[1,0],hue=Math.random()<.5?0:1;home=[0,1,2,3].map(s=>Array.from({length:11},(_,r)=>c(s*13+r)));pile=Array.from({length:7},()=>[])
+    for(let r=12;r>10;r--){const pick=[flip(),flip()],used=[0,0];for(let i=0;i<4;i++){const t=(i+r+hue)%2;pile[i].push(c((t+2*pick[t][used[t]++])*13+r))}}
+    stock=[];for(const i of flip()){const q=pile[i*2+(Math.random()<.5?0:1)].pop();q.up=false;stock.splice(Math.floor(Math.random()*(stock.length+1)),0,q)}
+    waste=[];held=null;won=false;gone=0;dance=null;over=true}
   const ys=p=>{const step=Math.min(OPEN,p.length>1?(h-Y0-CH-3-p.filter(c=>!c.up).length*SHUT)/Math.max(1,p.filter(c=>c.up).length-1):OPEN);let y=Y0;return p.map(c=>{const v=y;y+=c.up?step:SHUT;return v})}
   const fits=(c,to,n=1)=>{if(to[0]==='h'){const q=home[to[1]];return n===1&&(q.length?suit(q[0])===suit(c)&&rank(q.at(-1))===rank(c)-1:rank(c)===0)}const q=pile[to[1]];return q.length?q.at(-1).up&&red(q.at(-1))!==red(c)&&rank(q.at(-1))===rank(c)+1:rank(c)===12}
   const from=s=>s[0]==='w'?waste:s[0]==='h'?home[s[1]]:pile[s[1]]
-  function move(cards,s,to){const q=to[0]==='h'?home[to[1]]:pile[to[1]];q.push(...cards);const p=from(s);if(s[0]==='p'&&p.length&&!p.at(-1).up)p.at(-1).up=true;if(home.every(q=>q.length===13)){won=true;dance=null;return 'whole'}return 'piece'}
+  function move(cards,s,to){const q=to[0]==='h'?home[to[1]]:pile[to[1]];q.push(...cards);const p=from(s);if(s[0]==='p'&&p.length&&!p.at(-1).up)p.at(-1).up=true;if(home.every(q=>q.length===13)){won=true;dance=null;gone=0;out?.();return 'whole'}return 'piece'}
   const next=()=>{if(stock.length){const c=stock.pop();c.up=true;waste.push(c)}else{stock=waste.reverse();for(const c of stock)c.up=false;waste=[]}return 'key'}
   // what lies under a finger: [where, index]
   function under(x,y){
@@ -35,7 +40,7 @@ export function patience(){
       c.x+=c.vx;c.y+=c.vy;c.vy+=.34;if(c.y>h-CH){c.y=h-CH;c.vy*=-.80}lay(g,c.id,c.x,c.y);if(c.x<-CW||c.x>w)dance.c=null}
   }
   let leaping=false,last=null
-  return {get brisk(){return leaping||won},keeps:p=>!p&&leaping||won,leap(){if(leaping)return false;leaping=true;dance=null;return true},tip:['點牌會自己找位置，也可以拖，點外面離開','點牌會自己找位置，也可以拖，Esc 離開'],get state(){return {stock,waste,home,pile,won}},
+  return {hop:[32,11],first:[22,118],set out(f){out=f},set again(f){again=f},left(n){gone=n},slot:i=>X(i+3),top:TOP,get brisk(){return leaping||won},keeps:p=>!p&&leaping||won,leap(){if(leaping)return false;leaping=true;dance=null;return true},tip:['點牌會自己找位置，也可以拖，點外面離開','點牌會自己找位置，也可以拖，Esc 離開'],get state(){return {stock,waste,home,pile,won}},
     // nothing has moved: the picture may stay as it is
     get sharp(){return 4},same(playing){const n=!playing&&leaping||won?null:[stock.length,...[waste,...home,...pile].map(p=>p.map(c=>c.up?c.id:'-').join()),held&&[held.x,held.y]].join('|'),k=n!==null&&n===last;last=n;return k},
     start(){if(held){from(held.s).push(...held.cards);held=null}leaping=false;dance=null;if(won||!over)deal()},
@@ -45,6 +50,7 @@ export function patience(){
     drop(x,y){if(!held)return;const q=held;held=null;const mx=x-q.dx+CW/2,my=y-q.dy+CH/2,i=Math.floor((mx-3)/(CW+GX));let to=null;if(my<Y0-2&&i>=3&&i<7)to=['h',i-3];else if(i>=0&&i<7)to=['p',i];if(to&&!(to[0]===q.s[0]&&to[1]===q.s[1])&&fits(q.cards[0],to,q.cards.length))return move(q.cards,q.s,to);from(q.s).push(...q.cards)},
     tap(x,y){if(held){from(held.s).push(...held.cards);held=null}if(won){deal();return 'key'}const s=under(x,y);if(!s)return;if(s[0]==='s')return next();const p=from(s),cards=p.slice(s[2]),to=best(cards,s);if(!to)return 'key';p.splice(s[2]);return move(cards,s,to)},
     draw(g,time,playing){
+      if(won&&out){g.fillStyle='#007a3a';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const n=13-Math.floor((gone+3-i)/4);g.fillStyle='#00602c';g.fillRect(X(i+3),TOP,CW,CH);g.fillStyle='#007a3a';g.fillRect(X(i+3)+1,TOP+1,CW-2,CH-2);if(n>0)lay(g,i*13+n-1,X(i+3),TOP)}return}
       if(!playing&&leaping||won){if(playing!==then2){dance=null;then2=playing}leap(g,time);return}then2=playing
       g.fillStyle='#007a3a';g.fillRect(0,0,w,h);const slot=(x,y)=>{g.fillStyle='#00602c';g.fillRect(x,y,CW,CH);g.fillStyle='#007a3a';g.fillRect(x+1,y+1,CW-2,CH-2)}
       slot(X(0),TOP);if(stock.length)for(let i=0;i<Math.min(3,1+stock.length/9);i++)lay(g,52,X(0)+i,TOP-i);if(waste.length)lay(g,waste.at(-1).id,X(1),TOP)
@@ -54,7 +60,10 @@ export function patience(){
     }}
 }
 
-// ---- pinball: a violet for a bumper, three balls
+// round and three-cornered things in whole pixels
+const disc=(F,x,y,r,c)=>{x=Math.round(x);y=Math.round(y);for(let j=-Math.ceil(r);j<=r;j++){const q=r*r-j*j;if(q<0)continue;const k=Math.floor(Math.sqrt(q)+.35);F(c,x-k,y+j,k*2+1,1)}}
+const tri=(F,p,q,r,c)=>{for(let y=p[1];y<=r[1];y++){const at=(a,b)=>a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]),e=[at(p,r),y<=q[1]?at(p,q):at(q,r)].sort((a,b)=>a-b);F(c,Math.round(e[0]),y,Math.max(1,Math.round(e[1]-e[0])),1)}}
+// ---- pinball: a night over the clouds, three bumpers, three balls. The table is a picture (tools/webcore-pinball.py)
 export function pinball(){
   const [,,w,h]=INSIDE['g-pinball'],R=3,LX=119,wall=[],dt=1/300;let b,score=0,best=0,left=3,flip=[0,0],hold=[0,0],lit=[0,0,0],glow=[0,0,0,0,0],gate=true,now=0,last=0,over=false,shake=0,said=null,drained=0
   try{best=Number(localStorage['dream-pinball'])||0}catch{}
@@ -85,7 +94,7 @@ export function pinball(){
   }
   serve()
   return {brisk:true,tip:['點左右兩邊打擊板，點外面離開','左右方向鍵打擊板，空白鍵發球，Esc 離開'],get state(){return {b,score,left,over,flip}},
-    start(){reset()},
+    start(){reset()},bat(i,on){hold[i]=on?1e9:0},fire(){if(over){reset();return 'key'}return launch()},
     tick(time,playing){
       const gone=Math.min(.05,Math.max(0,time-last));last=time;now=time;said=null;if(over){if(!playing&&time-drained>3)reset();return}
       if(!playing){if(b.x>LX-3&&b.y>180&&Math.abs(b.vy)<4&&Math.random()<.02)launch();for(const i of [0,1])if(b.y>158&&b.y<176&&b.vy>0&&(i?b.x>58&&b.x<84:b.x>34&&b.x<62)&&Math.random()<.5)hold[i]=time+.14}
@@ -96,18 +105,19 @@ export function pinball(){
     // both hands: the side one touches. A finger that stays keeps the bat up
     grab(x){if(over){reset();return}if(b.x>LX-3&&b.y>150){launch();return}hold[x<62?0:1]=now+1.2},drag(){},drop(){hold=hold.map(v=>Math.min(v,now+.03))},tap(){hold=hold.map(v=>Math.min(v,now+.09))},
     draw(g,time,playing){
-      const F=(c,x,y,a,q)=>{g.fillStyle=c;g.fillRect(x,y,a,q)},L=(c,k,...p)=>{g.strokeStyle=c;g.lineWidth=k;g.lineCap='round';g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()},O=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-      F('#1a0a38',0,0,w,h);g.fillStyle='#3a1470';g.beginPath();g.arc(65,66,62,Math.PI,0);g.lineTo(127,h);g.lineTo(3,h);g.fill();for(let i=0;i<26;i++)F(i%3?'#6a3ab0':'#ffd060',8+(i*47)%106,14+(i*31)%130,1,1)
-      // stripes from the drain up, like a sunrise
-      ;['#ff3a6a','#ff6a3a','#ffa030','#ffd840'].forEach((c,i)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(59.5,196,58-i*7,Math.PI*1.18,Math.PI*1.82);g.stroke()})
-      L('#28d8d0',3,...Array.from({length:23},(_,i)=>[65+62*Math.cos(Math.PI+i/22*Math.PI),66+62*Math.sin(Math.PI+i/22*Math.PI)]));L('#28d8d0',3,[3,66],[3,148],[37,173]);L('#28d8d0',3,[LX-3,h],[LX-3,72]);L('#28d8d0',3,[LX-3,148],[82,173]);L('#28d8d0',3,[127,66],[127,h]);L('#ffd840',3,[41,8],[37,21]);if(gate)L('#ff50b0',2,[LX-3,72],[125,50])
-      for(let i=0;i<3;i++)F(lit[i]?'#ffe040':'#a02050',3,78+i*14,4,10)
-      for(const [i,p] of [[3,[[14,122],[14,140],[30,152]]],[4,[[105,122],[105,140],[89,152]]]]){g.fillStyle=time-glow[i]<.12?'#ffffff':'#ff7a20';g.beginPath();p.forEach(q=>g.lineTo(...q));g.fill();L('#ffd040',2,...p,p[0])}
-      bump.forEach(([x,y,r],i)=>{const on=time-glow[i]<.12;O('#ffffff',x,y,r+1);O(on?'#ffe860':['#ff40a0','#30c8ff','#40d860'][i],x,y,r);for(let k=0;k<5;k++)O(on?'#ff8020':'#ffffff',x+4*Math.cos(k*1.257-1.57),y+4*Math.sin(k*1.257-1.57),2.1);O('#ffd23a',x,y,1.7)})
-      for(const i of [0,1]){L('#b01848',6,PIV[i],tipOf(i));L('#ff5080',3.4,PIV[i],tipOf(i))}
-      if(!over){O('#565a78',b.x+.5,b.y+.6,R+.4);O('#e8ecff',b.x,b.y,R);F('#ffffff',b.x-1.6,b.y-1.8,1.4,1.4)}
-      F('#0a0418',131,4,62,h-8);F('#ff7a20',131,4,62,2);F('#ff7a20',131,h-6,62,2);digits(g,String(best).padStart(6,'0'),139,14,'#6a7ad8',2);digits(g,String(score).padStart(6,'0'),139,34,'#ffe040',2);for(let i=0;i<3;i++)O(i<left?'#e8ecff':'#3a2a58',146+i*15,60,4)
-      stamp(g,left%2?'k11':'k10',148,84);for(let i=0;i<5;i++)F(['#ff40a0','#ff8020','#ffe040','#40d860','#30c8ff'][i],139,134+i*8,8+38*Math.abs(Math.sin(time*(1.1+i*.3)+i)),5)
-      if(playing&&over){F('#0a0418',32,86,64,24);F('#ffe040',32,86,64,1);F('#ffe040',32,109,64,1);digits(g,String(score).padStart(6,'0'),41,93,'#ffe040',2)}
+      const F=(c,x,y,a,q)=>{g.fillStyle=c;g.fillRect(x,y,a,q)}
+const near=k=>time-glow[k]<.13,spot=(rows,x,y,pal)=>rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(pal[r[i]])F(pal[r[i]],x+i,y+j,1,1)});g.imageSmoothingEnabled=false;g.drawImage(desk.table,0,0)
+      // lamps that run: round the violet, and in the lanes
+      for(let i=0;i<12;i++)if((i+Math.floor(time*6))%4===0)disc(F,59+17*Math.cos(i*Math.PI/6),116+17*Math.sin(i*Math.PI/6),2,i%2?'#d8ccff':'#ffb0d8');const lane=Math.floor(time*3)%5;[[22,30],[47,16],[66,12],[85,17],[104,27]].forEach(([x,y],i)=>{if(i!==lane)disc(F,x,y,2,'#8a5a2a')})
+      for(let i=0;i<3;i++){const y=78+i*14;F('#1a0820',3,y-1,7,12);F(lit[i]?'#ffe87a':'#a83e78',4,y,5,10);F(lit[i]?'#ffffff':'#e87ab0',4,y,5,1);F(lit[i]?'#e8a030':'#5a1c48',4,y+9,5,1)}
+      if(near(3))tri(F,[14,122],[14,140],[30,152],'#ffffff');if(near(4))tri(F,[105,122],[105,140],[89,152],'#ffffff')
+      if(gate)for(let i=0;i<=11;i++)F(i%2?'#ffffff':'#ff5a8c',Math.round(LX-3+i*.82),Math.round(72-i*2),2,2)
+      bump.forEach(([x,y,r],i)=>{const on=near(i),[a,c,e]=[['#a81c58','#f0407c','#ff9ac0'],['#1c5aa8','#38a0f0','#a8dcff'],['#1c8a58','#40d890','#b8ffd8']][i];disc(F,x+2,y+3,r+1,'#0c0626');disc(F,x,y,r+1,'#0c0626');disc(F,x,y,r,on?'#ffffff':'#d8dcf0');disc(F,x+1,y+1,r-1,on?'#ffe87a':'#8a90b8');disc(F,x,y,r-2,on?'#ffd040':a);disc(F,x-.6,y-.6,r-3.2,on?'#fff4b0':c);F(on?'#ffffff':e,x-4,y-4,3,1);F(on?'#ffffff':e,x-5,y-3,1,2)
+        spot(['.o.o.','ooooo','.oyo.','ooooo','..o..'],x-2,y-2,{o:on?'#ff6aa0':'#ffffff',y:'#ffb020'})})
+      for(const i of [0,1]){const p=PIV[i],t=tipOf(i);for(const [c,r0,r1,d] of [['#0c0626',4.6,3.2,1],['#0c0626',4.4,3,0],['#e8508c',3.4,2,0],['#ffd0e4',1.4,.8,-1]])for(let k=0;k<=14;k++){const u=k/14;disc(F,p[0]+(t[0]-p[0])*u,p[1]+(t[1]-p[1])*u+d,r0+(r1-r0)*u,c)}disc(F,p[0],p[1],1.6,'#ffffff')}
+      if(!over){disc(F,b.x+1,b.y+2,R,'#0c0626');disc(F,b.x,b.y,R+.6,'#2a2c48');disc(F,b.x,b.y,R-.2,'#aab0d0');disc(F,b.x-.6,b.y-.6,1.6,'#e8ecff');F('#ffffff',Math.round(b.x)-1,Math.round(b.y)-1,1,1)}
+      digits(g,String(best).padStart(6,'0'),140,72,'#7a5ac0',2);digits(g,String(score).padStart(6,'0'),140,83,'#ffc840',2);for(let i=0;i<3;i++){disc(F,147+i*16,105,3.4,'#2a1c50');if(i<left){disc(F,147+i*16,105,3,'#aab0d0');F('#ffffff',145+i*16,103,2,1)}}
+      // the train climbs with the score, and somebody sleeps through it
+      stamp(g,left%2?'k11':'k10',148,122);for(let i=0;i<10;i++){const on=over?Math.floor(time*4)%2:score>=[100,300,600,1000,1500,2200,3000,4000,5500,7500][i];F('#0c0626',137,188-i*4,53,3);F(on?['#40d890','#38a0f0','#a87aff','#ff5a8c','#ffc840'][i>>1]:'#2a1c50',138,188-i*4,51,2)}
     }}
 }

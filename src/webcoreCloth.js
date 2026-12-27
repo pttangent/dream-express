@@ -8,9 +8,9 @@ export function gust(t,y,z,out){
   const slow=.62+.30*Math.sin(t*.47)+.22*Math.sin(t*1.13+1.7),a=t*3.1-z*2.6,b=t*5.3-z*4.9+y*2.3
   out[0]=slow*(1.15*Math.sin(a)+.62*Math.sin(b+1.3)+.35*Math.sin(t*8.7-z*9.+y*5.));out[1]=.25*Math.sin(a*.8+y*3.);out[2]=2.0*slow+.5*Math.sin(b);return out}
 // at: where the top edge runs [x,y,z of its middle]; w along the carriage, h down. held(i,j): is that point held, and where
-export function cloth({at,w,h,n,m,held,weight=1,stiff=.35,cut=null,slack=1,x0=0}){
+export function cloth({at,w,h,n,m,held,weight=1,stiff=.35,cut=null,slack=1,x0=0,start=null,solid=null}){
   const N=(n+1)*(m+1),P=new Float32Array(N*3),Q=new Float32Array(N*3),NORM=new Float32Array(N*3),free=new Uint8Array(N).fill(1),id=(i,j)=>j*(n+1)+i,dw=w/n,dh=h/m,pin=[]
-  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const k=id(i,j)*3;P[k]=at[0]+x0+.012*Math.sin(i*1.7+j*.31)*Math.min(1,j/4);P[k+1]=at[1]-j*dh;P[k+2]=at[2]+(i/n-.5)*w;if(held(i,j)){free[id(i,j)]=0;pin.push([k,P[k],P[k+1],P[k+2]])}}
+  for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const k=id(i,j)*3;P[k]=at[0]+x0+.012*Math.sin(i*1.7+j*.31)*Math.min(1,j/4);P[k+1]=at[1]-j*dh;P[k+2]=at[2]+(i/n-.5)*w;if(start)P.set(start(i,j),k);if(held(i,j)){free[id(i,j)]=0;pin.push([k,P[k],P[k+1],P[k+2]])}}
   Q.set(P)
   const A=[],R=[],S=[];const tie=(a,b,l,s)=>{A.push(a*3,b*3);R.push(l);S.push(s)},mid=cut?(n-1)/2:-1,apart=(i,j)=>cut&&j>cut&&i===mid
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
@@ -32,6 +32,7 @@ export function cloth({at,w,h,n,m,held,weight=1,stiff=.35,cut=null,slack=1,x0=0}
       if(s<0){if(l>=rest[c]*.96)continue;s=-s*.5}
       const g=(l-rest[c]*(strong[c]<0?.96:1))/l*s,fa=free[a/3],fb=free[b/3],u=fa+fb;if(!u)continue;const ga=g*fa/u,gb=g*fb/u
       P[a]+=x*ga;P[a+1]+=y*ga;P[a+2]+=z*ga;P[b]-=x*gb;P[b+1]-=y*gb;P[b+2]-=z*gb}
+    if(solid)for(let i=0;i<N;i++)if(free[i])solid(P,Q,i*3)
   }
   const swing=(dx,dz)=>{for(const [k,x,y,z] of pin){const d=at[1]+.03-y;P[k]=Q[k]=x+dx*d;P[k+2]=Q[k+2]=z+dz*d}}
   // where on the net a point of the picture belongs: (u,v) in 0..1, d in front of it
@@ -52,6 +53,18 @@ export function cloth({at,w,h,n,m,held,weight=1,stiff=.35,cut=null,slack=1,x0=0}
       PP.needsUpdate=NN.needsUpdate=true}
   }
   return {step,dress,swing,P}
+}
+// a scarf: ribs of stitches, wool of more than one colour spun together, two dark lines before each end
+export function knit(ground,line){
+  const c=document.createElement('canvas'),W=384,H=1024,b=document.createElement('canvas');c.width=b.width=W;c.height=b.height=H;const g=c.getContext('2d'),k=b.getContext('2d');let s=4211;const r=()=>(s=s*16807%2147483647)/2147483647
+  g.fillStyle=ground;g.fillRect(0,0,W,H);k.fillStyle='#303030';k.fillRect(0,0,W,H);g.lineCap=k.lineCap='round'
+  const X=12,Y=8;for(let y=-Y;y<H+Y;y+=Y)for(let x=0;x<W;x+=X){const back=(x/X)%4===3,far=Math.min(y,H-y),dark=far>70&&far<92||far>112&&far<124,l=r(),w=r()*1.2-.6
+    for(const e of [-1,1]){const p=q=>{q.beginPath();q.moveTo(x+X/2+e*4.4+w,y);q.lineTo(x+X/2+e*.8+w,y+Y*.95);q.stroke()}
+      g.lineWidth=4.3;g.strokeStyle=dark?line:l>.72?'rgba(214,208,224,.55)':l<.24?'rgba(70,62,92,.50)':'rgba(255,255,255,.10)';p(g);k.lineWidth=4.2;k.strokeStyle=back?'#4a4a4a':'#a8a8a8';p(k);k.lineWidth=1.6;k.strokeStyle=back?'#5c5c5c':'#e0e0e0';p(k)}
+    if(back){g.fillStyle='rgba(30,24,48,.34)';g.fillRect(x,y,X,Y)}}
+  // loose hairs
+  for(let i=0;i<2600;i++){const x=r()*W,y=r()*H,a=r()*6.3;g.strokeStyle=r()<.6?'rgba(235,230,244,.20)':'rgba(50,44,70,.20)';g.lineWidth=.7;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6*Math.cos(a),y+6*Math.sin(a),x+11*Math.cos(a+.7),y+11*Math.sin(a+.7));g.stroke()}
+  const map=new T.CanvasTexture(c),bump=new T.CanvasTexture(b);map.colorSpace=T.SRGBColorSpace;map.anisotropy=bump.anisotropy=8;return {map,bump}
 }
 // a towel: loops, a woven band above each hem, and stripes in it
 export function terry(ground,band,seed=1){

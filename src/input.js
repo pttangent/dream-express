@@ -12,7 +12,7 @@ export const hands={lock:true,speed:1,upside:false,gyro:false}
 try{Object.assign(hands,JSON.parse(localStorage[KEY]||'{}'))}catch{}
 export const keep=()=>{try{localStorage[KEY]=JSON.stringify(hands)}catch{}}
 
-export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,travel,game,leaveGame,changed,catches=true}){
+export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,travel,game,leaveGame,played=()=>null,changed,catches=true}){
   const body=document.body,mid=()=>({clientX:innerWidth/2,clientY:innerHeight/2,pointerId:-1,pointerType:'mouse',button:0})
   let locked=false,letGo=false,loose=0,had=false,mode='',down=null,chosen=-1,until=0
   // what one is holding in one's hand right now decides which signs are shown
@@ -34,7 +34,8 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   function turn(x,y){if(down&&drag){down.clientX+=x*620;down.clientY+=y*620;if(drag(down))return}look(-x,-y*(hands.upside?-1:1))}
 
   // ---- mouse
-  const wanted=()=>catches&&hands.lock&&!locked&&!!canvas.requestPointerLock&&mode==='mouse'
+  let lent=false
+  const wanted=()=>!lent&&catches&&hands.lock&&!locked&&!!canvas.requestPointerLock&&mode==='mouse'
   function grab(){if(!wanted())return;try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}
   // For a good second after Esc a browser does not let a page have the pointer again. Until it does, the pointer is out of
   // sight and turns the head all the same, and it is asked for again and again; nobody has to click for it.
@@ -92,8 +93,9 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
     if(o.type==='range'&&dx){o.value=+o.value+dx*(+o.step||1);o.dispatchEvent(new Event('input'));return}
     let best=null,least=1e9;for(const q of l){if(q===o)continue;const b=q.getBoundingClientRect(),x=(b.left+b.right-a.left-a.right)/2,y=(b.top+b.bottom-a.top-a.bottom)/2,on=x*dx+y*dy,off=Math.abs(x*dy)+Math.abs(y*dx);if(on<4||off>on*2.2+8)continue;const w=on+off*2.2;if(w<least){least=w;best=q}}
     best?.focus({focusVisible:true});best?.scrollIntoView({block:'nearest'})}
+  const next={l:0,r:0,u:0,d:0}
   function tick(dt){
-    let g=null;try{g=[...navigator.getGamepads?.()||[]].find(q=>q?.connected&&q.buttons.length>=10)}catch{}
+    let g=null,eaten=false;try{g=[...navigator.getGamepads?.()||[]].find(q=>q?.connected&&q.buttons.length>=10)}catch{}
     pad.x=pad.y=0;pad.run=false;if(!g){was.length=0;if(mode==='pad')use(matchMedia('(pointer:coarse)').matches?'touch':'mouse');return}
     const on=i=>!!g.buttons[i]?.pressed,hit=i=>on(i)&&!was[i],off=i=>!on(i)&&was[i],[lx,ly]=soft(g.axes[0]||0,g.axes[1]||0),[rx,ry]=soft(g.axes[2]||0,g.axes[3]||0)
     if(lx||ly||rx||ry||g.buttons.some((b,i)=>b.pressed&&!was[i]))use('pad')
@@ -117,13 +119,19 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
         // choosing a carriage: nothing else moves meanwhile
         for(const [,x,y] of cross){const j=clamp(chosen+(x||y),0,ui.stops-1);route(j);ui.ask(j,'A 前往　B 返回',1e6)}
         if(hit(0)){const j=chosen;route(-1);ui.hush();travel(j)}else if(hit(1)||hit(9)){route(-1);ui.hush()}
+      }else if(able()&&played()){
+        // a game has the pad to itself: the cross or the stick, one step at once and then more, and every button
+        const far=.45,way={l:on(14)||lx<-far,r:on(15)||lx>far,u:on(12)||ly<-far,d:on(13)||ly>far},steps=[];for(const [k,x,y] of [['l',-1,0],['r',1,0],['u',0,-1],['d',0,1]]){if(!way[k]){next[k]=0;continue}if(!next[k]||now>=next[k]){steps.push([x,y]);next[k]=now+(next[k]?95:330)}}
+        played()({way,steps,stick:[lx,ly],dt,hit,off,on,a:hit(0),b:hit(1),x:hit(2),y:hit(3)});eaten=true
+        if(hit(9)&&!busy())ui.ticket()
       }else{
         if(able()){pad.x=lx;pad.y=ly;if(!lx&&!ly)running=false;else if(hit(10))running=!running;pad.run=running||(g.buttons[7]?.value||0)>.4
           const bend=v=>v*Math.abs(v)*.72+v*.28,k=hands.speed*dt*(body.classList.contains('onto')?.62:1);if(rx||ry)turn(bend(rx)*2.7*k,bend(ry)*1.9*k)}
         if(hit(0))hold();if(off(0))free();if(hit(1))putDown(mid());if(hit(3))reveal();if(hit(9)&&!busy())ui.ticket();if(hit(4)&&!busy())ui.info()
         if(cross.length&&!busy()){if(!game?.(cross[0])){const j=Math.max(0,ui.here());route(j);ui.ask(j,'A 前往　B 返回',1e6)}}
       }
-      if(hit(2)||hit(8)||hit(5)&&document.fullscreenEnabled){
+      if(eaten){if(hit(8))ui.sound()}
+      else if(hit(2)||hit(8)||hit(5)&&document.fullscreenEnabled){
         const id=hit(2)?'spatial':hit(8)?'soundEnabled':'screen'
         const box=ui.panel.open&&ui.panel.querySelector('#'+id)
         if(box){box.focus({focusVisible:true});box.click()}
@@ -159,5 +167,7 @@ export function input({canvas,ui,able,busy,look,press,drag,lift,putDown,reveal,t
   document.querySelector('#glow').onclick=()=>reveal()
   document.querySelector('#drop').onclick=()=>{if(!leaveGame?.())putDown(mid())}
   addEventListener('blur',()=>{free();last=null})
-  return {pad,tick,grab,use,get locked(){return locked||!!loose},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
+  // a window in which one writes wants the arrow itself, and gives it back afterwards
+  function lend(on){if(on===lent)return;lent=on;if(on){settle();release();free()}else resume()}
+  return {lend,pad,tick,grab,use,get locked(){return locked||!!loose},get centred(){return centred()},get choosing(){return chosen>=0&&mode==='pad'},get mode(){return mode}}
 }

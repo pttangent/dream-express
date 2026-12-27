@@ -4,7 +4,7 @@ import DESK from './webcoreDesk.json'
 
 // The picture with the old windows, the frames of the games and the cards (tools/webcore-desk.py)
 export const [WIDE,HIGH]=DESK.size,AT=DESK.at,INSIDE=DESK.inside
-export const desk={map:null,image:null,card:null,deck:null}
+export const desk={map:null,image:null,card:null,deck:null,table:null}
 const filename=lang=>'webcore/desk'+(lang==='zh-Hant'?'':'-'+lang)+'.png'
 let doorMap
 export function doorTexture(){
@@ -16,7 +16,7 @@ export function doorTexture(){
 export function closeDesk(){
   document.removeEventListener('dreamlanguage',refresh)
   doorMap=null
-  desk.map=desk.image=desk.deck=null
+  desk.map=desk.image=desk.deck=desk.table=null
 }
 async function refresh(){
   const lang=language,map=desk.map
@@ -32,6 +32,7 @@ export async function openDesk(base){
   document.addEventListener('dreamlanguage',refresh)
   if(lang!==language)await refresh()
   desk.deck=await new T.ImageLoader().loadAsync(base+'webcore/deck.webp')
+  desk.table=await new T.ImageLoader().loadAsync(base+'webcore/pinball.png')
   // one real card among the drawn ones (tools/webcore-card.py)
   const c=desk.card=await new T.TextureLoader().loadAsync(base+'webcore/card.webp');Object.assign(c,{colorSpace:T.SRGBColorSpace,flipY:false,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,anisotropy:8,needsUpdate:true});return x
 }

@@ -110,12 +110,16 @@ try{
     window.AudioContext=class extends OfflineAudioContext{
       constructor(){super(2,rate,rate);ctx=this}
       async resume(){}
+      createMediaElementSource(){return this.createGain()}
     }
+    // the tapes are files; what counts here is that they are started and stopped
+    let played=0,paused=0
+    window.Audio=class{play(){played++;return Promise.resolve()}pause(){paused++}}
     const {desktop,transport}=await import('/deviceAudio.js')
-    for(const name of ['online','alert','message','folderOpen','folderClose','handheld','camera','disk','player','radio']){
+    for(const name of ['online','alert','message','folderOpen','folderClose','handheld','camera','disk','radio']){
       const c=new OfflineAudioContext(2,rate,rate)
-      if(name==='player'||name==='radio'){
-        const deck=transport(c,desk(c,name==='radio'?5:7))
+      if(name==='radio'){
+        const deck=transport(c,desk(c,5))
         deck.toggle(name,{x:1,y:0,z:0})
         deck.tick({x:0,y:0,z:0})
         c.suspend(.72).then(()=>{deck.stop();return c.resume()})
@@ -136,12 +140,12 @@ try{
     }
     check.device('player')
     await check.toggle()
-    if(stops!==1)throw Error('mute did not stop tape')
+    if(played!==1||paused!==1)throw Error('mute did not stop tape')
     check.room(5)
     await check.toggle()
     check.device('radio')
     check.room(6)
-    if(stops!==2)throw Error('radio escaped its room')
+    if(stops!==1)throw Error('radio escaped its room')
     AudioBufferSourceNode.prototype.stop=stop
     const engine=audioEngine()
     engine.room(0)
@@ -168,7 +172,7 @@ try{
   })
   console.table(results)
   for(const name of ['weird','cloud','wake','water','float'])assert.equal(results[name].peak,0,name)
-  for(const name of ['web','stone','drip','impact','mix','online','alert','message','folderOpen','folderClose','handheld','camera','disk','player','radio'])assert.ok(results[name].peak>0&&results[name].peak<1,name)
+  for(const name of ['web','stone','drip','impact','mix','online','alert','message','folderOpen','folderClose','handheld','camera','disk','radio'])assert.ok(results[name].peak>0&&results[name].peak<1,name)
   for(const name of ['oak','loam','flowers','turf','marble','shallows','deep']){
     assert.ok(results[name].peak>0&&results[name].peak<.94,name)
   }
@@ -178,5 +182,5 @@ try{
   assert.ok(results.stone.tail>0)
   assert.ok(results.drip.right>results.drip.left)
   assert.ok(results.impact.left>results.impact.right)
-  for(const name of ['player','radio'])assert.ok(results[name].right>results[name].left&&results[name].tail>0)
+  for(const name of ['radio'])assert.ok(results[name].right>results[name].left&&results[name].tail>0)
 }finally{await browser.close()}

@@ -467,7 +467,8 @@ const hand=input({canvas,ui,
     ui.hush()
     return true
   },
-  game([,x,y]){const play=world?.gear?.play;return !!(play?.on&&play.key?.(x<0?'ArrowLeft':x>0?'ArrowRight':y<0?'ArrowUp':'ArrowDown'))},
+  game([,x,y]){const play=world?.gear?.play;return !!(play?.on&&play.key?.(x<0?'ArrowLeft':x>0?'ArrowRight':y<0?'ArrowUp':'ArrowDown',true))},
+  played(){const play=world?.gear?.play;return play?.on&&play.pad||null},
   // whoever measures or films the page drags as before
   catches:query.has('lock')||!(query.has('study')||query.has('capture')||navigator.webdriver)
 })
@@ -504,15 +505,15 @@ canvas.onpointercancel=()=>{drag?.play?.up({cancelled:true});drag=null}
 // what is in the middle of the view can be touched: the mark there opens. Asked a few times a second
 let asked=0,sign=''
 function regard(dt){
-  hand.tick(dt);lights.tick(dt,world)
-  const held=!trip&&!!world.gear?.held,arcade=!!world.gear?.play?.on&&held
-  const now=(arcade?'game':held?'held':'')+hand.mode+language
+  hand.lend(!trip&&!!world?.gear?.play?.pointer);hand.tick(dt);lights.tick(dt,world)
+  const held=!trip&&!!world.gear?.held,arcade=!!world.gear?.play?.on&&!world.gear.play.hand&&held
+  const now=(arcade?world.gear.cabinet?.on?'cabinet':'game':held?'held':'')+hand.mode+language
   if(now!==sign){
     sign=now
     const drop=document.querySelector('#drop')
     drop.hidden=!held
-    drop.querySelector('.by-mouse kbd').textContent=arcade?'Esc':t('右鍵')
-    drop.lastElementChild.textContent=t(arcade?(hand.mode==='pad'?'移到畫面外離開':'離開遊戲'):'放下')
+    drop.querySelector('.by-mouse kbd').textContent=arcade&&!world.gear.cabinet?.on?'Esc':t('右鍵')
+    drop.lastElementChild.textContent=t(arcade?'離開遊戲':'放下')
   }
   if((asked-=dt)>0)return;asked=.09
   let on=false;if(hand.centred&&!trip&&!ui.panel.open){const e={clientX:innerWidth/2,clientY:innerHeight/2},way=isDoor(e);on=way?free||way>0&&shut():!!world.gear?.hit(ray,true)}

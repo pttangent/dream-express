@@ -23,54 +23,52 @@ export function desktop(ctx,bus,name,level){
   return true
 }
 
-// A shortwave time station and a home tape of breakers and shorebirds.
+// A shortwave time station.
 // Render once on demand at cassette bandwidth. No network or timers.
-function recording(ctx,radio){
+function recording(ctx){
   const rate=16000,length=16,buffer=ctx.createBuffer(1,rate*length,rate),out=buffer.getChannelData(0)
-  let low=0,mid=0,deep=0,phase=0
+  let low=0,mid=0,phase=0
   const tau=2*Math.PI
   for(let i=0;i<out.length;i++){
     const t=i/rate,r=Math.random()*2-1
-    low+=.081*(r-low);mid+=.56*(r-mid);deep+=.014*(r-deep)
+    low+=.081*(r-low);mid+=.56*(r-mid)
     const hiss=mid-low
     let sample
-    if(radio){
-      const sweep=Math.max(0,1-t/1.55),sec=Math.floor(t),u=t-sec
-      phase+=tau*(530+1640*sweep*sweep)/rate
-      sample=hiss*(.038+.27*sweep)+.055*sweep*Math.sin(phase)
-      if(sec>=2&&sec<=6&&u<(sec===6?.52:.095))sample+=.092*Math.sin(tau*990*t)
-      // A distant signal breaks up in the fading carrier.
-      const mark=Math.floor((t-8)/.12),signal='10101011100011101010100010111000111000101110101'
-      if(signal[mark]==='1')sample+=.069*Math.sin(tau*725*t)*(.8+.2*Math.sin(12*t))
-      sample+=low*(.12+.08*Math.sin(2.6*t))
-    }else{
-      const wave=.5+.5*Math.sin(tau*t/5.333+.64*Math.sin(tau*t/8))
-      sample=deep*.57+low*(.085+.47*wave*wave)+hiss*(.009+.064*wave**4)
-      const u=t%8,start=u<2.8?1.9:2.89,x=u-start
-      if(x>0&&x<.64){
-        phase+=tau*(1140+321*Math.sin(6*x)-405*x+18*Math.sin(75*x))/rate
-        sample+=.049*Math.sin(4.9*x)**2*(Math.sin(phase)+.22*Math.sin(2*phase))
-      }
-    }
+    const sweep=Math.max(0,1-t/1.55),sec=Math.floor(t),u=t-sec
+    phase+=tau*(530+1640*sweep*sweep)/rate
+    sample=hiss*(.038+.27*sweep)+.055*sweep*Math.sin(phase)
+    if(sec>=2&&sec<=6&&u<(sec===6?.52:.095))sample+=.092*Math.sin(tau*990*t)
+    // A distant signal breaks up in the fading carrier.
+    const mark=Math.floor((t-8)/.12),signal='10101011100011101010100010111000111000101110101'
+    if(signal[mark]==='1')sample+=.069*Math.sin(tau*725*t)*(.8+.2*Math.sin(12*t))
+    sample+=low*(.12+.08*Math.sin(2.6*t))
     out[i]=sample*Math.min(1,t*15,(length-t)*15)
   }
   return buffer
 }
+// The tapes in the personal stereo of 07, one after the other. They come over the wire only once it is switched on
+const TAPES=['final-hour','technomania','hypnotic-chill']
 export function transport(ctx,mix){
-  let playing=null
+  let playing=null,side=0,el=null,line=null
+  // one element for all of them: it streams, so that no four minutes of sound lie about unpacked. The next tape follows by itself
+  function tape(){
+    if(!el){el=new Audio();el.preload='none';line=ctx.createMediaElementSource(el);el.onended=()=>{if(playing?.el){side=(side+1)%TAPES.length;load();el.play().catch(()=>{})}}}
+    load();return line
+  }
+  function load(){el.src=`${import.meta.env?.BASE_URL??'/'}webcore/tape-${TAPES[side]}.m4a`}
   function stop(){
     if(!playing)return
-    const {src,g}=playing,t=ctx.currentTime
-    g.gain.setTargetAtTime(0,t,.009);src.stop(t+.055);playing=null
+    const {src,g,el:tapes}=playing,t=ctx.currentTime
+    g.gain.setTargetAtTime(0,t,.009);if(tapes){tapes.pause();side=(side+1)%TAPES.length;setTimeout(()=>src.disconnect(g),80)}else src.stop(t+.055);playing=null
   }
   function toggle(name,at){
     const same=playing?.name===name
     stop()
     if(same)return false
-    const src=ctx.createBufferSource(),g=ctx.createGain(),p=at?mix.anchor(at,0):ctx.createGain()
-    src.buffer=recording(ctx,name==='radio');src.loop=true
-    g.gain.value=.65;src.connect(g).connect(p).connect(mix.machines);src.start(ctx.currentTime+.105)
-    playing={name,src,g,p,at}
+    const music=name==='player',src=music?tape():ctx.createBufferSource(),g=ctx.createGain(),p=at?mix.anchor(at,0):ctx.createGain()
+    if(!music){src.buffer=recording(ctx);src.loop=true}
+    g.gain.value=.65;src.connect(g).connect(p).connect(mix.machines);if(music)el.play().catch(()=>{});else src.start(ctx.currentTime+.105)
+    playing={name,src,g,p,at,el:music&&el}
     return true
   }
   function tick(eye,hush=0){
@@ -80,5 +78,5 @@ export function transport(ctx,mix){
     const d=at?Math.hypot(at.x-eye.x,at.y-eye.y,at.z-eye.z):1
     g.gain.setTargetAtTime(.95*(1-hush)/(1+.32*d*d),ctx.currentTime,.07)
   }
-  return {stop,toggle,tick}
+  return {stop,toggle,tick,get playing(){return playing&&{name:playing.name,tape:playing.el?TAPES[side]:null,at:playing.el?.currentTime}}}
 }

@@ -1,107 +1,90 @@
-# window(lang) : a pinball table as came with a computer then: a night sky, lights, a board beside it. Used by tools/webcore-chat.py.
-# The table, the picture on the board and all signs are drawn here.
-import math,os,random
-from PIL import Image,ImageDraw,ImageFont,ImageFilter
-HERE=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-WORDS={'':('mingliu.ttc','彈珠檯',['遊戲(G)','選項(O)','說明(H)'],'第 1 球',['紅利','1066000'],['任務確定！','30000']),'-en':('tahoma.ttf','Pinball',['Game','Options','Help'],'BALL 1',['Bonus','1066000'],['Mission accepted!','30000']),'-ja':('msgothic.ttc','ピンボール',['ゲーム','オプション','ヘルプ'],'ボール 1',['ボーナス','1066000'],['ミッション確定！','30000'])}
-S=4
-def table(w,h):
-    im=Image.new('RGB',(w*S,h*S));d=ImageDraw.Draw(im);r=random.Random(5)
-    # the table lies away from one: u across 0..1, v from the far end 0 to the near 1
-    def P(u,v):k=.62+.38*v**.92;y=10+(h-18)*(v*(.62+.38*v));return ((w/2+(u-.5)*(w-10)*k)*S,y*S)
-    def K(v):return (.62+.38*v**.92)*S
-    def poly(p,f,o=None,wd=0):q=[P(*a) for a in p];d.polygon(q,fill=f);o and d.line(q+[q[0]],fill=o,width=wd or S,joint='curve')
-    def run(p,f,wd):
-        q=[]
-        for i in range(len(p)-1):
-            a,b,c,e=p[max(0,i-1)],p[i],p[i+1],p[min(len(p)-1,i+2)]
-            for t in [j/14 for j in range(15)]:q.append(P(*[.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-e[n])*t*t+(3*b[n]-a[n]-3*c[n]+e[n])*t**3) for n in(0,1)]))
-        d.line(q,fill=f,width=int(wd*S),joint='curve')
-    def ell(u,v,a,f,o=None,wd=1,flat=.78):x,y=P(u,v);a*=K(v);d.ellipse([x-a,y-a*flat,x+a,y+a*flat],fill=f,outline=o,width=int(wd*S))
-    def lamp(u,v,c,a=2.0,on=True):
-        if on:halo.append((u,v,c,a))
-        ell(u,v,a,c if on else tuple(x//4 for x in c),(20,14,30),.4);x,y=P(u,v);a*=K(v);on and d.ellipse([x-a*.45,y-a*.5,x+a*.1,y],fill=(255,255,255))
-    halo=[];poly([(0,0),(1,0),(1,1),(0,1)],(86,44,50),(196,120,104),3*S//2);poly([(.035,.02),(.965,.02),(.965,.99),(.035,.99)],(9,8,30))
-    for _ in range(420):u,v=.05+.9*r.random(),.03+.94*r.random();x,y=P(u,v);c=r.choice([(120,110,190),(70,60,130),(200,190,255)]);d.rectangle([x,y,x+r.choice([2,3,4]),y+3],fill=c)
-    # clouds of gas
-    fog=Image.new('RGB',im.size);f=ImageDraw.Draw(fog)
-    for u,v,a,c in ((.32,.50,46,(70,24,120)),(.70,.34,40,(24,40,130)),(.55,.75,50,(50,20,110)),(.2,.2,30,(110,30,90))):x,y=P(u,v);a*=S;f.ellipse([x-a,y-a,x+a,y+a],fill=c)
-    from PIL import ImageChops
-    mask=Image.new('L',im.size);ImageDraw.Draw(mask).polygon([P(*a) for a in ((.035,.02),(.965,.02),(.965,.99),(.035,.99))],fill=255);im.paste(ImageChops.add(im,Image.composite(fog.filter(ImageFilter.GaussianBlur(20*S)),Image.new('RGB',im.size),mask)));d=ImageDraw.Draw(im)
-    # rays round the wheel of lights
-    for i in range(24):a=i/24*2*math.pi;d.line([P(.5+.13*math.cos(a),.60+.09*math.sin(a)),P(.5+.21*math.cos(a),.60+.145*math.sin(a))],fill=(46,40,110),width=S)
-    ell(.5,.60,30,(16,30,74),(110,170,240),1.4);ell(.5,.60,20,(10,14,44),(60,110,200),1)
-    for i in range(16):a=i/16*2*math.pi;lamp(.5+.128*math.cos(a),.60+.088*math.sin(a),(90,200,255) if i%2 else (250,240,150),1.9,i%4!=3)
-    # in the middle a violet, five lamps
-    for i in range(5):a=-math.pi/2+i*2*math.pi/5;ell(.5+.040*math.cos(a),.60+.030*math.sin(a),6.2,(150,96,236),(70,36,140),.6)
-    lamp(.5,.60,(255,214,90),2.6)
-    # lanes at the far end
-    run([(.10,.42),(.055,.22),(.13,.075),(.36,.050),(.62,.050),(.86,.075),(.945,.22),(.945,.95)],(150,150,170),2.4);run([(.10,.42),(.055,.22),(.13,.075),(.36,.050),(.62,.050),(.86,.075),(.945,.22),(.945,.95)],(235,236,250),.8)
-    run([(.885,.95),(.885,.30),(.84,.17)],(150,96,110),2.6);run([(.885,.95),(.885,.30),(.84,.17)],(230,170,170),.8)
-    for u in(.36,.46,.56,.66):run([(u,.10),(u,.155)],(230,90,70),2.6);lamp(u+.05,.13,(255,220,90),1.7,u!=.56) if u<.66 else None
-    # bumpers
-    def bumper(u,v,a=11):
-        ell(u,v+.012,a*1.05,(20,10,26));ell(u,v,a,(214,208,226),(250,250,255),1);ell(u,v-.007,a*.74,(196,60,86),(120,24,50),.8);ell(u,v-.012,a*.44,(255,236,190));halo.append((u,v-.01,(255,150,120),a*.5))
-        for i in range(8):q=i/8*2*math.pi;x,y=P(u,v);k=K(v)*a*.88;d.ellipse([x+k*math.cos(q)-S,y+k*.78*math.sin(q)-S,x+k*math.cos(q)+S,y+k*.78*math.sin(q)+S],fill=(90,60,130))
-    for b in((.40,.235),(.60,.225),(.505,.315)):bumper(*b)
-    # a ramp in a big curl on the left, striped
-    path=[(.30,.50),(.36,.40),(.31,.29),(.19,.27),(.12,.37),(.13,.52),(.17,.62)];run(path,(56,30,110),17);run(path,(150,110,232),14)
-    for i in range(1,len(path)):
-        a,b=path[i-1],path[i]
-        for t in(.25,.75):
-            u,v=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t;x,y=P(u,v);p,q=P(*a),P(*b);l=math.hypot(q[0]-p[0],q[1]-p[1]);n=(-(q[1]-p[1])/l,(q[0]-p[0])/l);k=6.2*S;d.line([x-n[0]*k,y-n[1]*k,x+n[0]*k,y+n[1]*k],fill=(236,228,255),width=int(2.2*S))
-    run(path,(210,190,255),1)
-    for u,v in((.13,.66),(.19,.70)):bumper(u,v,6.5)
-    # targets on the right, three and three
-    for i in range(3):
-        poly([(.80,.36+i*.055),(.835,.35+i*.055),(.835,.385+i*.055),(.80,.395+i*.055)],(250,206,70),(120,80,10),S//2);lamp(.765,.38+i*.055,(120,240,140),1.7,i!=1)
-        poly([(.30+i*.055,.415),(.34+i*.055,.41),(.34+i*.055,.43),(.30+i*.055,.435)],(236,90,70),(110,20,20),S//2)
-    # arrows of light towards the ramp and the wheel
-    for i in range(4):lamp(.62+.035*i,.50-.030*i,(255,120,90),1.8,i!=2);lamp(.37-.012*i,.74-.028*i,(255,220,90),1.7,i%2==0)
-    for i in range(3):lamp(.44+.06*i,.745,(120,200,255),1.8,i!=0)
-    # slings and flippers
-    for m in(0,1):
-        X=(lambda u:u) if not m else (lambda u:.92-u)
-        poly([(X(.20),.735),(X(.215),.845),(X(.315),.895)],(116,72,200),(236,220,255),S);poly([(X(.222),.785),(X(.230),.838),(X(.278),.862)],(70,36,140));lamp(X(.238),.83,(255,110,150),2)
-        run([(X(.105),.74),(X(.108),.88),(X(.31),.955)],(150,150,170),2.4);run([(X(.105),.74),(X(.108),.88),(X(.31),.955)],(240,240,252),.8)
-        a,b=(X(.325),.925),(X(.435),.962);p,q=P(*a),P(*b);d.line([p,q],fill=(60,20,30),width=9*S);d.line([p,q],fill=(238,232,244),width=6*S);d.line([p,q],fill=(220,60,80),width=2*S);ell(*a,4.2,(238,232,244),(120,60,80),.8)
-    # a star at the drain, and the ball in its lane and one on the way
-    for i in range(9):a=math.pi+i/8*math.pi;d.polygon([P(.46+.016*math.cos(a-1.2),.985),P(.46+.14*math.cos(a),.985+.085*math.sin(a)),P(.46+.016*math.cos(a+1.2),.985)],fill=(120,70,214) if i%2 else (170,120,250))
-    for u,v in((.66,.63),):ell(u+.006,v+.012,4,(4,4,14));ell(u,v,4,(190,194,208),(90,94,112),.6);x,y=P(u,v);d.ellipse([x-2*S,y-2.4*S,x,y-.6*S],fill=(255,255,255))
-    run([(.915,.90),(.915,.98)],(180,184,200),3.2)
-    glow=Image.new('RGB',im.size);f=ImageDraw.Draw(glow)
-    for u,v,c,a in halo:x,y=P(u,v);a=a*K(v)*1.7;f.ellipse([x-a,y-a,x+a,y+a],fill=tuple(int(q*.8) for q in c))
-    im=ImageChops.add(im,glow.filter(ImageFilter.GaussianBlur(4*S)));return im.resize((w,h),Image.LANCZOS)
-def poster(w,h):
-    im=Image.new('RGB',(w*S,h*S),(8,8,30));d=ImageDraw.Draw(im);r=random.Random(9)
-    for _ in range(90):x,y=r.randrange(w*S),r.randrange(h*S);d.rectangle([x,y,x+3,y+3],fill=r.choice([(255,255,255),(150,140,230)]))
-    d.ellipse([-20*S,h*S-34*S,46*S,h*S+32*S],fill=(74,40,150));d.ellipse([-14*S,h*S-32*S,40*S,h*S+20*S],fill=(112,70,206));d.arc([-34*S,h*S-22*S,62*S,h*S+14*S],180,20,fill=(214,190,255),width=2*S)
-    # a violet flies past the stars, with a tail
-    x,y=w*S*.62,h*S*.50
-    for i in range(26):t=i/26;d.ellipse([x-t*62*S-(1-t)*9*S,y+t*24*S-(1-t)*7*S,x-t*62*S+(1-t)*9*S,y+t*24*S+(1-t)*7*S],fill=(int(255-150*t),int(170-130*t),int(110+60*t)))
-    for i in range(5):a=-math.pi/2+i*2*math.pi/5;u,v=x+12*S*math.cos(a),y+12*S*math.sin(a);d.ellipse([u-10*S,v-10*S,u+10*S,v+10*S],fill=((186,140,255),(150,98,236))[i%2],outline=(60,26,130),width=S)
-    d.ellipse([x-6*S,y-6*S,x+6*S,y+6*S],fill=(255,214,90),outline=(150,90,10),width=S);return im.resize((w,h),Image.LANCZOS)
-SEG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}
-def digit(d,x,y,n,c):
-    for k,(a,b,e,f) in dict(a=(1,0,6,1),b=(6,1,7,6),c=(6,8,7,13),d=(1,13,6,14),e=(0,8,1,13),f=(0,1,1,6),g=(1,6,6,8)).items():d.rectangle([x+a,y+b,x+e,y+f],fill=c if k in SEG[n] else (26,18,50))
-def window(lang):
-    fn,title,menu,ball,one,two=WORDS[lang];F=ImageFont.truetype('C:/Windows/Fonts/'+fn,11 if fn=='tahoma.ttf' else 12,index=1 if fn=='mingliu.ttc' else 0);W,H=412,330
-    im=Image.new('RGB',(W,H),'#c0c0c0');d=ImageDraw.Draw(im);d.fontmode='1'
-    d.line([0,H-1,0,0,W-1,0],fill='#ffffff');d.line([0,H-1,W-1,H-1,W-1,0],fill='#606060')
-    for x in range(3,W-3):t=(x-3)/(W-6);d.line([x,3,x,20],fill=tuple(int(p+(q-p)*t) for p,q in zip((8,8,120),(110,98,226))))
-    d.text((8,6),title,font=F,fill='white');d.text((9,6),title,font=F,fill='white')
-    for i in range(3):
-        x=W-19-i*16-(2 if i else 0);d.rectangle([x,5,x+13,18],fill='#c0c0c0');d.line([x,18,x,5,x+13,5],fill='white');d.line([x,18,x+13,18,x+13,5],fill='#606060')
-        if i==0:d.line([x+4,8,x+9,14],fill='black',width=2);d.line([x+9,8,x+4,14],fill='black',width=2)
-        elif i==1:d.rectangle([x+3,7,x+10,15],outline='black');d.line([x+3,8,x+10,8],fill='black')
-        else:d.line([x+3,15,x+8,15],fill='black',width=2)
-    x=8
-    for m in menu:d.text((x,24),m,font=F,fill='black');x+=int(d.textlength(m,font=F))+10
-    d.rectangle([4,39,W-5,H-5],fill='black');im.paste(table(252,282),(6,41))
-    def frame(b):d.rectangle(b,fill='#8c8ca0');d.line([b[0],b[3],b[0],b[1],b[2],b[1]],fill='#d8d8e8',width=2);d.line([b[0],b[3],b[2],b[3],b[2],b[1]],fill='#4a4a5c',width=2)
-    X=264;frame([X,44,W-10,H-10]);im.paste(poster(126,92),(X+6,50));d.text((X+12,126),ball,font=F,fill=(255,90,90))
-    d.rectangle([X+6,148,X+24,170],fill='black');digit(d,X+11,152,'1',(176,130,255));d.rectangle([X+28,148,X+131,170],fill='black')
-    for i,n in enumerate('13842500'):digit(d,X+33+i*12,152,n,(176,130,255))
-    for y,q in((176,one),(248,two)):
-        d.rectangle([X+6,y,X+131,y+66],fill='black');d.text((X+12,y+6),q[0],font=F,fill=(110,220,255));d.text((X+12,y+22),q[1],font=F,fill=(110,220,255))
-    return im
+# python tools/webcore-pinball.py : the table of the pinball game, one pixel for one pixel, in forty colours -> public/webcore/pinball.png
+# What moves or lights up is drawn while it is played (src/webcoreGames.js); the rails here lie where that file has its walls.
+import math,os
+import numpy as np
+from PIL import Image
+W,H=196,200;OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','public/webcore/pinball.png')
+hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
+im=np.zeros((H,W,3));Y,X=np.mgrid[0:H,0:W];B=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16+1/32;BAY=B[Y%4,X%4];rng=np.random.default_rng(7)
+def ramp(v,cols,mask=None):   # a run of colours with a woven edge between two of them
+    v=np.clip(v,0,.9999)*(len(cols)-1);i=v.astype(int);i=i+((v-i)>BAY);C=np.array([hx(c) for c in cols])[np.clip(i,0,len(cols)-1)]
+    if mask is None:im[:]=C
+    else:im[mask]=C[mask]
+def px(x,y,c):
+    x,y=int(round(x)),int(round(y))
+    if 0<=x<W and 0<=y<H:im[y,x]=hx(c)
+def fill(m,c):im[m]=hx(c)
+def sprite(rows,x,y,pal):
+    for j,r in enumerate(rows):
+        for i,ch in enumerate(r):
+            if ch in pal:px(x+i,y+j,pal[ch])
+def seg(a,b):   # how far each pixel is from a line
+    ax,ay,bx,by=*a,*b;dx,dy=bx-ax,by-ay;t=np.clip(((X-ax)*dx+(Y-ay)*dy)/(dx*dx+dy*dy+1e-9),0,1);return np.hypot(X-ax-t*dx,Y-ay-t*dy)
+way=lambda pts:np.min([seg(p,q) for p,q in zip(pts,pts[1:])],0)
+inside=((Y>=66)&(X>=3)&(X<=127))|((Y<66)&(np.hypot(X-65,Y-66)<=62))
+# ---- the sky, from deep night to the last light over the clouds
+ramp(Y/150,['#0b0726','#140c3c','#24125c','#3e1a7c','#6a2a94','#a83e98','#e8688c','#ffa878'])
+for _ in range(120):
+    x,y=rng.integers(3,128),int(110*rng.random()**1.5)+3;px(x,y,['#8a78d8','#c8bcff','#5a48a8'][rng.integers(3)])
+for x,y in((24,40),(104,30),(66,22),(30,84),(94,96),(18,64),(108,70)):
+    px(x,y,'#ffffff');[px(x+a,y+b,'#a898f0') for a,b in((1,0),(-1,0),(0,1),(0,-1))]
+# a moon with a face of craters
+r=np.hypot(X-98,Y-108);m=r<11;ramp(.5+((98-X)+(108-Y))/30,['#7a4ea8','#c88ac8','#ffd0c0','#fff4dc'],m)
+for x,y,q in((101,111,2.2),(95,113,1.4),(102,104,1.5)):fill((np.hypot(X-x,Y-y)<q)&m,'#d89cc0')
+# the sea of clouds: three banks, each a row of heaps, lit from the moon's side
+for base,amp,seed,cols in((134,7,3,['#5a2a8c','#8a4aa8','#c878b8','#f0a8b8']),(150,9,5,['#46207c','#7440a4','#b46cc0','#e8a4cc']),(170,11,8,['#2c1460','#543090','#8c58bc','#c89ae0'])):
+    g=np.random.default_rng(seed);top=np.full((H,W),999.);shade=np.zeros((H,W));x=-4
+    while x<134:
+        q=g.uniform(.55,1)*amp;y=base+g.uniform(-2,3);d=np.hypot(X-x,(Y-y)*1.1);n=d<q;v=.55+((x-X)*-.35+(y-Y)*1.)/(2*q);shade[n]=np.maximum(shade[n],v[n]);top[n]=0;x+=q*.95
+    m=((top==0)|(Y>base+2))&(X<129);shade[(top!=0)]=.35-.02*(Y[(top!=0)]-base);ramp(shade,cols,m)
+    if base==150:   # the train goes between them, windows lit
+        y0=151
+        for c in range(4):
+            x0=16+c*25;fill((X>=x0)&(X<x0+23)&(Y>=y0)&(Y<y0+10),'#1c1040');fill((X>=x0+1)&(X<x0+22)&(Y==y0),'#8a68c8');fill((X>=x0)&(X<x0+23)&(Y==y0+7),'#e85a90')
+            for k in range(4):fill((X>=x0+2+k*5)&(X<x0+6+k*5)&(Y>=y0+2)&(Y<y0+6),'#ffd880');fill((X==x0+2+k*5)&(Y>=y0+2)&(Y<y0+6),'#fff6d0')
+            fill((X>=x0+23)&(X<x0+25)&(Y>=y0+5)&(Y<y0+8),'#0c0620')
+        fill((X>=116)&(X<119)&(Y>=y0+3)&(Y<y0+9),'#1c1040');px(118,y0+5,'#ffffff');[px(119+i,y0+5,'#ffe8a0') for i in range(0,6,2)]
+# ---- printed on the wood: a ring of lamps round a violet, and arrows
+cx,cy=59,116;r=np.hypot(X-cx,Y-cy);fill((r<21.5)&(r>=20.2),'#8a78f0');fill(r<20.2,'#160c44');fill((r<20.2)&((X+Y)%4==0)&(r>13),'#241466')
+for i in range(12):
+    a=i*math.pi/6;x,y=cx+17*math.cos(a),cy+17*math.sin(a);fill(np.hypot(X-x,Y-y)<1.9,'#4a3aa0' if i%2 else '#8a3a78');px(x,y,'#b8a8ff' if i%2 else '#ff9ac8')
+for i,(a,k) in enumerate(((-.62,6.6),(math.pi+.62,6.6),(.45,6.2),(math.pi-.45,6.2),(math.pi/2,7.2))):
+    x,y=cx+k*math.cos(a),cy+k*math.sin(a);d=np.hypot(X-x,Y-y)/(5.6 if i<4 else 6.2);fill(d<1.14,'#2c1070');ramp(.95-d*.55+((x-X)+(y-Y))*.02,['#5a2ac0','#7e48e8','#a87aff','#d8c0ff'],d<1)
+fill(np.hypot(X-cx,Y-cy)<2.4,'#ffb020');px(cx-1,cy-1,'#fff2a0');px(cx,cy-1,'#fff2a0')
+for dx in(-3,0,3):px(cx+dx,cy+4+(dx==0),'#2c1070')
+def arrow(x,y,c,l):sprite(['...#...','..#o#..','.#ooo#.','#ooooo#','###o###','..#o#..','..###..'],x-3,y-3,{'#':'#1a0c40','o':c});px(x-1,y-1,l)
+for x,y,c,l in((28,64,'#ff5a8c','#ffd0e0'),(61,64,'#ffc840','#fff4c0'),(96,64,'#48d8d0','#d8fff8'),(20,112,'#48d8d0','#d8fff8'),(99,132,'#ff5a8c','#ffd0e0')):arrow(x,y,c,l)
+# lights in the lanes under the arch
+for x,y in((22,30),(47,16),(66,12),(85,17),(104,27)):fill(np.hypot(X-x,Y-y)<2.6,'#1a0c40');fill(np.hypot(X-x,Y-y)<1.8,'#ffc840');px(x-1,y-1,'#ffffff')
+# the way to the drain
+for k,c in enumerate(['#ff5a8c','#ff8a4a','#ffc840']):
+    d=np.abs(X-59.5)*.62+(199-Y);m=(d<24-k*7)&(d>=20-k*7)&(X<118);fill(m,c);fill(m&((X+Y)%2==0)&(d<21.4-k*7),'#a02868')
+# ---- outside the table: dark wood, with grain and screws
+o=~inside|(X<3)|(X>127);v=.45+.35*np.sin(Y*.9+np.sin(X*.33)*2.4)*np.cos(X*.21);ramp(v,['#1c0a20','#34122c','#54203a','#7a3444'],o&(X<131))
+for x,y in((7,6),(123,6)):fill(np.hypot(X-x,Y-y)<3,'#120616');fill(np.hypot(X-x,Y-y)<2.2,'#c8c8dc');fill((np.hypot(X-x,Y-y)<2.2)&(X-x==y-Y),'#50506c')
+# rails: a dark edge, steel, and a line of light on the upper left
+def rail(pts,cols=('#0a0418','#6a70a0','#c4cce8','#ffffff'),w=1.6):
+    d=way(pts);fill(way([(x+1.6,y+2.2) for x,y in pts])<w+.4,'#0c0626');fill(d<w+1,cols[0]);fill(d<w,cols[1]);fill(way([(x-.5,y-.5) for x,y in pts])<w-.7,cols[2]);fill(way([(x-.8,y-.8) for x,y in pts])<.45,cols[3])
+arch=[(65+62*math.cos(math.pi+i/44*math.pi),66+62*math.sin(math.pi+i/44*math.pi)) for i in range(45)]
+rail([(3,148),(3,66)]+arch+[(127,199)]);rail([(3,148),(36,172)]);rail([(116,199),(116,73)]);rail([(116,148),(83,172)]);rail([(41,8),(37,21)])
+# slings: rubber round a coloured plate
+for p in([(14,122),(14,140),(30,152)],[(105,122),(105,140),(89,152)]):
+    (ax,ay),(bx,by),(qx,qy)=p;s=lambda x0,y0,x1,y1:(x1-x0)*(Y-y0)-(y1-y0)*(X-x0);a,b,c=s(ax,ay,bx,by),s(bx,by,qx,qy),s(qx,qy,ax,ay);m=((a>=0)&(b>=0)&(c>=0))|((a<=0)&(b<=0)&(c<=0))
+    ramp((Y-122)/32,['#ffd860','#ff9a3a','#f0503a','#a82850'],m);d=way(p+[p[0]]);fill(d<1.9,'#1a0820');fill(d<1.2,'#f4f0ff');[(fill(np.hypot(X-x,Y-y)<2.3,'#1a0820'),fill(np.hypot(X-x,Y-y)<1.5,'#c4cce8')) for x,y in p]
+# the plunger's lane
+fill((X>=119)&(X<=124)&(Y>74),'#120830');fill((X>=119)&(X<=124)&(Y>74)&(Y%6==0),'#2c1a5c')
+for y in range(190,199,2):fill((X>=120)&(X<=123)&(Y==y),'#c4cce8')
+# ---- the board beside it
+fill(X>=131,'#0a0418')
+def frame(x0,y0,x1,y1,c='#07030f'):
+    m=(X>=x0)&(X<=x1)&(Y>=y0)&(Y<=y1);fill(m,'#4a4a78');fill(m&((X==x0)|(Y==y0)),'#d0d0f0');fill(m&((X==x1)|(Y==y1)),'#20203c');fill((X>x0+1)&(X<x1-1)&(Y>y0+1)&(Y<y1-1),c)
+frame(133,2,193,64);q=(X>134)&(X<192)&(Y>3)&(Y<63);ramp((Y-4)/62,['#0b0726','#24125c','#6a2a94','#e8688c','#ffc890'],q)
+for _ in range(26):px(rng.integers(136,191),rng.integers(5,34),'#d8ccff')
+r=np.hypot(X-178,Y-17);ramp(.6+((178-X)+(17-Y))/18,['#c88ac8','#ffd0c0','#fff4dc'],(r<7)&q)
+for x,y,k in((138,56,7),(149,58,9),(162,57,8),(175,58,9),(188,56,7)):d=np.hypot(X-x,(Y-y)*1.1);ramp(.5+(y-Y)/(2*k),['#7440a4','#b46cc0','#f0a8c8','#ffe4e4'],(d<k)&q)
+# an engine that comes towards one, small round face, one lamp
+t=lambda c,x0,y0,x1,y1:fill((X>=x0)&(X<=x1)&(Y>=y0)&(Y<=y1),c)
+t('#120830',147,24,171,52);t('#5a34a8',148,25,170,51);t('#7e54d0',148,25,170,28);t('#3a1c78',167,25,170,51);t('#120830',151,30,158,38);t('#120830',160,30,167,38);t('#ffe08a',152,31,157,37);t('#ffe08a',161,31,166,37);t('#fff8d8',152,31,153,37);t('#fff8d8',161,31,162,37);t('#e85a90',148,41,170,43);t('#120830',155,45,163,50);t('#ffffff',157,46,161,49);t('#120830',150,52,168,54);t('#120830',152,22,166,23)
+fill((np.abs(X-159)<3+(Y-51)*.0)&(Y==55),'#120830')
+frame(133,67,193,95);frame(133,98,193,112);frame(133,115,193,197,'#120830');fill((X>135)&(X<191)&(Y>117)&(Y<195)&((X+Y)%6==0),'#1e1048')
+Image.fromarray(im.astype('uint8')).quantize(64,dither=Image.Dither.NONE).save(OUT,optimize=True);print(os.path.getsize(OUT))

@@ -8,6 +8,7 @@ import {Bodies} from './webcoreBody.js'
 import {dog} from './webcoreDog.js'
 import {touch} from './webcorePage.js'
 import {collection} from './webcoreCollection.js'
+import {digits} from './webcorePixel.js'
 
 // The things that exist outside the net too: made in blender/webcore_things.py, finished by webcoreMatter.js,
 // moved by webcoreBody.js. None of them hops or wobbles by itself. They stand where gravity left them,
@@ -21,7 +22,7 @@ export async function things(scene,mobile){
     o.traverse(m=>{if(!m.isMesh)return;const full=m.material.name,out=name==='balcony';work.push(make.get(full+(out?'~':'')).then(x=>{m.material=x;m.castShadow=!x.transparent&&!/^(print|decal|lit|led)/.test(full);m.receiveShadow=true;m.name=name+' '+full;if(x.transparent)m.renderOrder=4}))})}
   await Promise.all(work);return {all,make,take(n){const o=all.get(n);if(!o)throw Error('Nothing called '+n);o.rotation.reorder('YXZ');return o}}
 }
-// ---- the game in the cabinet. It plays itself, and not badly
+// ---- the game in the cabinet. It plays itself, and not badly, until somebody takes it over
 function blocks(still){
   const W=8,H=15,S=7,r=random(12),c=document.createElement('canvas');c.width=150;c.height=128;const g=c.getContext('2d'),map=new T.CanvasTexture(c);Object.assign(map,{colorSpace:T.SRGBColorSpace,magFilter:T.LinearFilter,minFilter:T.LinearMipmapLinearFilter,anisotropy:4})
   const K=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[2,1]]],col=['#3fc8ff','#ffd23a','#a878ff','#ff4a90','#4ad880','#ff8a3a','#4a68ff'];let grid=Array(W*H).fill(0),cur,rows=0,beat=0,after=0
@@ -29,15 +30,66 @@ function blocks(still){
   const fresh=()=>{const i=after;after=Math.floor(r()*7);let best=null;for(let t=0,k=K[i];t<4;t++,k=spin(k))for(let X=0;X<W;X++){if(hit(k,X,H))continue;let Y=H;while(!hit(k,X,Y-1))Y--;const n=grid.slice();k.forEach(([a,b])=>{if(b+Y<H)n[(b+Y)*W+a+X]=1});let holes=0,top=0,full=0;for(let a=0;a<W;a++){let cap=false;for(let b=H-1;b>=0;b--){if(n[b*W+a]){cap=true;top+=b}else if(cap)holes++}}for(let b=0;b<H;b++)if(n.slice(b*W,b*W+W).every(Boolean))full++;const v=holes*5+top*.12-full*9;if(!best||v<best.v)best={v,k,X}}
     if(!best||grid.slice((H-2)*W).some(Boolean)){grid=Array(W*H).fill(0);rows=0;return fresh()}cur={k:best.k,X:best.X,Y:H,c:i+1}}
   const step=()=>{if(hit(cur.k,cur.X,cur.Y-1)){cur.k.forEach(([a,b])=>{if(b+cur.Y<H)grid[(b+cur.Y)*W+a+cur.X]=cur.c});for(let b=0;b<H;b++)if(grid.slice(b*W,b*W+W).every(Boolean)){grid.splice(b*W,W);grid.push(...Array(W).fill(0));b--;rows++}fresh()}else cur.Y--}
+  let mine=false,over=false,fall=0,drop=0,dirty=false,flash=-9;const held=new Map()
   const cell=(x,y,i)=>{g.fillStyle=col[i-1];g.fillRect(x,y,S-1,S-1);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x,y,S-1,1);g.fillRect(x,y,1,S-1);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+S-2,S-1,1)}
-  const draw=()=>{g.fillStyle='#100a2c';g.fillRect(0,0,150,128);for(let i=0;i<40;i++){g.fillStyle='rgba(150,120,255,.35)';g.fillRect((i*37)%150,(i*53)%128,1,1)}const x0=20,y0=12;g.fillStyle='#5a3cc0';g.fillRect(x0-3,y0-3,W*S+5,H*S+5);g.fillStyle='#07040f';g.fillRect(x0,y0,W*S-1,H*S-1);grid.forEach((i,j)=>{if(i)cell(x0+(j%W)*S,y0+(H-1-Math.floor(j/W))*S,i)});cur.k.forEach(([a,b])=>{if(b+cur.Y<H)cell(x0+(a+cur.X)*S,y0+(H-1-b-cur.Y)*S,cur.c)})
+  const draw=()=>{g.fillStyle='#100a2c';g.fillRect(0,0,150,128);for(let i=0;i<40;i++){g.fillStyle='rgba(150,120,255,.35)';g.fillRect((i*37)%150,(i*53)%128,1,1)}const x0=20,y0=12;g.fillStyle='#5a3cc0';g.fillRect(x0-3,y0-3,W*S+5,H*S+5);g.fillStyle='#07040f';g.fillRect(x0,y0,W*S-1,H*S-1);grid.forEach((i,j)=>{if(i)cell(x0+(j%W)*S,y0+(H-1-Math.floor(j/W))*S,i)});if(mine&&!over){let Y=cur.Y;while(!hit(cur.k,cur.X,Y-1))Y--;g.fillStyle=col[cur.c-1]+'48';cur.k.forEach(([a,b])=>{if(b+Y<H)g.fillRect(x0+(a+cur.X)*S,y0+(H-1-b-Y)*S,S-1,S-1)})}
+    if(!over)cur.k.forEach(([a,b])=>{if(b+cur.Y<H)cell(x0+(a+cur.X)*S,y0+(H-1-b-cur.Y)*S,cur.c)});if(over){g.fillStyle='rgba(7,4,15,.66)';g.fillRect(x0,y0,W*S-1,H*S-1);digits(g,String(rows).padStart(3,'0'),x0+10,y0+44,'#ffd23a',3)}
     g.fillStyle='#5a3cc0';g.fillRect(90,12,46,34);g.fillStyle='#07040f';g.fillRect(92,14,42,30);K[after].forEach(([a,b])=>cell(100+a*S,24+(1-b)*S,after+1));for(let i=0;i<8;i++){g.fillStyle=i<Math.min(8,rows)?col[i%7]:'#2a1c58';g.fillRect(92,112-i*7,42,4)}g.fillStyle='rgba(0,0,0,.20)';for(let y=0;y<128;y+=2)g.fillRect(0,y,150,1);map.needsUpdate=true}
   fresh();for(let i=0;i<420;i++)step();draw()
-  return {map,tick(t,fast){if(still||t<beat)return;beat=t+(fast?.05:.3);step();draw()}}
+  // by hand: a piece comes in at the top, and nobody thinks for it
+  const enter=()=>{const i=after,k=K[i];after=Math.floor(r()*7);cur={k,X:Math.floor((W-1-Math.max(...k.map(q=>q[0])))/2),Y:H-1-Math.max(...k.map(q=>q[1])),c:i+1};if(hit(k,cur.X,cur.Y))over=true;dirty=true}
+  const begin=()=>{grid=Array(W*H).fill(0);rows=0;over=false;after=Math.floor(r()*7);fall=0;enter()}
+  const move=d=>{if(over||hit(cur.k,cur.X+d,cur.Y))return null;cur.X+=d;dirty=true;return 'key'}
+  // it turns about its middle, and gives way by a square or two where there is no room
+  const turn=()=>{if(over)return null;const m=cur.k.map(([a,b])=>[b,-a]),l=Math.min(...m.map(q=>q[0])),d=Math.min(...m.map(q=>q[1])),k=m.map(([a,b])=>[a-l,b-d]),far=(q,i)=>Math.max(...q.map(v=>v[i])),X=cur.X+Math.round((far(cur.k,0)-far(k,0))/2),Y=cur.Y+Math.floor((far(cur.k,1)-far(k,1))/2)
+    for(const [a,b] of [[0,0],[-1,0],[1,0],[0,1],[-2,0],[2,0],[0,2]])if(!hit(k,X+a,Y+b)){Object.assign(cur,{k,X:X+a,Y:Y+b});dirty=true;return 'key'}return null}
+  const rest=()=>{cur.k.forEach(([a,b])=>{if(b+cur.Y<H)grid[(b+cur.Y)*W+a+cur.X]=cur.c});let n=0;for(let b=0;b<H;b++)if(grid.slice(b*W,b*W+W).every(Boolean)){grid.splice(b*W,W);grid.push(...Array(W).fill(0));b--;n++}rows+=n;enter();return over?'tune':n?'whole':'piece'}
+  const down=()=>{if(over)return null;dirty=true;if(hit(cur.k,cur.X,cur.Y-1))return rest();cur.Y--;return null}
+  const slam=()=>{if(over){begin();return 'key'}while(!hit(cur.k,cur.X,cur.Y-1))cur.Y--;dirty=true;return rest()}
+  const hold={l:0,r:0,t:0,d:0,s:0};const WAYS={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',KeyW:'t',ArrowUp:'t',KeyS:'d',ArrowDown:'d',Space:'s',Enter:'s'},act={l:()=>move(-1),r:()=>move(1),t:turn,d:()=>{const s=down();fall=0;return s},s:slam}
+  let now=0;for(const k of 'lrtds'){const f=act[k];act[k]=()=>{hold[k]=now+.13;return f()}}
+  return {map,act,hand(t){const d=k=>mine&&(t<hold[k]||[...held.keys()].some(c=>WAYS[c]===k))?1:0;return {x:d('r')-d('l'),y:d('t')-d('d'),b:d('t')?0:d('s')?1:-1}},get state(){return {mine,over,rows,X:cur.X,Y:cur.Y,k:cur.k,full:grid.filter(Boolean).length}},
+    take(){mine=true;held.clear();begin();draw()},leave(){mine=false;held.clear();over=false;grid=Array(W*H).fill(0);rows=0;fresh()},
+    // a key that stays down repeats at the game's own pace, not at the keyboard's
+    key(c,once){const w=WAYS[c];if(!w)return null;if(held.has(c))return '';if(!once)held.set(c,now+(w==='d'?.05:.19));return act[w]()||''},up(c){held.delete(c)},
+    tick(t,fast){
+      if(mine){const dt=Math.min(.1,Math.max(0,t-now));now=t;let said=null;for(const [c,at] of held){const w=WAYS[c];if(t<at||w==='t'||w==='s')continue;held.set(c,t+(w==='d'?.045:.055));said=act[w]()||said}
+        fall+=dt;if(!over&&fall>Math.max(.12,.72-.045*rows)){fall=0;said=down()||said}if(dirty){dirty=false;draw()}return said}
+      now=t;if(still||t<beat)return;beat=t+(fast?.05:.3);step();draw()}}
+}
+// Standing at the cabinet. Nothing comes out of it: one steps up to the glass, plays there, and steps back to where one was
+const GO=.55
+export function stand(m,game,say,{size=[.452,.392],bring=false,off=new T.Vector3(),lean=0,tip=['左右滑移動，點一下旋轉，往下滑落到底，點螢幕外離開','A D 移動，W 旋轉，S 加速，左鍵落到底，右鍵離開']}={}){
+  let on=false,k=0,last=0,eye=null,press=null;const way={};const from={p:new T.Vector3(),q:new T.Quaternion()},to={p:new T.Vector3(),q:new T.Quaternion()},n=new T.Vector3(),aim=new T.Raycaster(),look=new T.Object3D(),spin=new T.Quaternion()
+  const coarse=()=>matchMedia('(pointer:coarse)').matches,up=e=>game.up?.(e.code),lost=()=>{press=null;game.release?.()}
+  const it={get on(){return on},all:[],m,game,get pointer(){return on&&!!game.tap},get tip(){return tip[coarse()?0:1]},
+    take(){if(on||!eye)return;for(const q in way)delete way[q];if(!k){from.p.copy(eye.position);from.q.copy(eye.quaternion)}on=true;game.take();addEventListener('keyup',up)},
+    leave(){if(!on)return;on=false;press=null;removeEventListener('keyup',up);game.release?.();game.leave()},
+    key(c,once){if(!on)return false;if(c==='Escape'){it.leave();return true}const s=game.key(c,once);if(s)say(s);return s!==null||['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft'].includes(c)},
+    // the pad: its cross is the four keys, A is the button, B leaves; two games want more than that
+    pad(p){if(!on)return;if(p.b&&!game.back?.())return it.leave();if(game.pad)return void(s=>s&&say(s))(game.pad(p));for(const [k,c] of [['l','ArrowLeft'],['r','ArrowRight'],['u','ArrowUp'],['d','ArrowDown']]){if(p.way[k]&&!way[k]){way[k]=true;const s=game.key(c);if(s)say(s)}else if(!p.way[k]&&way[k]){way[k]=false;game.up?.(c)}}
+      const s=p.a?game.act.s():(p.x||p.y)&&!game.steer?game.act.t():null;if(s)say(s)},
+    // a mouse only lets it fall; a finger slides, taps and flicks. The other button is for leaving
+    down(ray,e){if(!on||e.button===2||e.button===1)return false;const finger=e.pointerType==='touch';if(finger&&!ray.intersectObject(m).length)return false;if(finger&&game.finger){const s=game.finger(e.clientX<innerWidth/2?0:1,true);if(s)say(s)}if(game.tap){const h=ray.intersectObject(m)[0];press={uv:h?.uv&&[h.uv.x,1-h.uv.y],x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,finger,talk:true};return true}press={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,finger,t:performance.now()};return true},
+    move(e){if(press?.talk){if(press.finger){const d=e.clientY-press.y;press.y=e.clientY;if(Math.hypot(e.clientX-press.x0,e.clientY-press.y0)>8)press.moved=true;if(press.moved)game.scroll(-d)}return}if(!press?.finger||press.done||game.finger)return;if(game.steer){const a=e.clientX-press.x,b=e.clientY-press.y;if(Math.hypot(a,b)>22){press.x=e.clientX;press.y=e.clientY;press.moved=true;game.steer(Math.abs(a)>Math.abs(b)?a>0?0:2:b>0?1:3)}return}const step=Math.max(18,innerWidth*.055);if(e.clientY-press.y0>64&&e.clientY-press.y0>1.4*Math.abs(e.clientX-press.x0)){press.done=true;const s=game.act.s();if(s)say(s);return}
+      while(Math.abs(e.clientX-press.x)>step){const d=Math.sign(e.clientX-press.x);press.x+=d*step;press.moved=true;const s=game.act[d<0?'l':'r']();if(s)say(s)}},
+    up(e){const q=press;press=null;if(q?.talk){if(on&&q.uv&&!q.moved&&!e?.cancelled){const s=game.tap(...q.uv);if(s)say(s)}return}if(q?.finger&&game.finger){game.finger(0,false);return}if(!on||!q||q.done||q.moved||e?.cancelled)return;const s=!q.finger||game.state.over?game.act.s():game.act.t();if(s)say(s)},
+    tick(t,cam,transit){const dt=Math.min(.05,Math.max(0,t-last));last=t;eye=cam;if(transit){if(on)it.leave();if(k&&bring)home();k=0;return}if(!on&&!k)return
+      if(!cam)return;k=matchMedia('(prefers-reduced-motion:reduce)').matches?+on:Math.max(0,Math.min(1,k+(on?dt:-dt)/GO));const e=k*k*(3-2*k),half=Math.tan(cam.fov*Math.PI/360)
+      if(bring){ // the window leaves the wall and hangs before the eye; it is no larger than there
+        const D=Math.max(size[1]/(1.18*half),size[0]/(1.84*half*cam.aspect)),s=Math.min(1,.62/D);to.p.set(0,.13*half*D*s,-D*s).applyQuaternion(cam.quaternion).add(cam.position);if(!stay)stay={p:m.position.clone(),q:m.quaternion.clone()}
+        m.position.lerpVectors(stay.p,to.p,e);m.quaternion.slerpQuaternions(stay.q,cam.quaternion,e);m.scale.setScalar(1+(s-1)*e);if(!k)home()}
+      else{
+        n.set(0,0,1).applyQuaternion(m.quaternion);if(lean)n.applyAxisAngle(look.up.set(1,0,0).applyQuaternion(m.quaternion),-lean);aim.ray.origin.copy(m.position).add(off);to.p.copy(aim.ray.origin).addScaledVector(n,Math.max(size[1]/(1.14*half),size[0]/(1.84*half*cam.aspect)))
+        spin.setFromRotationMatrix(new T.Matrix4().lookAt(to.p,aim.ray.origin,look.up.set(0,1,0)));to.q.copy(spin);to.p.addScaledVector(n.set(0,1,0).applyQuaternion(spin),-.14*half*to.p.distanceTo(aim.ray.origin));if(m.material.isMeshPhysicalMaterial)m.material.specularIntensity=1-e
+        cam.position.lerpVectors(from.p,to.p,e);cam.position.y-=(it.knock||0)*e;cam.rotation.setFromQuaternion(spin.slerpQuaternions(from.q,to.q,e),'YXZ')}
+      const s=on?game.tick(t):null;if(s)say(s)}}
+  let stay=null;const home=()=>{if(!stay)return;m.position.copy(stay.p);m.quaternion.copy(stay.q);m.scale.setScalar(1);stay=null}
+  return it
 }
 export function toys(scene,p,still,set,mobile,head){
   const r=random(12),live=[],only=[],never=[],S=new T.Sphere(),v=new T.Vector3(),o=new T.Object3D(),{all,take}=set
-  let pal=null,called=()=>{} // the little figure of the messenger: tap it to ask whether somebody is there
+  let cabinet=null,pal=null,called=()=>{} // the little figure of the messenger: tap it to ask whether somebody is there
   const used=new Set(),put=n=>{const q=take(n);used.add(n);scene.add(q);return q},spot=(key,f,r0)=>{const [x,z,w,h]=TOYS[key];const q={x,z,h,r:r0||Math.max(w,h*.42),y:h*.5,kick:-9,f};live.push(q);return q}
   // whatever does not move, and all that is glass
   for(const n of all.keys())if(/^(static|pane|balcony|machine|bar-|tubes|marquee|air|rabbit|suitcase)/.test(n))put(n)
@@ -59,7 +111,20 @@ export function toys(scene,p,still,set,mobile,head){
       w+=(-9.81/.62*Math.sin(a)-w*1.1)*dt;a+=w*dt;u+=(-7*b-u*1.3)*dt;b+=u*dt;coat.rotation.set(a*.6,y0+b*.5,a,'YXZ');pole.rotation.z=a*-.015},.62)}
   // ---- an upright cabinet
   {const [x,z]=TOYS.blocks,game=blocks(still),g=new T.PlaneGeometry(.452,.392,14,12),a=g.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,.016*(1-(a.getX(i)/.226)**2*.6-(a.getY(i)/.196)**2*.4))
-    g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x05040a,roughness:.09,emissive:0xffffff,emissiveMap:game.map,emissiveIntensity:1.5}));m.name='方塊的螢幕';m.rotation.set(-.21,-Math.PI/2,0,'YXZ');m.position.set(x-.050+.054*Math.cos(.21),1.145-.054*Math.sin(.21)*-1*-1,z);scene.add(m);spot('blocks',(t,k)=>game.tick(t,k>.05),.6)}
+    g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshPhysicalMaterial({color:0x05040a,roughness:.09,emissive:0xffffff,emissiveMap:game.map,emissiveIntensity:1.5}));m.name='方塊的螢幕';cabinet=stand(m,game,s=>sound(s),{size:[.48,.50],off:new T.Vector3(-.05,-.095,0),lean:.20});m.rotation.set(-.21,-Math.PI/2,0,'YXZ');m.position.set(x-.050+.054*Math.cos(.21),1.145-.054*Math.sin(.21)*-1*-1,z);scene.add(m);// stick and buttons: the ones in the model stand still, so they go, and these are moved by whoever plays
+    const inn=(a,k)=>{const X=x-a.getX(k),Y=a.getY(k),Z=a.getZ(k)-z;return X>.12&&X<.31&&Y>.868&&Y<1.0&&(Z>-.158&&Z<-.102||Z>.036&&Z<.174)}
+    scene.traverse(o=>{if(!o.isMesh||!/^static/.test(o.name)||!o.geometry.index||o.isInstancedMesh)return;const g=o.geometry,a=g.attributes.position,i=g.index,keep=[];for(let q=0;q<i.count;q+=3){const f=[i.getX(q),i.getX(q+1),i.getX(q+2)];if(!f.every(k=>inn(a,k)))keep.push(...f)}if(keep.length<i.count)g.setIndex(keep)})
+    const desk=new T.Group();desk.position.set(x-.215,.876,z);desk.rotation.set(.41,-Math.PI/2,0,'YXZ');scene.add(desk);const mat=(c,r=.25,metal=0)=>new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:metal,clearcoat:metal?0:.7,clearcoatRoughness:.15}),add=(g,m,px,py,to=desk)=>{const q=new T.Mesh(g,m);q.position.set(px,py,0);q.castShadow=q.receiveShadow=true;q.userData.loose=true;to.add(q);return q}
+    add(new T.CylinderGeometry(.021,.024,.005,32),mat('#17151f',.7),-.13,.0045);const boot=add(new T.SphereGeometry(.0135,24,12,0,7,0,1.4),mat('#17151f',.8),-.13,.001),stick=new T.Group();stick.position.set(-.13,.004,0);desk.add(stick);add(new T.CylinderGeometry(.0042,.0042,.062,16),mat('#d8dade',.18,1),0,.032,stick);add(new T.SphereGeometry(.0175,28,20),mat('#e03050'),0,.070,stick)
+    const caps=[['#f0c230',.06],['#3a9ae0',.105],['#f4f4f6',.15]].map(([c,q])=>{add(new T.CylinderGeometry(.0165,.0180,.005,30),mat('#17151f',.5),q,.0045);const b=add(new T.CylinderGeometry(.0122,.0128,.011,30),mat(c),q,.0095);b.scale.y=1;return b});let sx=0,sy=0,vx=0,vy=0,was=0,knock=0,fell=0;const deep=[0,0,0],go=[0,0,0];
+    cabinet.parts={stick,caps}
+    spot('blocks',(t,k,cam)=>{if(!cabinet.on)game.tick(t,k>.05);const h=game.hand(t),dt=Math.min(.05,Math.max(0,t-was)),n=Math.max(1,Math.ceil(dt/.004)),d=dt/n;was=t
+      // a stick on a spring: thrown against its gate, and let go it swings past the middle before it stands. The buttons are pushed down to the ring
+      for(let i=0;i<n;i++){const kx=h.x?5200:2600,ky=h.y?5200:2600,cx=h.x?95:19,cy=h.y?95:19;vx+=((h.x-sx)*kx-vx*cx)*d;vy+=((h.y-sy)*ky-vy*cy)*d;sx+=vx*d;sy+=vy*d;for(let j=0;j<3;j++){const w=h.b===j?1:0;go[j]+=((w-deep[j])*(w?9000:4200)-go[j]*(w?150:62))*d;deep[j]=Math.min(1,deep[j]+go[j]*d)}}
+      if(still){sx=h.x;sy=h.y;vx=vy=0}
+      stick.rotation.set(-sy*.40,0,-sx*.40);boot.rotation.copy(stick.rotation);caps.forEach((b,i)=>{b.position.y=.0105-.0072*deep[i]})
+      // a piece that is slammed down goes through the wood
+      if(h.b===1&&!fell)knock=1;fell=h.b===1;knock*=Math.exp(-13*dt);cabinet.knock=still?0:.0035*knock*Math.cos(knock*9)},.6).touched=()=>cabinet.take()}
   // ---- time, in sand. It runs out, and stays so until a hand turns it over
   {const [x,z]=TOYS.glass,q=put('glass'),inner=[[-.216,.026],[-.206,.056],[-.180,.0670],[-.148,.0685],[-.100,.0605],[-.045,.0365],[-.012,.0105],[0,.0032]],R=y=>{y=-Math.abs(y);for(let i=1;i<inner.length;i++)if(y<=inner[i][0]){const [a,b]=inner[i-1],[c,d]=inner[i];return b+(d-b)*Math.max(0,(y-a)/(c-a))}return .0032}
     const mat=new T.MeshStandardMaterial({color:'#e9b7cf',roughness:.95}),up=new T.Mesh(new T.BufferGeometry(),mat),low=new T.Mesh(new T.BufferGeometry(),mat),thread=new T.Mesh(new T.CylinderGeometry(.0014,.0018,1,6),mat),turn=new T.Group();for(const m of [up,low,thread]){m.castShadow=true;m.userData.loose=true;turn.add(m)}turn.position.copy(q.position);scene.add(turn)
@@ -96,7 +161,7 @@ export function toys(scene,p,still,set,mobile,head){
     for(let i=0;i<4;i++){const a=i*1.57+1,d=.26+.05*(i%2);loose(copy('cd'+i),{drum:[.06,.06,.0009]},'acrylic',{at:[x+d*Math.cos(a),.003,z+d*Math.sin(a)],turn:[i%2?0:Math.PI,a,0]})}}
   const [bx,bz]=LOOSE.bin;loose(copy('bin'),{drum:[.112,.142,.15],open:true},'steel',{at:[bx,.151,bz],kg:.55})
   for(let i=0;i<7;i++){const a=i*2.1,d=i<4?.045:.30+.06*(i%3);loose(copy('wad'+i),{ball:.031},'crease',{at:[bx+d*Math.cos(a)*(i<4?1:-Math.abs(Math.cos(a))/Math.max(.1,Math.abs(Math.cos(a)))*Math.sign(Math.cos(a))),i<4?.06+i*.06:.035,bz+d*Math.sin(a)],turn:[i,i*2,i*3],kg:.005})}
-  const items=collection(scene,set.goods.see,still)
+  const items=collection(scene,set.goods.see,still,s=>sound(s))
   // a coin, a turn, an egg
   const eggs=[0,1,2].map(i=>{const b=loose(copy('capsule'+i),{ball:.0285},'candy',{at:[TOYS.egg[0]+.30+.09*i,.03,TOYS.egg[1]-.12-.07*i],turn:[i*2,i,0],kg:.02});b.spring=.5;return b});let next=0
   const machine=spot('egg',()=>{},.42);let coin=-9
@@ -116,13 +181,13 @@ export function toys(scene,p,still,set,mobile,head){
   for(const m of only){m.visible=false;m.traverse(q=>{q.castShadow=false})}
   let rung=0,now=0,then=0,sound=()=>{},quiet=0,eye=null;const eggAt=new T.Vector3()
   bodies.noise=(b,speed)=>{if(speed>.7&&b.p.z<4&&now>rung){rung=now+.12;touch(b.p.x,b.p.y,b.p.z)}if(now<quiet||speed<.45)return;quiet=now+.045;const d=eye?b.p.distanceTo(eye.position):9;if(d<6)sound('knock',Math.min(1,speed/3.5)*Math.max(.12,1-d/6),b.of,b.r,b.p)}
-  return {only,never,bodies,items,set sound(f){sound=f},
+  return {only,never,bodies,items,cabinet,set sound(f){sound=f},
     set called(f){called=f},
-    hit(ray,hover){let best=null,d=3.6;const far=(c,r0,q)=>{S.set(c,r0);const w=ray.ray.intersectSphere(S,v);if(!w)return;const e=w.distanceTo(ray.ray.origin);if(e<d){d=e;best=q}}
+    hit(ray,hover){if(cabinet.on){if(!hover)cabinet.leave();return null}let best=null,d=3.6;const far=(c,r0,q)=>{S.set(c,r0);const w=ray.ray.intersectSphere(S,v);if(!w)return;const e=w.distanceTo(ray.ray.origin);if(e<d){d=e;best=q}}
       for(const b of grab)far(b.p,Math.max(.055,b.r*.92),b);for(const q of [...live,cat,head])far(v.set(q.x,q.y??q.h*.5,q.z).clone(),q.r??q.h*.45,q)
       if(best&&!hover){if(best.pts||best.shape)bodies.throwUp(best,eye);else{best.kick=now;if(best===pal)called();else best.touched?.();if(best===machine&&now-coin>.7){coin=now;const b=eggs[next++%3],[x,z]=TOYS.egg;b.p.set(x+.20*Math.sin(1.2),.115,z+.20*Math.cos(1.2));b.v.set(.75*Math.sin(1.2),.1,.75*Math.cos(1.2));b.w.set(6,0,-5);bodies.wake(b)}}}
-      return best?{tone:best.shape||best===pal&&!hover?null:'key'}:null},
-    tick(time,cam,transit){now=time;eye=cam;items.tick(time,cam,transit);const t=still?0:time,dt=Math.max(0,Math.min(.05,time-then));then=time
+      return best?cabinet.on?{tone:'key',message:cabinet.tip}:{tone:best.shape||best===pal&&!hover?null:'key'}:null},
+    tick(time,cam,transit){now=time;eye=cam;cabinet.tick(time,cam,transit);items.tick(time,cam,transit);const t=still?0:time,dt=Math.max(0,Math.min(.05,time-then));then=time
       for(const q of live){const a=time-q.kick;q.f(t,a<.8?Math.exp(-a*5)*(1-a/.8):0,cam)}
       bodies.run(dt,cam,!transit);if(bodies.list.some(b=>!b.asleep))patch();if(!transit)cat.walk(time,cam)}
   }

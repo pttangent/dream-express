@@ -10,7 +10,7 @@ const violet=(g,x,y)=>{g.fillStyle=VIO;g.fillRect(x+1,y,2,2);g.fillRect(x+4,y,2,
 const load=k=>{try{return Number(localStorage['dream-'+k])||0}catch{return 0}},save=(k,v)=>{try{localStorage['dream-'+k]=v}catch{}}
 
 // ---- snake: 20 by 11, grows on violets. One colour of ink on a green backlight, as it was
-function snake(){
+export function snake(){
   const W=20,H=11,S=8,TOP=12,w=W*S,h=H*S+TOP;let body,dir,want,food,over,score,best=load('snake'),beat=0,first=true
   const free=()=>{let q;do q=[Math.floor(Math.random()*W),Math.floor(Math.random()*H)];while(body.some(b=>b[0]===q[0]&&b[1]===q[1]));return q}
   const reset=()=>{body=[[7,5],[6,5],[5,5],[4,5]];dir=[1,0];want=[];score=0;over=0;food=[13,5]}
@@ -18,7 +18,7 @@ function snake(){
   reset()
   const blocked=(x,y)=>x<0||y<0||x>=W||y>=H||body.slice(0,-1).some(b=>b[0]===x&&b[1]===y)
   function self(){const [x,y]=body[0],all=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!(d[0]===-dir[0]&&d[1]===-dir[1])&&!blocked(x+d[0],y+d[1]));all.sort((a,b)=>Math.abs(x+a[0]-food[0])+Math.abs(y+a[1]-food[1])-Math.abs(x+b[0]-food[0])-Math.abs(y+b[1]-food[1]));if(all[0])dir=all[0];if(body.length>26)reset()}
-  return {w,h,tip:['滑動轉彎，點外面離開','方向鍵轉彎，Esc 離開'],
+  return {w,h,get state(){return {over:!!over,score,body:body.map(b=>[...b]),dir:[...dir]}},
     start(){reset();first=true},
     // returns the name of a sound, or nothing
     tick(time,playing){
@@ -58,7 +58,7 @@ function mines(old){
   const mark=(x,y)=>{const c=at(x,y);if(!c||c.open||over||won)return;c.flag=!c.flag;return 'piece'}
   reset()
   const NUM=old?['','#0000ff','#008000','#ff0000','#000080','#800000','#008080','#000000','#808080']:['','#1c36ff','#0a7a4a','#e8005a','#4a1fb0','#8a1048','#007a8a','#14142c','#666']
-  return {w,h,tip:old?['點開格子，長按插旗，點外面離開','左鍵點開，右鍵插旗，Esc 離開']:['點開格子，長按放花，點外面離開','左鍵點開，右鍵放花，Esc 離開'],start(){if(over||won||!laid)reset()},
+  return {w,h,hop:[14,14],first:[80,102],tip:old?['點開格子，長按插旗，點外面離開','左鍵點開，右鍵插旗，Esc 離開']:['點開格子，長按放花，點外面離開','左鍵點開，右鍵放花，Esc 離開'],start(){if(over||won||!laid)reset()},
     tick(time,playing){now=time;if(playing){if(laid&&!over&&!won)clock=Math.min(999,Math.floor(time-began));return}
       if(time<last)return;last=time+1.1;if(over||won){if(Math.random()<.4)reset();return}
       const shut=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++){const c=at(i,j);if(!c.open&&!c.flag)shut.push([i,j,c])}const q=shut[Math.floor(Math.random()*shut.length)];if(!q)return;if(q[2].bomb)mark(q[0],q[1]);else open(q[0],q[1])},
@@ -83,7 +83,7 @@ function mines(old){
 const swell=k=>{const g=new T.BoxGeometry(1,1,1,16,16,1),p=g.attributes.position;g.userData.flat=p.array.slice();g.userData.k=k;return g}
 export function arcade(scene,monitors,still){
   const N=5,v=new T.Vector3()
-  const all=[['game-mines',mines()],['game-snake',snake()],['g-cards',framed('g-cards',patience())],['g-pinball',framed('g-pinball',pinball())],['g-mines',framed('g-mines',mines(true))]].map(([page,game])=>{
+  const all=[['g-cards',framed('g-cards',patience())],['g-mines',framed('g-mines',mines(true))]].map(([page,game])=>{
     const s=monitors.find(m=>m.page===page),c=document.createElement('canvas'),S=game.sharp||1;c.width=game.w*S;c.height=game.h*S;const g=c.getContext('2d');g.scale(S,S);const map=new T.CanvasTexture(c)
     Object.assign(map,{colorSpace:T.SRGBColorSpace,magFilter:T.NearestFilter,minFilter:s.wall?T.LinearMipmapLinearFilter:T.LinearFilter,generateMipmaps:!!s.wall,anisotropy:s.wall?8:1})
     const m=new T.Mesh(s.bulge?swell(s.bulge):new T.BoxGeometry(1,1,1),[...Array(4).fill(new T.MeshStandardMaterial({color:'#eef0ff',roughness:.4})),new T.MeshBasicMaterial({map}),new T.MeshStandardMaterial({color:'#5a66c8'})]);m.name='可以玩的電腦 '+page;m.castShadow=true;scene.add(m)
@@ -93,9 +93,11 @@ export function arcade(scene,monitors,still){
       const d=windowShadow(s.w,s.h);d.rotation.y=s.yaw;scene.add(d);const put=a.put;a.put=()=>{put();d.visible=!a.k;const k=(s.wall-.115-a.at[0])/.30;d.position.set(a.at[0]+.034+.13*k,s.at[1]-.03-.06*k,s.at[2]-.022-.05*k)}}
     a.put();return a
   })
+  let arrow=null
+  const point=(g,x,y)=>{g.fillStyle='#000';g.beginPath();[[0,0],[0,15],[3.6,11.6],[6.2,17],[8.6,16],[6,10.6],[11,10.6]].forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1.1;g.stroke()}
   const aim=new T.Raycaster();let on=null,sound=()=>{},press=null,spill=()=>{};const seen=new T.Vector3();let eye=null
   const local=(a,ray)=>{const d=v.set(0,0,1).applyQuaternion(a.m.quaternion);if(ray.ray.direction.dot(d)>-.05)return null;const p=new T.Plane().setFromNormalAndCoplanarPoint(d.clone(),a.m.position.clone().addScaledVector(d,.01)),q=ray.ray.intersectPlane(p,new T.Vector3());if(!q)return null;const e=q.distanceTo(ray.ray.origin);a.m.updateMatrixWorld();a.m.worldToLocal(q);return Math.abs(q.x)<=.5&&Math.abs(q.y)<=.5?{x:(q.x+.5)*a.game.w,y:(.5-q.y)*a.game.h,d:e}:null}
-  const leave=()=>{if(on){on.dir=-1;on=null;press=null}}
+  const leave=()=>{if(on){arrow=null;on.dir=-1;on=null;press=null}}
   return {
     get on(){return !!on},all,set sound(f){sound=f},games:all.map(a=>a.game),leave,
     pick(ray){let best=null,d=4;for(const a of all){const h=local(a,ray);if(h&&h.d<d){best=a;d=h.d}}return best},
@@ -111,12 +113,19 @@ export function arcade(scene,monitors,still){
       if(!on.game.swipe)press.timer=setTimeout(()=>{if(press&&!press.done&&on){press.done=true;const s=on.game.tap(h.x,h.y,true);if(s)sound(s)}},380);return true},
     move(e){if(!press||press.done||!on)return;const ray=aim;aim.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},eye);if(on.game.grab){if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)press.moved=true;const h=ray&&local(on,ray);if(h){press.h=h;if(press.moved)on.game.drag(h.x,h.y)}return}const dx=e.clientX-press.x,dy=e.clientY-press.y;if(on.game.swipe&&Math.hypot(dx,dy)>18){on.game.swipe(dx,dy);press.x=e.clientX;press.y=e.clientY;press.moved=true}else if(!on.game.swipe&&Math.hypot(dx,dy)>14){press.done=true;clearTimeout(press.timer)}},
     up(){if(!press)return;clearTimeout(press.timer);const q=press;press=null;if(!on)return;if(q.moved&&on.game.grab){const s=on.game.drop(q.h.x,q.h.y);if(s)sound(s);return}if(q.done||q.moved)return;const s=on.game.tap(q.h.x,q.h.y,q.alt);if(s)sound(s)},
+    // with a pad an arrow goes over the window: the cross by a card or a field, the stick smoothly
+    pad(p){if(!on)return;const a=on,g=a.game,[sx,sy]=g.hop||[32,18];if(!arrow)arrow={x:g.first?.[0]??g.w/2,y:g.first?.[1]??g.h/2,down:false,moved:false};if(p.b){if(arrow.down&&g.grab){g.drop(-99,-99);arrow.down=false}leave();return}
+      const cross=p.on(12)||p.on(13)||p.on(14)||p.on(15);let mx=0,my=0;if(cross)for(const [x,y] of p.steps){mx+=x*sx;my+=y*sy}else{mx=p.stick[0]*Math.abs(p.stick[0])*g.w*.95*p.dt;my=p.stick[1]*Math.abs(p.stick[1])*g.w*.95*p.dt}
+      if(mx||my){arrow.x=Math.max(2,Math.min(g.w-3,arrow.x+mx));arrow.y=Math.max(2,Math.min(g.h-3,arrow.y+my));if(arrow.down){arrow.moved=true;g.drag?.(arrow.x,arrow.y)}arrow.new=true}
+      if(p.a){if(g.grab){arrow.down=true;arrow.moved=false;g.grab(arrow.x,arrow.y)}else{const s=g.tap(arrow.x,arrow.y,false);if(s)sound(s)}arrow.new=true}
+      if(p.off(0)&&arrow.down){arrow.down=false;const s=arrow.moved?g.drop(arrow.x,arrow.y):g.tap(arrow.x,arrow.y,false);if(s)sound(s);arrow.new=true}
+      if(p.x||p.y){const s=g.grab?g.key('Space')&&'key':g.tap(arrow.x,arrow.y,true);if(s)sound(s);arrow.new=true}},
     key(c){if(!on)return false;if(c==='Escape'){leave();return true}return !!on.game.key(c)},
     tick(time,c){eye=c;seen.copy(c.position);for(const a of all){
       if(a.s.wall){const up=called(a.air.up,c.position.z-a.at[2]);if(up!==a.air.up){a.air.up=up;a.air.since=time}const k=up?(still?1:jump(time-a.air.since)):0;if(k!==a.air.k){a.air.k=k;a.at[0]=a.s.wall-.115-k*.30;a.put()}}
       if(a===on&&a.m.position.distanceTo(c.position)>3)leave()
       if(a.dir&&time>=a.step){a.step=time+1/15;a.k=still?(a.dir>0?N:0):Math.max(0,Math.min(N,a.k+a.dir));if(a.k===0||a.k===N)a.dir=0;a.put()}
       const s=a.game.tick(time,a===on);if(s&&a===on)sound(s)
-      if(time>=a.next&&(a===on||a.m.position.distanceTo(c.position)<7)){a.next=time+(a===on?1/30:a.game.brisk?1/15:1/6);if(!a.game.same?.(a===on)){a.game.draw(a.g,time,a===on);a.map.needsUpdate=true}}}}
+      if(time>=a.next&&(a===on||a.m.position.distanceTo(c.position)<7)){a.next=time+(a===on?1/30:a.game.brisk?1/15:1/6);const drawn=a===on&&arrow;if(!a.game.same?.(a===on)||drawn){a.game.draw(a.g,time,a===on);if(drawn)point(a.g,arrow.x,arrow.y);a.map.needsUpdate=true}}}}
   }
 }

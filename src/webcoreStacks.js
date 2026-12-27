@@ -23,7 +23,6 @@ export const AIR=.115
 const BIG={paint:3.7,files:3.6,note:3.8}
 const HEAPS=[
   ['L',3.45,3.04,[-.17,-.10],3.6,['files','error']],
-  ['L',-.10,2.36,[0,0],2.9,['pinball']],
   ['L',-.10,.98,[-.17,.07],3.5,['days','mail','friends']],
   ['L',-4.05,2.30,[-.13,-.10],4.0,['error','error','memory','error']],
   ['L',-4.62,1.42,[0,0],2.5,['flower']],
@@ -51,13 +50,14 @@ export function stacks(scene,still){
   // at one end, and at the other a jack's clothes with nobody in them: at every bounce the other end is up. The last of it
   // stays, whichever way it fell
   const CARDS={z:GAMES[0].at[2],w:GAMES[0].w},cards=[],CW=.232,CH=CW*1.5;{const floor=.41+CH/2,arcs=[[1.90,.50,10],[floor,2.05,11],[floor,1.45,8],[floor,.85,5]];let z=CARDS.z-.12,n=0;arcs.forEach(([y0,v,steps],j)=>{const T1=j?2*v/9.8:(v+Math.sqrt(v*v+2*9.8*(y0-floor)))/9.8;for(let i=0;i<steps;i++){const u=i/steps,t=u*T1;cards.push({W:CW,H:CH,card:true,at:[HW-.30-.0035*n,y0+v*t-4.9*t*t,z],roll:Math.PI*(j+u*u*(3-2*u)),k:0,i:n++});z-=.0400-.0055*j}});const l=cards.at(-1);cards.push({...l,at:[l.at[0]-.004,floor,z],roll:4*Math.PI,k:0,i:n,rest:true});list.push(...cards)}
-  // What is open while all is purple: two of a woman before the left wall, her page, and three talks with her on the right. With the
-  // step across all of it goes down at once, and one window comes up instead, to him
+  // What is open while all is purple: two of a woman before the left wall, her page, and on the right a talk with her, two small ones with
+  // others behind it. With the step across all of it goes down at once, and the same talk comes up with his name. Further on hangs a second
+  // talk, which changes the same way; the small one beside it stays
   // [picture, wall, off it, height, along, millimetres a pixel]
   const open=(rows,far)=>rows.map(([n,side,out,y,z,mm],i)=>{const photo=!!HERS.at[n],[,,w,h]=photo?HERS.at[n]:AT[n];return {n,photo,far,side,W:w*mm/1000,H:h*mm/1000,at:[side*(HW-out),y,z],k:far?0:1,i,down:far?1:0}})
-  const hers7=open([['reach',-1,.20,2.03,2.05,2.4],['hand',-1,.25,1.79,1.58,2.4],['home',-1,.19,1.84,-.30,2.5],['chat2',1,.17,2.02,1.46,2.5],['chat',1,.23,1.70,.76,2.5],['chat3',1,.29,1.42,1.44,2.7]]),his7=open([['chat4',1,.24,1.78,.95,3.1]],true),moving7=[...hers7,...his7];list.push(...moving7)
+  const hers7=open([['reach',-1,.20,2.03,2.05,2.4],['hand',-1,.25,1.79,1.58,2.4],['home',-1,.21,1.44,-.36,2.5],['mate',1,.17,2.32,.06,2.7],['room',1,.21,1.40,-.04,2.7],['her',1,.29,1.84,1.12,2.5],['her2',1,.25,1.72,-4.25,3.0]]),his7=open([['him',1,.29,1.84,1.12,2.5],['him2',1,.25,1.72,-4.25,3.0]],true),moving7=[...hers7,...his7],stays=open([['work',1,.17,2.02,-3.42,2.9]]);list.push(...moving7,...stays)
   const N=list.length,g=new T.BoxGeometry(1,1,1),rect=new Float32Array(N*4),top=new Float32Array(N),o=new T.Object3D()
-  list.forEach((q,i)=>{const [x,y,w,h]=q.card?[0,0,72,108]:q.photo?HERS.at[q.n]:AT[q.n];rect.set([x,y,w,h],i*4);top[i]=q.photo?3:q.card?2:q.h?0:1});g.setAttribute('rect',new T.InstancedBufferAttribute(rect,4));g.setAttribute('top',new T.InstancedBufferAttribute(top,1))
+  list.forEach((q,i)=>{const [x,y,w,h]=q.card?[0,0,72,108]:q.photo?HERS.at[q.n]:AT[q.n];rect.set([x,y,w,h],i*4);top[i]=q.photo?3:q.card?2:/^h(er|im)2?$/.test(q.n)?1.25:q.h?0:1});g.setAttribute('rect',new T.InstancedBufferAttribute(rect,4));g.setAttribute('top',new T.InstancedBufferAttribute(top,1))
   const m=new T.MeshStandardMaterial({color:'#8f92b4',roughness:.45});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{nudge:page.nudge,eye:page.eye,desk:{value:desk.map},card:{value:desk.card},violets:{value:violets.map},hers:{value:hers.map}})
     s.vertexShader='attribute vec4 rect;attribute float top;uniform vec4 nudge;varying vec4 vRect;varying float vTop;varying vec3 vAt,vN,vRoom;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vRect=rect;vTop=top;vAt=position;vN=normal;vRoom=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;').replace('#include <project_vertex>',`#include <project_vertex>
       if(nudge.y>0.){float k=nudge.y*(1.-smoothstep(1.5,8.,abs(vRoom.z-nudge.x)));mvPosition.xyz+=mat3(viewMatrix)*vec3(0.,nudge.w,nudge.z)*k*1.6;gl_Position=projectionMatrix*mvPosition;}`)
@@ -67,9 +67,9 @@ export function stacks(scene,still){
       else if(vTop>1.5){vec2 q=abs(vAt.xy)*vec2(1.,1.5)-vec2(.5,.75)+.082;float r=length(max(q,0.))+min(max(q.x,q.y),0.)-.082;if(r>0.)discard;vec3 c=vN.z>.5?texture2D(card,vec2(vAt.x+.5,.5-vAt.y)).rgb:vec3(.8);c=mix(c,vec3(.10,.10,.22),.75*smoothstep(-.014-fwidth(r),-.008,r));diffuseColor.rgb=c*.30;shine=c*vec3(.52,.51,.62);}
       else if(vN.z>.5){vec2 p=vRect.xy+vec2(vAt.x+.5,.5-vAt.y)*vRect.zw,dx=dFdx(p)/vec2(${WIDE}.,${HIGH}.),dy=dFdy(p)/vec2(${WIDE}.,${HIGH}.),f=fract(p)-.5,w=max(fwidth(p),vec2(1e-4))*.5;p=floor(p)+.5+sign(f)*clamp((abs(f)-.5+w)/w,0.,1.)*.5;p=clamp(p,vRect.xy+.5,vRect.xy+vRect.zw-.5);
         vec3 c=headed(textureGrad(desk,p/vec2(${WIDE}.,${HIGH}.),dx,dy).rgb,p,dx,dy);vec2 px=vec2(vAt.x+.5,.5-vAt.y)*vRect.zw;if(vTop<.5&&px.y>2.&&px.y<19.&&px.x>2.&&px.x<vRect.z-18.)c=mix(vec3(.17,.17,.19),vec3(.52),smoothstep(.45,.9,min(c.r,min(c.g,c.b))));
-        float lit=mix(.60,1.,vTop);diffuseColor.rgb=c*.30*lit;shine=c*vec3(.52,.51,.62)*lit;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')
-      // the two of her keep their own colours, whatever the room is
-      .replace('#include <opaque_fragment>','vec3 own7=outgoingLight;\n#include <opaque_fragment>\n if(vTop>2.5)gl_FragColor.rgb=own7;')}
+        float lit=mix(.60,1.,min(vTop,1.));if(vTop>1.1){c=c*c*.80;lit=.82;}diffuseColor.rgb=c*.30*lit;shine=c*vec3(.52,.51,.62)*lit;}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=shine;')
+      // the photographs and the talk with her, or him, keep their own colours, whatever the room is
+      .replace('#include <opaque_fragment>','vec3 own7=outgoingLight;\n#include <opaque_fragment>\n if(vTop>2.5||vTop>1.1&&vTop<1.5)gl_FragColor.rgb=own7;')}
   const mesh=new T.InstancedMesh(g,m,N);mesh.name='堆疊的視窗';mesh.userData.loose=true;mesh.frustumCulled=false;mesh.castShadow=true;scene.add(mesh)
   // each drops a soft shadow on what lies behind it
   const sg=new T.PlaneGeometry(1,1),size=new Float32Array(N*2);sg.setAttribute('size',new T.InstancedBufferAttribute(size,2))
@@ -96,7 +96,7 @@ export function stacks(scene,still){
       if(transit)return;let any=false
       if(shown!==up){shown=up;turned=time;sound('shut')}
       // down together, as when one asks for the empty desk; what comes up waits until they are gone
-      for(const q of moving7){const here=up===!q.far,a=still?1:Math.max(0,Math.min(1,Math.ceil((time-turned-(here?.55:0))*20)/6)),down=here?1-a:a;if(down===1&&!q.k)continue;if(here&&!q.k)sound('pop');q.down=down;q.k=down<1?1:0;q.sway=still||down?0:.010*Math.sin(time*.9-q.i*.8);put(list.indexOf(q));any=true}
+      for(const q of moving7){const here=up===!q.far,a=still?1:Math.max(0,Math.min(1,Math.ceil((time-turned-(here?.55:0))*20)/6)),down=here?1-a:a;if(down===1&&!q.k)continue;if(here&&!q.k)sound('pop');q.down=down;q.k=down<1&&!q.away?1:0;q.sway=still||down?0:.010*Math.sin(time*.9-q.i*.8);put(list.indexOf(q));any=true}
       const {z}=cam.position
       for(const h of heaps){const q0=h.of[0],n=h.of.length;h.goal=called(h.goal>0,z-q0.z-(h.wall==='T'?1.6:0))?n:0
         if(h.up!==h.goal&&time>=h.next){if(h.goal>h.up){h.of[h.up].since=time;h.up++;h.next=time+BEAT;if(h.wall!=='T'||n>0)sound('pop')}else{h.up--;h.of[h.up].since=-9;h.next=time+BEAT*.5}}

@@ -91,6 +91,30 @@ function controls(mouse,touch,pad){
 }
 export function hintFor(key,mode){return modes.get(key)?.[mode]??key}
 controls(
+  ['打字後按 Enter 傳送，右鍵離開','Type, then press Enter to send · Right click to leave','入力して Enter で送信　右クリックで離れる'],
+  ['點輸入框打字，點視窗外離開','Tap the field to type · Tap outside the window to leave','入力欄をタップして入力　ウィンドウの外をタップで離れる'],
+  ['A 輸入，X 刪除，LB RB 換頁，RT 傳送，B 離開','A to type · X to delete · LB RB for more letters · RT to send · B to leave','A で入力　X で削除　LB RB で切替　RT で送信　B で離れる'])
+controls(
+  ['A D 移動，W 旋轉，S 加速，左鍵落到底，右鍵離開','A D to move · W to turn · S for faster · Left click to drop · Right click to leave','A D で移動　W で回転　S で加速　左クリックで落とす　右クリックで離れる'],
+  ['左右滑移動，點一下旋轉，往下滑落到底，點螢幕外離開','Slide to move · Tap to turn · Flick down to drop · Tap outside the screen to leave','左右にスライドで移動　タップで回転　下へはらって落とす　画面の外をタップで離れる'],
+  ['十字鍵移動和旋轉，A 落到底，B 離開','D-pad to move and turn · A to drop · B to leave','十字キーで移動と回転　A で落とす　B で離れる'])
+controls(
+  ['A D 打擊板，左鍵或空白鍵發球，右鍵離開','A D for the bats · Left click or Space to launch · Right click to leave','A D でフリッパー　左クリックかスペースで発射　右クリックで離れる'],
+  ['點左右兩邊打擊板，點視窗外離開','Tap left or right for the bats · Tap outside the window to leave','左右をタップでフリッパー　ウィンドウの外をタップで離れる'],
+  ['LB RB 打擊板，A 發球，B 離開','LB RB for the bats · A to launch · B to leave','LB RB でフリッパー　A で発射　B で離れる'])
+controls(
+  ['WASD 移動，右鍵離開','WASD to move · Right click to leave','WASD で移動　右クリックで離れる'],
+  ['往哪邊滑就往哪邊走，點視窗外離開','Swipe the way you want to go · Tap outside the window to leave','行きたい方へスワイプ　ウィンドウの外をタップで離れる'],
+  ['十字鍵移動，B 離開','D-pad to move · B to leave','十字キーで移動　B で離れる'])
+controls(
+  ['WASD 搖桿，右鍵放下','WASD for the stick · Right click to put it down','WASD でスティック　右クリックで置く'],
+  ['滑動搖桿，點螢幕放下','Slide for the stick · Tap to put it down','スライドでスティック　タップで置く'],
+  ['B 放下','B to put it down','B で置く'])
+controls(
+  ['WASD 轉彎，右鍵放下','WASD to turn · Right click to put it down','WASD で曲がる　右クリックで置く'],
+  ['往哪邊滑就往哪邊轉','Swipe the way it should turn','曲がりたい方へスワイプ'],
+  ['十字鍵轉彎，B 放下','D-pad to turn · B to put it down','十字キーで曲がる　B で置く'])
+controls(
   ['左右鍵對焦','A / D to focus','A・D でピント調整'],
   ['左右推，對焦','Move the stick sideways to focus','スティックを左右に動かしてピント調整'],
   ['左搖桿左右對焦','Left stick ◀ ▶ to focus','左スティックの左右でピント調整'])
@@ -109,7 +133,7 @@ controls(
 controls(
   ['左鍵點開，右鍵插旗，Esc 離開','Left click to open · Right click to flag · Esc to exit','左クリックで開く　右クリックで旗　Esc で終了'],
   ['點開格子，長按插旗，點外面離開','Tap to open · Hold to flag · Tap outside to exit','タップで開く　長押しで旗　外をタップして終了'],
-  ['A 點開，B 插旗，對準外面按 A 離開','A to open · B to flag · Press A outside to exit','A で開く　B で旗　外に向けて A で終了'])
+  ['A 點開，X 插旗，B 離開','A to open · X to flag · B to leave','A で開く　X で旗　B で離れる'])
 controls(
   ['左鍵點開，右鍵放花，Esc 離開','Left click to open · Right click to plant · Esc to exit','左クリックで開く　右クリックで花　Esc で終了'],
   ['點開格子，長按放花，點外面離開','Tap to open · Hold to plant · Tap outside to exit','タップで開く　長押しで花　外をタップして終了'],
@@ -117,7 +141,7 @@ controls(
 controls(
   ['點牌會自己找位置，也可以拖，Esc 離開','Click a card to move it automatically, or drag it. Esc to exit.','クリックでカードを自動移動。ドラッグも可。Esc で終了'],
   ['點牌會自己找位置，也可以拖，點外面離開','Tap a card to move it automatically, or drag it. Tap outside to exit.','タップでカードを自動移動。ドラッグも可。外をタップして終了'],
-  ['A 自動移牌，按住拖曳，對準外面按 A 離開','A to move a card · Hold A to drag · Press A outside to exit','A で自動移動　長押しでドラッグ　外に向けて A で終了'])
+  ['A 自動移牌，按住拖曳，X 翻牌，B 離開','A to move a card · Hold A to drag · X to deal · B to leave','A で自動移動　長押しでドラッグ　X でめくる　B で離れる'])
 controls(
   ['左右方向鍵打擊板，空白鍵發球，Esc 離開','← → for flippers · Space to launch · Esc to exit','← → でフリッパー　スペースで発射　Esc で終了'],
   ['點左右兩邊打擊板，點外面離開','Tap either side to flip · Tap outside to exit','左右をタップして打つ　外をタップして終了'],

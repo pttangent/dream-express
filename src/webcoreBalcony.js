@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {WIDTH} from './webcorePlan.js'
 import {page} from './webcorePage.js'
-import {cloth,terry} from './webcoreCloth.js'
+import {cloth,terry,knit} from './webcoreCloth.js'
 import {planter} from './webcorePlanter.js'
 
 // Beyond the broken wall: a balcony that belongs to the carriage, above the clouds.
@@ -39,6 +39,17 @@ export function balcony(scene,goods,{still,mobile,set}){
   const towel=(z,w,h,ground,band,seed)=>{const n=mobile?12:18,m=mobile?16:24,e=Math.round(n*.06),net=cloth({at:[LINE[0],LINE[1]+.004,z],w,h,n,m,held:(i,j)=>!j&&(i===e||i===n-e),weight:1.5,stiff:.45,slack:1.0}),g=new T.PlaneGeometry(w,h,n*2,m*2),{map,bump}=terry(ground,band,seed)
     hung.push({net,lay:net.dress(g,q=>[q.x/w+.5,.5-q.y/h,0]),swing:0});show(g,thin(new T.MeshStandardMaterial({map,bumpMap:bump,bumpScale:2.6,roughness:1,side:T.DoubleSide}),.30),'曬的衣服');for(const s of [-1,1])peg(z+s*w*(.5-e/n),.05*s)}
   towel(-12.35,.62,.82,'#e9e6dc','#7f8fb8',3);towel(-9.15,.46,.66,'#8ea4c4','#eeeae0',8)
+  // Her scarf, over the back of her chair: it lies on the top bar and leans on the two under it. The model has one of a fixed shape, that goes
+  set.all.get('balcony').traverse(o=>{if(o.isMesh&&/^balcony.* wool~?$/.test(o.name))o.visible=false})
+  {const bars=[0,1,2].map(i=>[.62+i*.085,-10.70+i*.016]),W=.30,LONG=.92,FRONT=.31,n=mobile?10:16,m=mobile?32:46,top=Math.round(FRONT/LONG*m),R=.0125,[cy,cz]=[bars[2][0]+.018,bars[2][1]+.003]
+    const start=(i,j)=>{const u=i/n-.5,l=(j-top)*LONG/m,a=Math.abs(l),bend=R*Math.PI/2,e=l<0?-1:1,x=-4.03+u*.205,fold=.0085*(1+Math.sin(u*21+.6))
+      return a<bend?[x,cy+(R+fold)*Math.cos(a/R),cz+e*(R+fold)*Math.sin(a/R)]:[x,cy-(a-bend),cz+e*(R+.004+fold)-(e<0?.17*(a-bend):0)]}
+    // a bar is a flat piece of wood with round edges, leaning back
+    const solid=(P,Q,q)=>{for(const [y,z] of bars){const dy=P[q+1]-y,dz=P[q+2]-z,t=Math.max(-.018,Math.min(.018,dy*.987+dz*.159)),ny=dy-t*.987,nz=dz-t*.159,d=Math.hypot(ny,nz);if(d<R&&d>1e-6){const k=(R-d)/d;P[q+1]+=ny*k;P[q+2]+=nz*k;for(const a of [0,1,2])Q[q+a]+=(P[q+a]-Q[q+a])*.6}}}
+    const net=cloth({at:[0,0,0],w:W,h:LONG,n,m,held:(i,j)=>j===top,weight:3.4,stiff:.30,start,solid}),{map,bump}=knit('#8a82a2','#4c4566'),THICK=.0062
+    const body=new T.BoxGeometry(W,LONG,THICK,n*2,m*2,1),ends=[];for(let i=0;i<22;i++)for(const e of [-1,1]){const x=(i+.5)/22*W-W/2,l=.046+.012*Math.sin(i*7.3+e),lean=.004*Math.sin(i*3.1+e*2);ends.push(new T.CylinderGeometry(.0030,.0017,l,6,3).rotateZ(lean*9).translate(x+lean,e*(LONG/2+l/2-.003),0),new T.SphereGeometry(.0042,7,5).translate(x,e*(LONG/2+.004),0))}
+    for(const g of ends){const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.1+uv.getX(i)*.05,.5+uv.getY(i)*.03)}
+    const g=mergeGeometries([body,...ends]);hung.push({net,lay:net.dress(g,q=>[q.x/W+.5,.5-q.y/LONG,q.z]),swing:0});show(g,thin(new T.MeshStandardMaterial({map,bumpMap:bump,bumpScale:3.2,roughness:1}),.10),'椅背上的圍巾')}
   show(mergeGeometries(pegs),new T.MeshStandardMaterial({vertexColors:true,roughness:.72}),'曬衣夾')
   // it has been hanging for a while before anybody comes
   const rounds=mobile?5:9;for(const q of hung){for(let i=0;i<(still?150:70);i++)q.net.step(i/60,rounds,still?.5:1);q.lay()}

@@ -1,7 +1,9 @@
 import * as T from 'three'
 import {SPREAD,COMPUTER} from './webcoreY2K.js'
+import {telephone} from './webcorePhone.js'
+import {gamepad} from './webcorePad.js'
 
-export function collection(scene,goods,still){
+export function collection(scene,goods,still,say=()=>{}){
   const items=SPREAD.map(([name,x,y,z,yaw])=>{
     const [half,centre]=goods.size(name),model=goods.make(name,y),root=new T.Group()
     root.name='看得穿的東西';root.userData.device=name
@@ -12,17 +14,22 @@ export function collection(scene,goods,still){
       shade:model.children.find(m=>m.name.endsWith('染色的影子'))}
   })
   const pad=items.find(i=>i.name==='gamepad'),wire=lead(scene,pad.model)
+  const mobile=items.find(i=>i.name==='mobile'),phone=telephone(mobile,say)
+  phone.lay=()=>{if(held===mobile){drop();say('key')}}
+  const joy=gamepad(pad,say,still);joy.lay=()=>{if(held===pad){drop();say('key')}};const plays=()=>held===mobile?phone:held===pad?joy:null
   let held=null,turn=new T.Euler(0,0,0,'YXZ'),last=0
   const aim=new T.Vector3(),face=new T.Quaternion(),local=new T.Ray(),inverse=new T.Matrix4(),box=new T.Box3()
   function drop(){
     const {root,home,rest,shade}=held
     root.position.copy(home);root.quaternion.copy(rest);if(shade)shade.visible=true
     if(held===pad)wire()
+    plays()?.put()
     held=null;return {tone:'key'}
   }
   return {
-    get held(){return !!held},drop,
-    turn(x,y){turn.y-=x*2;turn.x+=y*2},
+    get held(){return !!held},drop,phone,pad:joy,get play(){return plays()},
+    // while one plays on it, it only leans a little in the hand
+    turn(x,y){turn.y-=x*2;turn.x+=y*2;if(plays()){turn.y=Math.max(-.30,Math.min(.30,turn.y));turn.x=Math.max(.95,Math.min(1.5,turn.x))}},
     hit(ray,hover){
       if(held)return null
       let pick,d=2.8
@@ -37,16 +44,19 @@ export function collection(scene,goods,still){
       held=pick;if(pick.shade)pick.shade.visible=false
       turn.set(pick.name==='camera'?-.18:1.26,0,0)
       const n=pick.name
+      if(pick===pad){joy.take();turn.x=1.05;return {tone:'key',message:joy.tip}}
+      if(pick===mobile){phone.take();turn.x=1.32;return {tone:'key',message:phone.tip}}
       return {tone:n.startsWith('floppy')?'disk':['camera','handheld','player'].includes(n)?n:'key',source:n==='player'?pick.root.position:undefined}
     },
     tick(time,cam,transit){
-      const dt=time-last;last=time
+      const dt=time-last;last=time;if(cam&&(held===mobile||mobile.home.distanceTo(cam.position)<4))phone.tick(time);if(cam&&held===pad)joy.tick(time)
       if(!held)return
       if(transit){drop();return}
       const {root,half}=held,k=still?1:1-Math.exp(-16*dt)
-      const distance=Math.max(.145,half.length()*2.95/Math.min(1,cam.aspect))
-      aim.set(0,0,-distance).applyQuaternion(cam.quaternion).add(cam.position)
+      const distance=Math.max(.145,half.length()*(held===mobile?2.3:held===pad?1.9:2.95)/Math.min(1,cam.aspect))
+      aim.set(0,held===mobile?distance*.055:held===pad?distance*.06:0,-distance).applyQuaternion(cam.quaternion).add(cam.position)
       root.position.lerp(aim,k);root.quaternion.slerp(face.setFromEuler(turn).premultiply(cam.quaternion),k)
+      if(plays()&&!still){const g=plays().give;aim.set(0,0,-.0022*g.y).applyQuaternion(cam.quaternion);root.position.addScaledVector(aim,k*3);root.rotateZ(-g.x*.030*k*2);root.rotateX(g.z*.034*k*2)}
       if(held===pad)wire()
     }
   }
