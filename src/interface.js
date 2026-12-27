@@ -3,7 +3,6 @@ import {formatVisits} from './visits.js'
 import {t,localize,choose,language,languages} from './language.js'
 import stories from './stories.json'
 import route from '../route.json'
-import {journey} from './journey.js'
 import {isOpen,nextOpen,FOYER,WAKE,STOPS,stop as at} from './curation.js'
 import {notices} from './notices.js'
 import {picture} from './qr.js'
@@ -18,7 +17,7 @@ const clock=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60
 // what is not one of the ten: a carriage says itself what it is called
 const OTHER={13:['失物招領處','Lost property','有些東西，過了很久，才有人回來拿。'],14:['工場','Workshop','有些東西做到一半。'],15:['待接車廂','Not coupled yet','窗邊有太陽。']}
 const other=id=>{const c=carriage(id);return c?[c.title||'　','Carriage',c.text||'']:OTHER[id]}
-const visited=new Set(),LAST=10
+const visited=new Set()
 try{
   for(const n of JSON.parse(localStorage.dreamStations||localStorage.dream9||'[]'))
     if(Number.isInteger(n)&&n>0&&n<=total)visited.add(n)
@@ -144,7 +143,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     const name=room?room[1]:story.name,{text,note}=story
     const number=room?num(at(id)):id===WAKE?'END':'00'
     const sub=room?room[0]:id===FOYER?'Waiting car':id===WAKE?'Waking up':other(id)?other(id)[1]:'Platform'
-    let html='<small>'+number+(language==='en'?'':'　/　'+sub)+'</small><h2>'+name+'</h2>'+told(id===LAST||id===WAKE?lines(id):text)
+    let html='<small>'+number+(language==='en'?'':'　/　'+sub)+'</small><h2>'+name+'</h2>'+told(text)
     // written underneath once there is nothing left to look at, and it stays
     if(story.after&&since())html+=told([story.after])
     if(note)html+='<p class="note">'+note+'</p>'
@@ -165,7 +164,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     if(key==='line')return ticket()
     refresh=()=>notice(key)
     const n=notices[key]
-    content('<small>'+n.en+'</small>'+block(n,'h2')+(n.id?told(lines(n.id)):''))
+    content('<small>'+n.en+'</small>'+block(n,'h2')+(n.id?told(stories[n.id].text):''))
   }
   async function post(what){
     const res=await fetch('https://drmexp.aifree.win/report',{method:'POST',credentials:'omit',
@@ -240,13 +239,11 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   const stuck=on=>{if(on!==was){was=on;$('#stuck').classList.toggle('show',on)}}
   $('#stuckSave').onclick=()=>record()
   $('#stuckReport').onclick=()=>report()
-  // The last carriage and waking up are told in one breath, once one has woken up
-  const lines=n=>[LAST,WAKE].includes(n)&&(n===WAKE||journey.been(WAKE))?[...stories[LAST].text,...stories[WAKE].text]:stories[n].text
   // One stop on the ticket: what is said there, its colours, and the way to it, which is next to what was chosen. The stops are a list
   // beside it where there is room for two columns, otherwise a line one draws sideways. The place for the words is as high as the longest
   // of them needs, so that nothing jumps from one stop to the next
   let stop=null;const broad=matchMedia('(min-width:640px) and (orientation:landscape)'),still=matchMedia('(prefers-reduced-motion:reduce)')
-  const words=n=>{const room=route[n-1],been=visited.has(n)||n===WAKE;return '<small>'+(room?num(at(n))+(language==='en'?'':'　/　'+room[0]):'END')+'</small><h2>'+(room?room[1]:stories[n].name)+'</h2>'+(been?told(lines(n)):'<p class="note">到過之後，這裡會有它的文字。</p>')+
+  const words=n=>{const room=route[n-1],been=visited.has(n)||n===WAKE;return '<small>'+(room?num(at(n))+(language==='en'?'':'　/　'+room[0]):'END')+'</small><h2>'+(room?room[1]:stories[n].name)+'</h2>'+(been?told(stories[n].text):'<p class="note">到過之後，這裡會有它的文字。</p>')+
     (room?'<div class="swatches">'+room[4].map(c=>'<div><i style="background:'+c+'"></i>'+c.toUpperCase()+'</div>').join('')+'</div>':'')}
   function show(n,by){
     const card=$('#stop'),list=$('#ledger');if(!card)return
