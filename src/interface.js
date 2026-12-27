@@ -25,46 +25,6 @@ try{
 export function save(url,name){
   const a=document.createElement('a');a.href=url;a.download=name;a.click()
 }
-function ticketDownload(){
-  const canvas=document.createElement('canvas')
-  canvas.width=1420;canvas.height=730
-  const g=canvas.getContext('2d')
-  g.fillStyle='#f4efdf';g.fillRect(0,0,1420,730)
-  const ink='#1c3544',seal='#b44335'
-  g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(22,22,1376,686)
-  function text(str,x,y,size,face='monospace',col=ink){
-    g.font=size+'px '+face;g.fillStyle=col;g.fillText(str,x,y)
-  }
-  function line(x,y,x2,y2){
-    g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()
-  }
-  text(language==='en'?t('夢遊列車'):'夢 遊 列 車',76,148,language==='en'?60:72,'"Songti TC",serif')
-  if(language!=='en')text('D R E A M   E X P R E S S',82,207,22)
-  text(t('月臺')+' → '+t('夢醒'),587,152,language==='en'?36:51,'"Songti TC",serif')
-  text('ONE WAY   /   '+num(total)+' STOPS',595,207,20)
-  line(75,254,1072,254)
-  for(let i=0;i<total;i++){
-    const name=t(route[STOPS[i]-1][1]),x=154+i%5*209,y=374+Math.floor(i/5)*171
-    g.save();g.translate(x,y);g.rotate(Math.sin(i*6.982)*.28-.12)
-    g.strokeStyle=seal;g.lineWidth=3.5;g.textAlign='center'
-    for(const rad of [66,58]){g.beginPath();g.arc(0,0,rad,0,2*Math.PI);g.stroke()}
-    text(num(i+1),0,-6,24,'monospace',seal)
-    text(name,0,26,Math.min(25,Math.floor(98/(name.length*(language==='en'?.57:1)))),'"Songti TC",serif',seal)
-    g.restore()
-  }
-  text(t('窗外有雲，車內無人。'),82,668,22,'"Songti TC",serif')
-  text(new Date().toLocaleDateString('sv-SE'),905,668,21)
-  g.setLineDash([9,8]);g.strokeStyle=ink;line(1121,22,1121,707)
-  g.save();g.translate(1210,85);g.rotate(Math.PI/2)
-  text('INTERIOR  /  DREAM LINE',0,0,23)
-  text(t('全 線 集 章'),0,-58,36,'"Songti TC",serif')
-  for(let i=0;i<112;i++){
-    g.fillStyle=ink
-    g.fillRect(5*i,-126,1+((i*19+37)%4),35+(i%3)*8)
-  }
-  g.restore()
-  save(canvas.toDataURL('image/png'),t('夢遊列車')+'・'+t('夢醒票根')+'.png')
-}
 export function controls({visit,again,skip},sound,go,{may,held=()=>false,context}){
   const panel=$('#panel'),inside=$('#panel section')
   let id=0,toastTimer,refresh,currentToast
@@ -279,36 +239,40 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   const stuck=on=>{if(on!==was){was=on;$('#stuck').classList.toggle('show',on)}}
   $('#stuckSave').onclick=()=>record()
   $('#stuckReport').onclick=()=>report()
-  // One stop on the ticket: what is said there, its colours, and only then the way to it. Beside the list where there is
-  // room for two columns, otherwise right under the line that was touched
-  let stop=null;const broad=matchMedia('(min-width:640px) and (orientation:landscape)')
-  function place(){const card=$('#stop'),list=$('#ledger');if(!card||!list)return;const rows=[...list.querySelectorAll('button')],j=rows.findIndex(b=>+b.dataset.n===stop);if(broad.matches||j<0)$('#ticketSide').append(card);else rows[Math.min(rows.length-1,j|1)].after(card)}
-  function show(n,focus){
-    const card=$('#stop');if(!card)return
-    stop=n;const room=route[n-1],been=visited.has(n)||n===WAKE,ok=may(n),here=n===id
-    inside.querySelectorAll('#ledger button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)))
-    card.innerHTML='<small>'+(room?num(at(n))+(language==='en'?'':'　/　'+room[0]):'END')+'</small><h2>'+(room?room[1]:stories[n].name)+'</h2>'+(been?told(stories[n].text):'<p class="note">到過之後，這裡會有它的文字。</p>')+
-      (room?'<div class="swatches">'+room[4].map(c=>'<div><i style="background:'+c+'"></i>'+c.toUpperCase()+'</div>').join('')+'</div>':'')+
-      '<button id="visit"'+(ok&&!here?'':' disabled')+'>'+(here?'你在這裡':ok?'前往':'尚未抵達這節車廂')+'</button>'
-    localize(card);card.hidden=false;place()
-    $('#visit').onclick=()=>{if(!may(n)||n===id)return;panel.close();visit(n)}
-    if(focus){if(document.body.dataset.input==='pad')$('#visit').focus({preventScroll:true});if(!broad.matches)card.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  // One stop on the ticket: what is said there, its colours, and the way to it, which is next to what was chosen. The stops are a list
+  // beside it where there is room for two columns, otherwise a line one draws sideways. The place for the words is as high as the longest
+  // of them needs, so that nothing jumps from one stop to the next
+  let stop=null;const broad=matchMedia('(min-width:640px) and (orientation:landscape)'),still=matchMedia('(prefers-reduced-motion:reduce)')
+  const words=n=>{const room=route[n-1],been=visited.has(n)||n===WAKE;return '<small>'+(room?num(at(n))+(language==='en'?'':'　/　'+room[0]):'END')+'</small><h2>'+(room?room[1]:stories[n].name)+'</h2>'+(been?told(stories[n].text):'<p class="note">到過之後，這裡會有它的文字。</p>')+
+    (room?'<div class="swatches">'+room[4].map(c=>'<div><i style="background:'+c+'"></i>'+c.toUpperCase()+'</div>').join('')+'</div>':'')}
+  function show(n,by){
+    const card=$('#stop'),list=$('#ledger');if(!card)return
+    stop=n;const ok=may(n),here=n===id
+    $('#visit')?.remove();list.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)))
+    card.innerHTML=words(n);localize(card)
+    const row=list.querySelector('[data-n="'+n+'"]')?.parentNode,go=document.createElement('button');go.id='visit';go.disabled=!ok||here;go.textContent=t(here?'你在這裡':ok?'前往':'尚未抵達');go.onclick=()=>{if(!may(n)||n===id)return;panel.close();visit(n)}
+    ;(broad.matches&&row||card).append(go)
+    if(row)list.scrollTo({left:row.offsetLeft-(list.clientWidth-row.offsetWidth)/2,behavior:by&&!still.matches?'smooth':'auto'})
+    if(by&&document.body.dataset.input==='pad'&&!go.disabled)go.focus({preventScroll:true})
   }
-  broad.addEventListener('change',()=>{if(panel.open&&refresh===ticket){if(broad.matches&&stop==null)show(first());else place()}})
+  function settle(){
+    const card=$('#stop');if(!card||refresh!==ticket||!panel.open)return
+    card.style.minHeight='';let most=0;for(const b of inside.querySelectorAll('#ledger [data-n]')){card.innerHTML=words(+b.dataset.n);localize(card);most=Math.max(most,Math.ceil(card.getBoundingClientRect().height))}
+    card.style.minHeight=most+'px';show(stop)
+  }
+  addEventListener('resize',settle);document.fonts?.addEventListener?.('loadingdone',settle)
   const first=()=>STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
   function ticket(){
     const complete=visited.size===total,open=STOPS.filter(isOpen),left=open.filter(n=>!visited.has(n)).length,some=open.length<total
-    const check=(id,label,key,pad)=>`<label>
-      <input type="checkbox" id="${id}" aria-keyshortcuts="${key}">
-      <kbd class="by-mouse" aria-hidden="true">${key}</kbd><kbd class="by-pad" aria-hidden="true">${pad}</kbd>
-      <span>${label}</span></label>`
-    const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M','LT')+
-      check('spatial','空間音效','E','X')+check('screen','全螢幕','F','RB')+'</div><div class="pair"><button id="rides">存檔</button><button id="report">回報問題</button></div>'+
-      '<div class="ticket-help"><span class="by-pad">左搖桿／十字鍵 選擇　<kbd>A</kbd> 確定　<kbd>B</kbd> 返回</span><output id="switchResult" aria-live="polite"></output></div>'
+    const check=(id,label,key)=>`<label>
+      <input type="checkbox" id="${id}" aria-keyshortcuts="${key}"><span>${label}</span></label>`
+    const switches='<div class="ticket-controls">'+check('soundEnabled','聲音','M')+
+      check('spatial','空間音效','E')+check('screen','全螢幕','F')+'</div><div class="pair"><button id="rides">存檔</button><button id="report">回報問題</button>'+'</div>'+
+      '<div class="ticket-help"><output id="switchResult" aria-live="polite"></output></div>'
     if(refresh!==ticket||!panel.open)stop=null
     refresh=ticket
-    content('<div class="ticket"><div class="ticketHead"><small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'</div><div class="ticketList"><div id="ledger">'+STOPS.map((n,j)=>'<button data-n="'+n+'" aria-pressed="false" class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button>').join('')+(may(WAKE)?'<button data-n="'+WAKE+'" aria-pressed="false" class="done" id="end"><b>—</b>夢醒</button>':'')+'</div>'+(complete?'<div class="dreamt"><hr>'+told(stories.at(-1).text)+'</div><button id="save">下載票根　↓</button>':'')+'</div><div id="ticketSide"><div id="stop" hidden></div></div></div>')
-    if(stop!=null)show(stop);else if(broad.matches)show(first())
+    content('<div class="ticket"><div class="ticketHead"><small>Dream Express　/　'+num(visited.size)+' OF '+num(total)+'</small><h2>'+(complete?'夢醒票根':'沿途印章')+'</h2><p>'+(complete?'全線十節，單程一夢。':some&&!left?'開放的車廂都到過了，其餘策展中。':(language==='en'?left+' / '+open.length+' stops remaining':language==='ja'?'残り '+left+' 駅':'還有 '+left+' 節未抵達。')+(some?t('其餘策展中。'):''))+'</p>'+switches+'</div><div class="ticketList"><div id="ledger">'+STOPS.map((n,j)=>'<div class="row"><button data-n="'+n+'" aria-pressed="false" class="'+(visited.has(n)?'done':'')+(isOpen(n)?'':' locked')+(may(n)?'':' ahead')+'"><b>'+num(j+1)+'</b>'+route[n-1][1]+(isOpen(n)?'':'<small>策展中</small>')+'</button></div>').join('')+(may(WAKE)?'<div class="row"><button data-n="'+WAKE+'" aria-pressed="false" class="done" id="end"><b>—</b>夢醒</button></div>':'')+'</div>'+'</div><div id="ticketSide"><div id="stop"></div></div></div>')
+    stop??=first();settle()
     if(document.body.dataset.input==='pad')$('#soundEnabled').focus({preventScroll:true})
     $('#report').onclick=()=>report()
     $('#rides').onclick=record
@@ -317,8 +281,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     $('#screen').onchange=full
     $('#screen').disabled=!document.fullscreenEnabled
     syncSwitches()
-    inside.querySelectorAll('#ledger button').forEach(b=>b.onclick=()=>show(+b.dataset.n,true))
-    if(complete)$('#save').onclick=ticketDownload
+    inside.querySelectorAll('#ledger [data-n]').forEach(b=>b.onclick=()=>show(+b.dataset.n,true))
   }
   $('#info').onclick=info;$('#count').onclick=ticket
   $('#previous').onclick=()=>go(-1)

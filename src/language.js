@@ -11,7 +11,7 @@ const ui={
 
 '夢遊列車':['Dream Express','夢遊列車'],'移動':['Move','移動'],'環視':['Look','視点'],'互動':['Use','操作'],'放下':['Drop','置く'],'提示':['Hints','ヒント'],'票根':['Ticket','切符'],'路線':['Map','路線'],'開始環視':['Look around','見る'],'左鍵':['LMB','左ボタン'],'右鍵':['RMB','右ボタン'],
 '左下移動　拖曳環視　點按互動':['Move · Drag to look · Tap','左下で移動　ドラッグで見回す　タップ'],'右上開啟陀螺儀':['Gyro ↗','右上でジャイロ'],'轉動手機環視':['Tilt to look','傾けて見回す'],'陀螺儀':['Gyro','ジャイロ'],
-'聲音':['Sound','音声'],'耳機圖示':['Headphones','ヘッドホンアイコン'],'全螢幕':['Full screen','全画面'],'退出全螢幕':['Exit full screen','全画面を解除'],'沿途印章':['Your ticket','旅のスタンプ'],'夢醒票根':['Souvenir ticket','夢醒めの切符'],'全線十節，單程一夢。':['Ten stops. One dream.','十の駅、ひとつの夢。'],'下載票根　↓':['Save ticket ↓','切符を保存 ↓'],'左搖桿／十字鍵 選擇':['Stick / D-pad','スティック・十字キー'],'確定':['Select','決定'],'返回':['Back','戻る'],
+'聲音':['Sound','音声'],'耳機圖示':['Headphones','ヘッドホンアイコン'],'全螢幕':['Full screen','全画面'],'退出全螢幕':['Exit full screen','全画面を解除'],'沿途印章':['Your ticket','旅のスタンプ'],'夢醒票根':['Souvenir ticket','夢醒めの切符'],'全線十節，單程一夢。':['Ten stops. One dream.','十の駅、ひとつの夢。'],'左搖桿／十字鍵 選擇':['Stick / D-pad','スティック・十字キー'],'確定':['Select','決定'],'返回':['Back','戻る'],
 '已進入全螢幕':['Full screen on','全画面にしました'],'已退出全螢幕':['Full screen off','全画面を解除しました'],'已靜音':['Muted','消音しました'],'聲音已開啟':['Sound on','音声をオンにしました'],'尚未抵達這節車廂':['You haven’t visited this car yet.','まだ訪れていない車両です。'],
 '操作與設定':['Controls','操作と設定'],'色票':['Palette','色見本'],'從月臺重新出發':['Return to the platform','ホームから出直す'],'跳過傷核　→':['Skip Traumacore →','トラウマコアを飛ばす →'],
 '傷核涉及校園霸凌，可以跳過。':['Traumacore depicts school bullying. You can skip this car.','トラウマコアはいじめを扱います。この車両は飛ばせます。'],
