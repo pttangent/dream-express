@@ -27,8 +27,8 @@ export const journey={
   // the door gives, though nothing has been done yet this time
   passed:n=>WHOLE.has(n)?n!==WAKE&&again.has(n):(done.has(n)||reached.has(n)&&reached.has(nextOpen(n,1))),
   back:n=>n===0||n===WAKE||journey.held(n)||n===FOYER||n===STOPS.find(isOpen)?null:nextOpen(n,-1),
-  // in the middle of something that wants to be seen through
-  held:n=>NOBACK.has(n)&&!again.has(n),
+  // in the middle of something that wants to be seen through; whoever has been to the end of the line goes where they like, also after a reload
+  held:n=>NOBACK.has(n)&&!again.has(n)&&!reached.has(WAKE),
   // whether the map leads there from here
   may:(n,from)=>n!==from&&isOpen(n)&&reached.has(n)&&(STOPS.includes(n)||n===WAKE)&&!journey.held(from)
 }

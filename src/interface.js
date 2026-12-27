@@ -261,8 +261,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     card.style.minHeight=most+'px';show(stop)
   }
   addEventListener('resize',settle);document.fonts?.addEventListener?.('loadingdone',settle)
-  // whoever has been everywhere finds what was said last
-  const first=()=>visited.size===total?WAKE:STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
+  const first=()=>STOPS.includes(id)||id===WAKE?id:[...STOPS].reverse().find(n=>visited.has(n))??STOPS[0]
   function ticket(){
     const complete=visited.size===total,open=STOPS.filter(isOpen),left=open.filter(n=>!visited.has(n)).length,some=open.length<total
     const check=(id,label,key)=>`<label>

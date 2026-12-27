@@ -298,6 +298,8 @@ body[data-input=mouse] #stuck .by-pad,body[data-input=pad] #stuck .by-mouse,body
 .row{position:relative;min-width:0;display:grid}.row>[data-n]{width:100%;text-align:left}#stop{position:relative}#panel #stop h2{padding-right:96px}
 #panel #visit{position:absolute;top:16px;right:0;display:flex;align-items:center;justify-content:center;opacity:1;min-width:72px;min-height:36px;margin:0;padding:3px 12px;border:1px solid #fcdea3;border-radius:4px;color:#17232b;background:#fcdea3;font-size:14px;letter-spacing:.04em}
 #panel #visit:hover:not(:disabled){background:#fff0c8}#panel #visit:disabled{background:none;color:inherit;border-color:#fff4;opacity:.6;cursor:default}
+/* the colours keep to the foot, wherever the words end */
+#ticketSide,#stop{display:flex;flex-direction:column;min-height:0}#stop{flex:1}#panel #stop .swatches{margin-top:auto;padding-top:10px}
 /* what is said about a switch, a save or a report has its line from the start */
 .ticket-help output,#bugForm output{display:block;min-height:1.6em;line-height:1.6;color:#ffe3aa}.ticket .ticket-help output{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* upright: the stops are a line one draws sideways */
@@ -336,7 +338,7 @@ body[data-input=mouse] #stuck .by-pad,body[data-input=pad] #stuck .by-mouse,body
   .ticket{grid-template-columns:minmax(0,1fr) 192px;gap:0 14px}.ticketList{padding-left:12px}.ticketHead>small,#stop>small,#panel .ticketHead h2,#panel .ticketHead p{display:none!important}
   .ticket .ticket-controls{margin-top:0}.ticket .row{padding:0 8px}.ticket #ledger{grid-auto-rows:minmax(min(28px,calc((95dvh - 66px)/11)),1fr)}.ticket #ledger b,.ticket #ledger .done b{width:16px;height:auto;border:0;box-shadow:none;transform:none;font-size:10px;opacity:.75}.ticket #ledger button[data-n]{gap:10px}#panel #ledger #visit{min-height:20px;line-height:1;right:6px;border-radius:3px;font-size:11px}#panel .ticket #stop h2{font-size:17px;margin:0 0 4px}#panel #stop .told p{line-height:1.5}
   .ticket .ticket-help{margin:3px 0 0}.ticket .ticket-help output{min-height:15px;font-size:11px;line-height:15px}#panel #ticketSide{margin-top:3px;padding-top:5px}#stop{padding:0}#panel #stop .told p{line-height:1.42}
-  #ticketSide,#stop{display:flex;flex-direction:column;min-height:0}#stop{flex:1}#stop .swatches{flex:1;max-height:62px;min-height:24px;margin-top:6px}#stop .swatches div{display:flex;flex-direction:column}#stop .swatches i{flex:1;height:auto;min-height:10px}
+  #panel #stop .swatches{flex:0 1 50px;min-height:24px;padding-top:4px}#stop .swatches div{display:flex;flex-direction:column}#stop .swatches i{flex:1;height:auto;min-height:10px}
 }
 /* while the ticket is open no key is shown, neither on it nor around it */
 body:has(#panel[open] .ticket) :is(header kbd,#hint,#hints,#help,#stuck,#drop,.by-mouse,.by-pad){visibility:hidden}
