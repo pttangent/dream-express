@@ -100,8 +100,13 @@ function pose(p,c,returning=false){
   else{const q=innerWidth<innerHeight&&p.camera.tall||p.camera;c.position.set(...q.eye);c.lookAt(...q.target)}
   c.fov=fov(p);c.updateProjectionMatrix();c.updateMatrixWorld()
 }
+// Back on the platform after the whole way, for the first time: as soon as the eyes are open one is asked how it was. Once only
+let home=null
+const heard=()=>{try{return localStorage.dreamAsked==='1'}catch{return true}}
+function askOnce(){if(home==null)return;if(at!==0){home=null;return}if(trip||ui.panel.open)return;home=null;try{localStorage.dreamAsked='1'}catch{}ui.comment()}
 function swap(target,returning=false){
   traffic.finish()
+  if(at===WAKE&&target.p.id===0&&!heard())home=true
   world=target;at=world.p.id;if(world.p.share){ease=1;late=0;seenFrames=0}
   if(Math.abs(renderer.getPixelRatio()-Math.min(scale,Math.sqrt(budget()/(innerWidth*innerHeight))))>.01)resize()
   pose(world.p,cam,returning)
@@ -598,7 +603,7 @@ async function start(){
     const blur=transit(ms)
     regard(dt)
     if(!trip&&!ui.panel.open&&!hand.choosing){walk(dt);if(world.gear?.tilt?.(cam,dt))drag=null}
-    world.tick(clock,cam,!!trip);hang(dt);ui.stuck(diary.tick(dt,cam,{on:!trip&&!ui.panel.open&&!world.gear?.play?.on,shut:shut()&&!ends(),p:world.p})&&!rest&&!query.has('capture'));audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
+    world.tick(clock,cam,!!trip);hang(dt);askOnce();ui.stuck(diary.tick(dt,cam,{on:!trip&&!ui.panel.open&&!world.gear?.play?.on,shut:shut()&&!ends(),p:world.p})&&!rest&&!query.has('capture'));audio.tick(clock,world.gear?.fan?.state,cam.position,world.gear?.pace,cam.quaternion)
     if(!trip&&world.gear?.out?.())go(1)
     draw(world,cam,dt,blur,clock,Number(query.get('ev')||0),eyes)
     if(seam)join(seam)

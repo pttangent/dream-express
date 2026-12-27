@@ -78,7 +78,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     nav.forEach((b,j)=>b.setAttribute('aria-label',num(j+1)+' '+t(route[STOPS[j]-1][1])))
     const visits=$('#visits')
     if(visits.dataset.total)formatVisits(visits,+visits.dataset.total)
-    syncSwitches()
+    syncSwitches();fit()
   }
   document.addEventListener('dreamlanguage',()=>{
     translate()
@@ -206,6 +206,40 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     const n=notices[key]
     content('<small>'+n.en+'</small>'+block(n,'h2')+(n.id?told(stories[n.id].text):''))
   }
+  async function post(what){
+    const res=await fetch('https://drmexp.aifree.win/report',{method:'POST',credentials:'omit',
+      headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(what),signal:AbortSignal.timeout(15000)})
+    if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
+  }
+  // Asked once, when somebody has been all the way and is back on the platform. Only what they write goes along
+  let word
+  function comment(){
+    const d=word??={text:'',status:''}
+    refresh=comment
+    content('<small>Dream Express</small><h2>留言</h2><form id="bugForm">'+
+      '<label for="bugText">說說這趟的感受，幫助改進這班列車。</label>'+
+      '<textarea id="bugText" required maxlength="1000" rows="5" aria-describedby="reportPrivacy"></textarea>'+
+      '<p class="note" id="reportPrivacy">只會送出你寫的內容、語言和操作方式。請勿填寫個人資料。</p>'+
+      '<p class="note">'+(document.body.dataset.input==='mouse'?'之後遇到問題，隨時按 R 就能回報。':'之後遇到問題，可以從票根回報。')+'</p>'+
+      '<output role="status"></output><div class="ticket-controls"><button type="button" id="reportBack">'+(d.sent?'關閉':'不用了')+'</button>'+
+      '<button type="submit" id="reportSend">送出留言</button></div></form>')
+    const form=$('#bugForm'),field=$('#bugText'),send=$('#reportSend'),back=$('#reportBack')
+    field.value=d.text;field.disabled=!!(d.pending||d.sent);send.hidden=!!d.sent;send.disabled=d.pending||!d.text.trim()
+    form.querySelector('output').textContent=t(d.status)
+    back.onclick=()=>panel.close()
+    field.oninput=()=>{d.text=field.value;d.request=null;send.disabled=!d.text.trim()}
+    form.onsubmit=async e=>{
+      e.preventDefault();if(d.pending||d.sent||!d.text.trim())return
+      d.pending=true;d.status='正在送出…';comment()
+      try{await post(d.request??={id:crypto.randomUUID(),room:id,controls:document.body.dataset.input||'mouse',language,message:d.text.trim(),context:{kind:'comment'}});d.sent=true;d.status='已收到你的留言，謝謝。'}
+      catch{d.status='暫時無法送出，請稍後重試。'}
+      finally{d.pending=false;if(panel.open&&refresh===comment)comment()}
+    }
+    // it comes by itself: whoever still holds a key down must not find it written in there, nor have a keyboard slide up
+    if(d.sent||d.pending)back.focus({preventScroll:true})
+    else if(document.body.dataset.input==='pad')field.focus({preventScroll:true})
+    else{panel.tabIndex=-1;panel.focus({preventScroll:true})}
+  }
   let draft
   function report(){
     if(!draft||draft.room!==id)draft={room:id,controls:document.body.dataset.input||'mouse',message:'',status:'',context:context?.()}
@@ -233,9 +267,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
       d.pending=true;d.status='正在送出…';report()
       try{
         d.request??={id:crypto.randomUUID(),room:d.room,controls:d.controls,language,message:d.message.trim(),context:d.context}
-        const res=await fetch('https://drmexp.aifree.win/report',{method:'POST',credentials:'omit',
-          headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',body:JSON.stringify(d.request),signal:AbortSignal.timeout(15000)})
-        if(res.status!==201&&res.status!==204)throw new Error('Report rejected')
+        await post(d.request)
         d.sent=true;d.message='';d.request=null;d.status='已收到你的回報，謝謝。'
       }catch{d.status='暫時無法送出，請稍後重試。'}
       finally{
@@ -310,7 +342,7 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   const travel=j=>{const n=STOPS[j];if(n!==id&&isOpen(n)&&may(n))visit(n)}
   function syncSwitches(){
     const expanded=!!document.fullscreenElement
-    $('#sound').setAttribute('aria-pressed',String(!!sound.spatial))
+    $('#sound').setAttribute('aria-pressed',String(!!sound.spatial));$('#mute').setAttribute('aria-pressed',String(!sound.on))
     if($('#soundEnabled')){
       $('#soundEnabled').checked=sound.on
       $('#spatial').checked=sound.spatial
@@ -350,7 +382,14 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
     }finally{clearTimeout(pending)}
   }
   syncSwitches()
-  $('#sound').onclick=spatial
+  $('#sound').onclick=spatial;$('#mute').onclick=noise;$('#tell').onclick=()=>report()
+  // Two more signs at the top, as far as there is room beside the line plan: first the sound, then the way to say what is wrong
+  function fit(){
+    const line=$('header nav'),tools=$('header .tools'),more=[$('#mute'),$('#tell')];for(const b of more)b.hidden=true
+    const wide=line.offsetWidth,beside=()=>{const a=tools.getBoundingClientRect(),n=line.getBoundingClientRect();return a.left-(n.top<a.bottom-8&&n.bottom>a.top+8&&n.top<a.top+30&&innerWidth>760?n.right:$('#home').getBoundingClientRect().right)}
+    for(const b of more){b.hidden=false;if(beside()<18||line.offsetWidth<wide-1){b.hidden=true;break}}
+  }
+  addEventListener('resize',fit);new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['data-input']});document.fonts?.ready.then(fit)
   if(!document.fullscreenEnabled)$('#fullscreen').hidden=true
   // Esc is for the stamps, also when the picture fills the screen
   async function full(){
@@ -367,5 +406,5 @@ export function controls({visit,again,skip},sound,go,{may,held=()=>false,context
   $('#fullscreen').onclick=full
   // which of the two buttons lead anywhere just now
   const ways=(back,on)=>{$('#previous').hidden=!back;$('#go').hidden=!on}
-  return{arrive,map,ways,ticket,report,record,stuck,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
+  return{arrive,map,ways,ticket,report,comment,record,stuck,info,notice,toast,panel,pick,ask,hush,travel,sound:noise,spatial,full,stops:STOPS.length,here:()=>STOPS.indexOf(id),quiet,controls}
 }
